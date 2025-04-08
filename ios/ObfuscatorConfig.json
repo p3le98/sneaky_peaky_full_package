@@ -1,0 +1,50 @@
+{
+  "obfuscation": {
+    "enabled": true,
+    "mode": "aggressive",
+    "exclude": [
+      "main.m",
+      "AppDelegate.swift",
+      "SceneDelegate.swift"
+    ],
+    "symbols": {
+      "classes": true,
+      "methods": true,
+      "properties": true,
+      "ivars": true,
+      "protocols": true
+    },
+    "strings": {
+      "encryption": "aes-256-gcm",
+      "keyRotation": true
+    },
+    "controlFlow": {
+      "flattening": true,
+      "opaquePredicates": true,
+      "bogusControlFlow": true
+    },
+    "arithmetic": {
+      "substitution": true,
+      "mixedBooleanArithmetic": true
+    }
+  },
+  "assetProtection": {
+    "catalogs": {
+      "encryption": "aes-256-gcm",
+      "keyDerivation": "pbkdf2",
+      "perUserKeys": true
+    },
+    "resources": {
+      "encryption": true,
+      "compression": true
+    }
+  },
+  "bundleId": {
+    "randomization": {
+      "enabled": true,
+      "prefix": "com.example",
+      "length": 8,
+      "characters": "abcdefghijklmnopqrstuvwxyz0123456789"
+    }
+  }
+} 

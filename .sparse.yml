@@ -1,0 +1,63 @@
+auto-fix:
+  enabled: true
+  rules:
+    - name: unsafe-crypto
+      pattern: "crypto\\.subtle\\.(encrypt|decrypt|sign|verify|digest|generateKey|importKey|exportKey|wrapKey|unwrapKey|deriveKey|deriveBits)"
+      fix: "use hardened crypto wrapper"
+      severity: error
+    - name: unsafe-storage
+      pattern: "localStorage|sessionStorage|document\\.cookie"
+      fix: "use encrypted storage wrapper"
+      severity: error
+    - name: unsafe-eval
+      pattern: "eval|new Function|setTimeout|setInterval"
+      fix: "use safe alternatives"
+      severity: error
+    - name: unsafe-xhr
+      pattern: "XMLHttpRequest|fetch"
+      fix: "use secure request wrapper"
+      severity: warning
+    - name: unsafe-dom
+      pattern: "innerHTML|outerHTML|document\\.write"
+      fix: "use safe DOM manipulation"
+      severity: error
+    - name: unsafe-worker
+      pattern: "new Worker|new SharedWorker"
+      fix: "use secure worker wrapper"
+      severity: warning
+    - name: unsafe-websocket
+      pattern: "new WebSocket"
+      fix: "use secure websocket wrapper"
+      severity: warning
+    - name: unsafe-indexeddb
+      pattern: "indexedDB\\.open"
+      fix: "use encrypted IndexedDB wrapper"
+      severity: error
+    - name: unsafe-webgl
+      pattern: "canvas\\.getContext\\('webgl2'\\)"
+      fix: "use secure WebGL context"
+      severity: warning
+    - name: unsafe-webauthn
+      pattern: "navigator\\.credentials\\.(create|get|store|preventSilentAccess)"
+      fix: "use secure WebAuthn wrapper"
+      severity: error
+    - name: unsafe-wasm
+      pattern: "WebAssembly\\.(instantiate|instantiateStreaming|compile|compileStreaming)"
+      fix: "use memory-safe WebAssembly loader"
+      severity: error
+    - name: unsafe-tor
+      pattern: "new TorConnection"
+      fix: "use hardened Tor connection"
+      severity: error
+    - name: unsafe-gun
+      pattern: "Gun\\(.*\\)"
+      fix: "use encrypted GunDB wrapper"
+      severity: error
+    - name: unsafe-eigentrust
+      pattern: "calculateEigenTrust"
+      fix: "use secure EigenTrust implementation"
+      severity: warning
+    - name: unsafe-homomorphic
+      pattern: "SEAL\\.(encrypt|decrypt|add|multiply|evaluate)"
+      fix: "use secure homomorphic encryption wrapper"
+      severity: error 

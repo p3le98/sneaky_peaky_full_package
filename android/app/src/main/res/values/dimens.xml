@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Minimum touch target size for WCAG AAA compliance -->
+    <dimen name="min_touch_target">88dp</dimen>
+    
+    <!-- Text spacing for dyslexia support -->
+    <dimen name="text_letter_spacing">0.05sp</dimen>
+    <dimen name="text_line_spacing">1.5sp</dimen>
+    
+    <!-- Button padding for better touch targets -->
+    <dimen name="button_padding_horizontal">24dp</dimen>
+    <dimen name="button_padding_vertical">12dp</dimen>
+    
+    <!-- Dialog dimensions -->
+    <dimen name="dialog_min_width">280dp</dimen>
+    <dimen name="dialog_max_width">560dp</dimen>
+    <dimen name="dialog_padding">24dp</dimen>
+</resources> 

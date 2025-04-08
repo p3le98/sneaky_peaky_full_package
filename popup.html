@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Sneaky Peaky - Secure Email</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Sneaky Peaky</h1>
+    
+    <!-- Key Management Section -->
+    <section class="section">
+      <h2>Key Management</h2>
+      <div class="input-group">
+        <input type="email" id="userEmail" placeholder="Your Email">
+        <input type="email" id="recipientEmail" placeholder="Recipient Email">
+        <button id="generateKeysButton" class="primary-button">Generate Keys</button>
+        <button id="deleteKeysButton" class="danger-button">Delete Keys</button>
+      </div>
+      <div id="keyInfo" class="key-info">
+        <div class="info-item">
+          <span class="info-label">Public Key:</span>
+          <span id="publicKey" class="info-value"></span>
+          <button id="copyPublicKeyButton" class="secondary-button">Copy</button>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Message Section -->
+    <section class="section">
+      <h2>Message</h2>
+      <div class="input-group">
+        <textarea id="messageInput" placeholder="Enter your message"></textarea>
+        <button id="encryptAndSendButton" class="primary-button">Encrypt & Send</button>
+      </div>
+    </section>
+    
+    <!-- Self-Destruct Message Section -->
+    <section class="section">
+      <h2>Self-Destruct Message</h2>
+      <div class="input-group">
+        <select id="messageDuration">
+          <option value="1">1 hour</option>
+          <option value="24">24 hours</option>
+          <option value="168">1 week</option>
+        </select>
+        <div class="checkbox-group">
+          <input type="checkbox" id="readOnceCheckbox">
+          <label for="readOnceCheckbox">Destroy after reading</label>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="deadMansSwitchCheckbox">
+          <label for="deadMansSwitchCheckbox">Dead Man's Switch</label>
+        </div>
+        <button id="createSelfDestructButton" class="primary-button">Create Self-Destruct Message</button>
+      </div>
+    </section>
+    
+    <!-- Metadata Protection Section -->
+    <section class="section">
+      <h2>Metadata Protection</h2>
+      <div class="protection-status">
+        <div class="status-indicator">
+          <span class="status-label">Subject Line Obfuscation:</span>
+          <span id="subjectObfuscationStatus" class="status-value">Active</span>
+        </div>
+        <div class="status-indicator">
+          <span class="status-label">Header Obfuscation:</span>
+          <span id="headerObfuscationStatus" class="status-value">Active</span>
+        </div>
+        <div class="status-indicator">
+          <span class="status-label">Time Variance:</span>
+          <span id="timeVarianceStatus" class="status-value">Active</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="dummyTrafficCheckbox">
+          <label for="dummyTrafficCheckbox">Enable Dummy Traffic Mode</label>
+        </div>
+        <div id="dummyTrafficOptions" class="sub-options">
+          <select id="dummyTrafficInterval">
+            <option value="5">Every 5 minutes</option>
+            <option value="15">Every 15 minutes</option>
+            <option value="30">Every 30 minutes</option>
+            <option value="60">Every hour</option>
+          </select>
+          <input type="number" id="maxDummyEmails" min="1" max="10" value="3" placeholder="Max dummy emails">
+        </div>
+        <button id="panicModeButton" class="danger-button">Activate Panic Mode</button>
+      </div>
+    </section>
+    
+    <!-- Tor Connection Section -->
+    <section class="section">
+      <h2>Tor Connection</h2>
+      <div class="connection-status">
+        <div class="status-indicator">
+          <span class="status-label">Status:</span>
+          <span id="torStatus" class="status-value">Disconnected</span>
+        </div>
+        <div class="status-indicator">
+          <span class="status-label">Messages Sent:</span>
+          <span id="messageCount" class="status-value">0</span>
+        </div>
+        <div class="status-indicator">
+          <span class="status-label">Last Rotation:</span>
+          <span id="lastRotation" class="status-value">Never</span>
+        </div>
+      </div>
+      
+      <!-- Circuit Information -->
+      <div class="subsection">
+        <h3>Circuit Information</h3>
+        <div id="circuitInfo" class="info-container"></div>
+        <button id="rotateCircuitButton" class="secondary-button">Rotate Circuit</button>
+      </div>
+      
+      <!-- Bridge Information -->
+      <div class="subsection">
+        <h3>Bridge Information</h3>
+        <div id="bridgeInfo" class="info-container"></div>
+      </div>
+      
+      <!-- Tor Configuration -->
+      <div class="subsection">
+        <h3>Configuration</h3>
+        <div class="input-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="stealthModeCheckbox">
+            <label for="stealthModeCheckbox">Stealth Mode</label>
+          </div>
+          <select id="transportSelect">
+            <option value="meek">Meek</option>
+            <option value="snowflake">Snowflake</option>
+            <option value="direct">Direct</option>
+          </select>
+          <div class="checkbox-group">
+            <input type="checkbox" id="useBridgesCheckbox">
+            <label for="useBridgesCheckbox">Use Bridges</label>
+          </div>
+          <div id="bridgeOptions" class="sub-options">
+            <input type="text" id="bridgeAddressInput" placeholder="Bridge Address">
+            <input type="number" id="bridgePortInput" placeholder="Bridge Port">
+            <select id="bridgeTypeSelect">
+              <option value="obfs4">obfs4</option>
+              <option value="meek">meek</option>
+              <option value="snowflake">snowflake</option>
+            </select>
+            <input type="text" id="bridgeFingerprintInput" placeholder="Bridge Fingerprint">
+          </div>
+        </div>
+      </div>
+      
+      <!-- Error Log -->
+      <div class="subsection">
+        <h3>Error Log</h3>
+        <div id="torErrors" class="error-container"></div>
+      </div>
+    </section>
+    
+    <!-- Status Messages -->
+    <div id="statusMessage" class="status-message"></div>
+    <div id="loadingIndicator" class="loading-indicator"></div>
+  </div>
+  
+  <script src="popup.js"></script>
+  <!-- Add new styles for secure key storage UI -->
+  <style>
+    .fingerprint-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    
+    .fingerprint-group input {
+      flex: 1;
+    }
+    
+    .status-indicator {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    
+    .status-secure {
+      background-color: #4caf50;
+      color: white;
+    }
+    
+    .status-insecure {
+      background-color: #f44336;
+      color: white;
+    }
+    
+    .status-valid {
+      background-color: #4caf50;
+      color: white;
+    }
+    
+    .status-invalid {
+      background-color: #f44336;
+      color: white;
+    }
+    
+    .benchmark-data {
+      margin-top: 8px;
+      padding: 8px;
+      background-color: #f5f5f5;
+      border-radius: 4px;
+    }
+    
+    .benchmark-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    
+    .benchmark-label {
+      font-weight: bold;
+    }
+    
+    .benchmark-value {
+      font-family: monospace;
+    }
+  </style>
+</body>
+</html> 

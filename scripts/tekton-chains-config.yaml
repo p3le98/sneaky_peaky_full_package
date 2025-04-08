@@ -1,0 +1,88 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: build-attestation
+spec:
+  workspaces:
+    - name: source
+    - name: artifacts
+  steps:
+    - name: build
+      image: node:18
+      workingDir: $(workspaces.source.path)
+      script: |
+        #!/bin/sh
+        npm ci
+        npm run build
+        cp -r dist/* $(workspaces.artifacts.path)/
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+
+    - name: generate-sbom
+      image: cyclonedx/cyclonedx-cli
+      workingDir: $(workspaces.source.path)
+      script: |
+        #!/bin/sh
+        cyclonedx-npm --output-file $(workspaces.artifacts.path)/bom.xml
+
+    - name: generate-provenance
+      image: slsa-framework/slsa-provenance-generator
+      workingDir: $(workspaces.source.path)
+      script: |
+        #!/bin/sh
+        slsa-provenance generate \
+          --source-uri $(params.source-uri) \
+          --output-file $(workspaces.artifacts.path)/provenance.json
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: secure-build
+spec:
+  workspaces:
+    - name: source
+    - name: artifacts
+  params:
+    - name: source-uri
+      type: string
+  tasks:
+    - name: build
+      taskRef:
+        name: build-attestation
+      workspaces:
+        - name: source
+          workspace: source
+        - name: artifacts
+          workspace: artifacts
+      params:
+        - name: source-uri
+          value: $(params.source-uri)
+
+---
+apiVersion: tekton.dev/v1alpha1
+kind: Chains
+metadata:
+  name: chains-config
+spec:
+  artifacts:
+    taskrun:
+      format: in-toto
+      storage:
+        - oci
+        - tekton
+      signers:
+        - x509
+        - kms
+    pipelinerun:
+      format: in-toto
+      storage:
+        - oci
+        - tekton
+      signers:
+        - x509
+        - kms
+  transparency:
+    enabled: true
+    url: https://rekor.sigstore.dev 

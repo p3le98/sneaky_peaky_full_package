@@ -1,0 +1,61 @@
+name: SLSA Level 3 Provenance
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: write
+      actions: read
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Generate SBOM
+        run: |
+          npm install -g @cyclonedx/cyclonedx-npm
+          cyclonedx-npm --output-file bom.xml
+
+      - name: Generate SLSA provenance
+        uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v1.5.0
+        with:
+          base64-subjects: true
+          upload-assets: true
+          compile-artifacts: |
+            dist/
+            bom.xml
+
+      - name: Sign artifacts with Sigstore
+        uses: sigstore/cosign-installer@v2.8.1
+        with:
+          cosign-release: 'v2.0.0'
+
+      - name: Upload attestations
+        run: |
+          cosign attest-blob --type slsaprovenance \
+            --predicate slsa-provenance.json \
+            --key cosign.key \
+            dist/
+          cosign attest-blob --type spdx \
+            --predicate bom.xml \
+            --key cosign.key \
+            dist/ 

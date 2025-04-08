@@ -1,0 +1,84 @@
+name: Security Linting
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 0 * * *'  # Run daily at midnight
+
+permissions:
+  security-events: write
+  contents: read
+
+jobs:
+  security-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            js/
+            scripts/
+            .github/
+            .semgrep.yml
+            .wasm-lint.yml
+            .onionlinter.yml
+            .sparse.yml
+            package.json
+            tsconfig.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          npm install
+          npm install -g semgrep wasm-lint onionlinter sparse
+
+      - name: Run Semgrep
+        run: npm run security-check:semgrep
+        continue-on-error: true
+
+      - name: Run wasm-lint
+        run: npm run security-check:wasm
+        continue-on-error: true
+
+      - name: Run OnionLinter
+        run: npm run security-check:tor
+        continue-on-error: true
+
+      - name: Run Sparse checkout
+        run: npm run security-check:sparse
+        continue-on-error: true
+
+      - name: Upload Semgrep results
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: semgrep-results.sarif
+          category: semgrep
+
+      - name: Upload wasm-lint results
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: wasm-lint-results.sarif
+          category: wasm-lint
+
+      - name: Upload OnionLinter results
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: onionlinter-results.sarif
+          category: onionlinter
+
+      - name: Create security report
+        uses: github/security-report-action@v1
+        with:
+          sarif_files: |
+            semgrep-results.sarif
+            wasm-lint-results.sarif
+            onionlinter-results.sarif 

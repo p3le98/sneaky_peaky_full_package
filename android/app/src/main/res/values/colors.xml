@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary colors -->
+    <color name="primary">#000000</color>
+    <color name="primary_light">#333333</color>
+    <color name="primary_dark">#000000</color>
+    
+    <!-- Text colors -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#E0E0E0</color>
+    <color name="text_hint">#BDBDBD</color>
+    
+    <!-- Background colors -->
+    <color name="background">#000000</color>
+    <color name="surface">#121212</color>
+    <color name="error">#CF6679</color>
+    
+    <!-- Dialog colors -->
+    <color name="dialog_background">#FFFFFF</color>
+    <color name="dialog_text">#000000</color>
+    <color name="dialog_button_text">#000000</color>
+    <color name="dialog_button_background">#E0E0E0</color>
+    
+    <!-- Status colors -->
+    <color name="status_success">#4CAF50</color>
+    <color name="status_warning">#FFC107</color>
+    <color name="status_error">#F44336</color>
+    <color name="status_info">#2196F3</color>
+</resources> 

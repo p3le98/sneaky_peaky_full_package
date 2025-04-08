@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <font-family name="opendyslexic">
+        <font
+            android:font="@font/opendyslexic_regular"
+            android:fontStyle="normal"
+            android:fontWeight="400" />
+        <font
+            android:font="@font/opendyslexic_bold"
+            android:fontStyle="normal"
+            android:fontWeight="700" />
+        <font
+            android:font="@font/opendyslexic_italic"
+            android:fontStyle="italic"
+            android:fontWeight="400" />
+        <font
+            android:font="@font/opendyslexic_bold_italic"
+            android:fontStyle="italic"
+            android:fontWeight="700" />
+    </font-family>
+</resources> 

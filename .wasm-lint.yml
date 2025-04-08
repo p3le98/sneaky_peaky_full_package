@@ -1,0 +1,27 @@
+memory-safety:
+  enabled: true
+  max-memory-size: 65536  # 64MB
+  max-table-size: 10000
+  max-instances: 1000
+  max-tables: 1
+  checks:
+    bounds: true
+    null: true
+    division-by-zero: true
+    unreachable: true
+    return: true
+    call: true
+    stack-overflow: true
+    memory-leak: true
+    use-after-free: true
+    double-free: true
+    buffer-overflow: true
+    heap-overflow: true
+    stack-underflow: true
+    invalid-pointer: true
+    dangling-pointer: true
+    wild-pointer: true
+    null-pointer: true
+    uninitialized: true
+    dead-code: true
+    unused: true 

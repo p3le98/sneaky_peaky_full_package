@@ -1,0 +1,850 @@
+{
+  "predicateType": "https://slsa.dev/provenance/v0.2",
+  "predicate": {
+    "buildType": "https://github.com/Attestations/GitHubActionsWorkflow@v1",
+    "builder": {
+      "id": "https://github.com/actions/runner@v1"
+    },
+    "metadata": {
+      "buildInvocationId": "local",
+      "buildStartedOn": "2025-04-08T16:20:13.060Z",
+      "buildFinishedOn": "2025-04-08T16:20:13.061Z",
+      "completeness": {
+        "parameters": true,
+        "environment": true,
+        "materials": true
+      },
+      "reproducible": true
+    },
+    "materials": [
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\accessibility\\accessibility-manager.d.ts",
+        "digest": {
+          "sha256": "80a154b870aa713e0ced692bac94af3dfa36528504be6168e4bd78bce3827613"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\accessibility\\accessibility-manager.js",
+        "digest": {
+          "sha256": "372b240774d19c647ea51041b2a59bdc36ab98a6d44dcb907893decf33519be9"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\accessibility\\session-manager.d.ts",
+        "digest": {
+          "sha256": "dbeaebfc396f3003842818c2a0bf43fad520b250e1cf28f523d516aafd480ae1"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\accessibility\\session-manager.js",
+        "digest": {
+          "sha256": "c71433061f6bca6377168758e2a2b2b10daf6fac31bd33a7f4fda9594424079f"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\auth\\biometric-auth.d.ts",
+        "digest": {
+          "sha256": "8b8c2f81a361179967da8fcecdb3ed6e8e4ec2bff57417f2874e9ad61995eb8b"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\auth\\biometric-auth.js",
+        "digest": {
+          "sha256": "8bc65399172572c447bf7d32c1aa0af9dc6650eff300d76c8c05e4ddab1c0acd"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\biometric-auth.d.ts",
+        "digest": {
+          "sha256": "0a55e95cb02bd2d6546abeff00c6bf8f75ee682bc941d0d3deb1e443e57b39b1"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\biometric-auth.js",
+        "digest": {
+          "sha256": "3d129d207e4314871645f1106b0638a63a28744532d06dc07ec815832e0fcc1e"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\build-transparency\\attestation.d.ts",
+        "digest": {
+          "sha256": "1d9f47143eb3c72ffa1f180a01334c8becaa89405a3d30a8f1b873d0f8630d51"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\build-transparency\\attestation.js",
+        "digest": {
+          "sha256": "1ff0d30c153bcd31f18ef87c6e8bf3fed5c0d814a1c6585ab4a697db6c5f5e56"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\certificate-transparency.d.ts",
+        "digest": {
+          "sha256": "93facd13c3de099c09d3da4591bf1c675f6b46def35f89ca87165ee9ade5fd93"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\certificate-transparency.js",
+        "digest": {
+          "sha256": "d989eede1cde5ac17e4f9891c406ac17b8a83d2a5ff5bbf6d48ab211b2b2f2eb"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\circumvention\\cloudflare-tunnel.d.ts",
+        "digest": {
+          "sha256": "513648d2768e631727f05b54d7c687623cb30950dd304c2e27552d7bac682fb9"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\circumvention\\cloudflare-tunnel.js",
+        "digest": {
+          "sha256": "04c4d6b32ed91fb3dfb23e97f10082b72ab07b4eaf2a2863468e9286f1b9606b"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\circumvention\\domain-fronting.d.ts",
+        "digest": {
+          "sha256": "ea3ef541b4b11a20dc0f6647db47ebc76b5ccd095dd290884eb060ada01e798f"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\circumvention\\domain-fronting.js",
+        "digest": {
+          "sha256": "1b2508dd473fedb1b9b6a8e74c925b8dae10062f61c6feb72da57aae9c750701"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\circumvention\\quic-mimicry.d.ts",
+        "digest": {
+          "sha256": "ebba083b8c912f9287be35c55b501616929473d5f166c014b4126720b571c259"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\circumvention\\quic-mimicry.js",
+        "digest": {
+          "sha256": "bf9b551baaa5fa4608c86692493af8f26b9f866d17f6afd3d199adf47c13376c"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\compliance\\legal-engine.d.ts",
+        "digest": {
+          "sha256": "c8c4fab9c56f88e00c65777d7427cf47652ee805b2e72d1d80a1f02183b34c11"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\compliance\\legal-engine.js",
+        "digest": {
+          "sha256": "cc28f72447f85a6f31d32007d686e5f8d5644d4ba30cd769c12c2ed80130baf8"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\crypto\\adaptive-crypto.d.ts",
+        "digest": {
+          "sha256": "bde436279ecf8674bd1dff9664ff0c9a019b3bfd13610185a37cd76d216f7563"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\crypto\\adaptive-crypto.js",
+        "digest": {
+          "sha256": "075376030aac2a51569379038c7e35610c024ff0d13e72001ac1e7a39f504ff5"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\crypto\\device-profiler.d.ts",
+        "digest": {
+          "sha256": "d825a0bf98ec7de4e52b2fcef2553038b304df12480a8de3a0bc9dadd79b82da"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\crypto\\device-profiler.js",
+        "digest": {
+          "sha256": "9347f508be07444e73304996e0f38940e34a0df09aef5e39c668fcf0d82ad2e9"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\crypto\\key-cache.d.ts",
+        "digest": {
+          "sha256": "4f6af51a953979ba561898e7e13d70e991784bee4de13db706b90cada4871123"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\crypto\\key-cache.js",
+        "digest": {
+          "sha256": "4df5d668ad0ad496fb28d3988714e890982b8440669988cbdd31918026642bb3"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\crypto\\memory-hardened.d.ts",
+        "digest": {
+          "sha256": "53da9357ea5119de114080c744eb365cec5c90413a784d28e1aa609dc6be56e8"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\crypto\\memory-hardened.js",
+        "digest": {
+          "sha256": "7ebef5627a9e75657be3abcd3fed252f9076f14d0f251c5c0c0031cf686e84bf"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\crypto\\threshold-crypto.d.ts",
+        "digest": {
+          "sha256": "b24ce46557e2c59c81fb38e5f8d703ab95bcd4e219d2844655ec063213f94652"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\crypto\\threshold-crypto.js",
+        "digest": {
+          "sha256": "8f994fd567cc9d8f2c038ff0a4b77fabfb7064ec4e65a42c8fd4f9e4ff5cb701"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\crypto\\wasm-dispatcher.d.ts",
+        "digest": {
+          "sha256": "588336b4590b6cd5a31a4444e82a3662925e05a941e9853a1664f41c34d73df0"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\crypto\\wasm-dispatcher.js",
+        "digest": {
+          "sha256": "8ac7e747c3f6dcc63392c7aea5112a84f308477aa5576153a72358a42ddb2535"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\csam\\bloom-filter.d.ts",
+        "digest": {
+          "sha256": "5698ea5dc63b1fafd457a6458fafe88a6df5abc8a7e22e34686f68d577dd39b1"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\csam\\bloom-filter.js",
+        "digest": {
+          "sha256": "1b8d802bf09dd74d22debf3ec7704f5eb3f5f4d09a49d16e5ae82fcec26c1693"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\csam\\csam-detector.d.ts",
+        "digest": {
+          "sha256": "4d3d5bc45000281c0ba3ab35e84c8e0fc39e9607e9ca3efa16a6811717df2b0a"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\csam\\csam-detector.js",
+        "digest": {
+          "sha256": "7a18ef23d88e4da571a84c6b23f9a299cac5fcd71fe465707da5edd77d49a503"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\defense\\autonomous-recovery.d.ts",
+        "digest": {
+          "sha256": "7715b75e2b9387be45db77fbe19c8549feedc9eb83ac225e8b940aa8b1c61d31"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\defense\\autonomous-recovery.js",
+        "digest": {
+          "sha256": "b47864a4e3de0d2ad14be1850aded67eaca3e3971d0b4f1fa87142b9611fc1ed"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\defense\\deception-tokens.d.ts",
+        "digest": {
+          "sha256": "90902de6a999741798961927dd4dd301277cd4e4eb034a748a0b9aaf9914dfaf"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\defense\\deception-tokens.js",
+        "digest": {
+          "sha256": "ee59a073c35d77c8b7311b5f3ea7e856987b05caa3971c0e4f9fe24b08de5c30"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\defense\\moving-target.d.ts",
+        "digest": {
+          "sha256": "3d0c60c455b9e17393fb7fa62b3f3b40039a3a14992d6bf49dc8c6b607d8f21c"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\defense\\moving-target.js",
+        "digest": {
+          "sha256": "6b29f552a72992cbbffc14189270d1e480c1fd376eaf115d005b58e9cb127b4f"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\dht-sharding\\index.d.ts",
+        "digest": {
+          "sha256": "dcc939e9af49f8566b5ce4fc62d8cc3519a670c2f4597c255f1626a694aeb1bd"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\dht-sharding\\index.js",
+        "digest": {
+          "sha256": "531fd326e58c1799be3db276444b493bf6f0dc87d723b490b03fdc9691e04025"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\durability\\message-durability.d.ts",
+        "digest": {
+          "sha256": "0cabe561604b7418b75ed9f88da93326d5ccb3371e3cfa4fb3b94e69a7184273"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\durability\\message-durability.js",
+        "digest": {
+          "sha256": "963210566c7e8ef3967df2452f1e42a67b1421f06961694ed8c4b3be27cb55d2"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\example.d.ts",
+        "digest": {
+          "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\example.js",
+        "digest": {
+          "sha256": "f27e166acedc60a402d88883c1da2eabf34e472098c51cb0489f1900f1d80b1b"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\geo\\geo-fence.d.ts",
+        "digest": {
+          "sha256": "3d22d6979ff2d81b59fdb31a999ee1e2681555c1b86b059bf834dd05b1d0920a"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\geo\\geo-fence.js",
+        "digest": {
+          "sha256": "ea428f1e989bc6fb4eaa8eadf26ef7860b4fdddbf4b4c47487968e99e0c33dcf"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\geo\\ip-geolocation.d.ts",
+        "digest": {
+          "sha256": "f1348ea74e5255e3edd7ef4237ec025f2d866f2a99d124f3c5f8ad39b198ac55"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\geo\\ip-geolocation.js",
+        "digest": {
+          "sha256": "b87b1708f020fd42a5b01379e63bc8b223de054d76ac41fcb7b2863551ad8a7b"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\ipns\\ipns.d.ts",
+        "digest": {
+          "sha256": "503864f0fb77bf6b6b698dc85494add03f47d98ffd7d6c86ce5a8a58d24d906c"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\ipns\\ipns.js",
+        "digest": {
+          "sha256": "4c5ff4c6310b673b67473b666dccff8f0062038ec92d04bef26e6d302f257067"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-exchange\\dht-sharding.d.ts",
+        "digest": {
+          "sha256": "dcc939e9af49f8566b5ce4fc62d8cc3519a670c2f4597c255f1626a694aeb1bd"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-exchange\\dht-sharding.js",
+        "digest": {
+          "sha256": "531fd326e58c1799be3db276444b493bf6f0dc87d723b490b03fdc9691e04025"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-exchange\\key-store.d.ts",
+        "digest": {
+          "sha256": "b2e815630a9af6e1b818ad858f655c805ae13327c56ad1adee850d218642bfc0"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-exchange\\key-store.js",
+        "digest": {
+          "sha256": "f2e24f10827fc3b5d08f1c7252df4e750fcc81c2f37303283fba36389b20ee2a"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-exchange\\p2p-key-exchange.d.ts",
+        "digest": {
+          "sha256": "bca2bfad3a135b5a613f2f365ee92b4b0488c6f728078646f16623f36b50eac9"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-exchange\\p2p-key-exchange.js",
+        "digest": {
+          "sha256": "ea8982c68202a3e912fec66fb9eebf4d198f9eefead87b48a0934461bfd7f3c3"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-exchange\\qr-code-generator.d.ts",
+        "digest": {
+          "sha256": "ed462f8ab1dc17b96325e23b9167604611c6d178a430bc8563738fcfc58543e9"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-exchange\\qr-code-generator.js",
+        "digest": {
+          "sha256": "983f18fb7b263f6ea0b94732c18c8ba0172ee0a1e2389d72f00d50cb87639b9e"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-exchange\\yamux-wrapper.d.ts",
+        "digest": {
+          "sha256": "8a11635e7599a3746a7997ea239919f1d37a46f1eedffc793f1f6ea8a1526b66"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-exchange\\yamux-wrapper.js",
+        "digest": {
+          "sha256": "d45322e5446e33e8f3def269b8593eab471dc8e33e24523533f214fe4e00fbf2"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-exchange\\zero-knowledge-proof.d.ts",
+        "digest": {
+          "sha256": "79a26e8cb5aa54699bbe1c71142568feee45a388bc88bac5c74480f629990f16"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-exchange\\zero-knowledge-proof.js",
+        "digest": {
+          "sha256": "76de4ec1814aeafa9770fb2656556297e03d31750009c0e2ebd98d144db34b22"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-store\\index.d.ts",
+        "digest": {
+          "sha256": "f328b61a4d6b948430af0ac6cf4315013c953b79b7bc99ac7f752457133ddf59"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\key-store\\index.js",
+        "digest": {
+          "sha256": "4b712b43c278cad34f70ded7500f5f6fcdb8e33b2e722cac176829ffea358b87"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\libp2p-config.d.ts",
+        "digest": {
+          "sha256": "8749dcad00bad56a0690c79afb90bcecfb5b9e13e3c1a4d12b73b0abc8e00e3d"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\libp2p-config.js",
+        "digest": {
+          "sha256": "969d5edb3dcc2ac80368b936d7f0c7cbb66e4dbc5efeb2dac24836219376892c"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\maritime\\config.d.ts",
+        "digest": {
+          "sha256": "a8a4e8b05a1810baadeea18178206e58b6d20beba0136c22742137089348498c"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\maritime\\config.js",
+        "digest": {
+          "sha256": "e02e6f9d8189e017a21377857aac2c191ff2d5bcecd9760da72dd3a3a9e17fde"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\maritime\\jurisdiction-manager.d.ts",
+        "digest": {
+          "sha256": "8db0d6c5d5aa5a6a0c5f5a3546334a01bf8da33ea25f57280735b972a68a1f11"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\maritime\\jurisdiction-manager.js",
+        "digest": {
+          "sha256": "9f8b7a0ac4c399dc7898b8d6d717be3e80055349674e93bf99d4607b4b1a91e5"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\memory-protection\\index.d.ts",
+        "digest": {
+          "sha256": "ee3cb11985a524667d60ae336567a47a24903d7ec8e83a19ec8a1d2923e3fa70"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\memory-protection\\index.js",
+        "digest": {
+          "sha256": "42ff90eea473c35b50de41d4658bda744b4665aa611d7eef11c4e79d58aacef3"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\memory_protection\\index.d.ts",
+        "digest": {
+          "sha256": "37568857646872322846b5a9d1a11dc34e6942241cfcb13867fc74a5e4c2b714"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\memory_protection\\index.js",
+        "digest": {
+          "sha256": "9c8b04674b0018883cff891a30744d9faa1b40aa985301f55dc40c58654efcdf"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\messaging\\durability-layer.d.ts",
+        "digest": {
+          "sha256": "95274f129eaf4cadac7e8dbb64c694d8355a853131b2635e9d6045cd127f6aae"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\messaging\\durability-layer.js",
+        "digest": {
+          "sha256": "fbbecca8c77b2300a34d8c659bd18c93c2f781fa27787a4e7d1176c0f5f27005"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\native\\biometric-native.d.ts",
+        "digest": {
+          "sha256": "a8e0e6d04373b689be48aa7961dea2cdfee851479cf2ee71b66757ba6b5690cb"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\native\\biometric-native.js",
+        "digest": {
+          "sha256": "8ea2815a8bfef6c77a44bf0c0876611957f5bd9e88b4b8ed21a6b3a0684c5e40"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\obfuscation\\obfuscation-engine.d.ts",
+        "digest": {
+          "sha256": "f151f212efb554798affd788ebab37ff43d9b2393a8759bd13c1669bb689fd9d"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\obfuscation\\obfuscation-engine.js",
+        "digest": {
+          "sha256": "4abaa9c2dd43171d60aac05305d13fbdc821060aa3a36e12c0d4ff35ef8342d5"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\obfuscation\\traffic-patterns.d.ts",
+        "digest": {
+          "sha256": "f03dd15e46ce50fc46ae4c7dcf260737b306b3283116b123b8aa5b9279f246c6"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\obfuscation\\traffic-patterns.js",
+        "digest": {
+          "sha256": "4348bcf0d6acf22e96caee4268a84a91d7e72daaefa91133db69b3fcd1316380"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\obfuscation\\traffic-reassembly.d.ts",
+        "digest": {
+          "sha256": "d44ead05e7b91a171d58a19b76e44e56e2a2b533a0fd07989a3134c83bfc474d"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\obfuscation\\traffic-reassembly.js",
+        "digest": {
+          "sha256": "e9316161d863101b1bc93ff6d59b66df93ef91aaac4bc77ced53016586d78149"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\pqc\\hybrid-encryption.d.ts",
+        "digest": {
+          "sha256": "86e340e605e915fea8a325baf2e76f754ea155746a53c30ef29fe3162fbdd916"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\pqc\\hybrid-encryption.js",
+        "digest": {
+          "sha256": "9490a227cd40fbcd181dfcd0370835f357fb8aa88636157dd83f93a28790d840"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\pqc\\key-manager.d.ts",
+        "digest": {
+          "sha256": "fe10990da14b7f0547d000097adcb5ad910a587c4fa601bbe874a5c4b2a344a6"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\pqc\\key-manager.js",
+        "digest": {
+          "sha256": "8bac59dac5f24cf04e4b843de70951c6572eadeff25bf129a5f612cf4f5cdc2e"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\qr-code-generator\\arDetector.d.ts",
+        "digest": {
+          "sha256": "1f9c20282abc58ff448b2693ebfa1a23003654deb26bf56a97406218a971da40"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\qr-code-generator\\arDetector.js",
+        "digest": {
+          "sha256": "5942edec82ccbfaed9b9709b7418010b393570c9b9b9089cfb4c13d1c3419c9a"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\qr-code-generator\\index.d.ts",
+        "digest": {
+          "sha256": "87050ad19997c57e1e3a2f9a545535d436bc46b25047cef3ae6509ad6b7a2b05"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\qr-code-generator\\index.js",
+        "digest": {
+          "sha256": "2734a646446c47b37c7824864a6bc03fd078d35dae8e764b1124614395d1bba9"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\qr-code-generator\\keyExchange.d.ts",
+        "digest": {
+          "sha256": "ff359f148f5c477a9b266543eb2f3ee5ca33c8799143f672ecbbc5f056b4193f"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\qr-code-generator\\keyExchange.js",
+        "digest": {
+          "sha256": "e7850ca85f8a71a12af038cd7e2d7ed250cb2056592ea2e861e30e1c634f83cd"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\qr-code-generator\\reedSolomon.d.ts",
+        "digest": {
+          "sha256": "8a66fea02b6e1ed87b4ca580a57cb71bd7aaf587ba2a639deb193019f6ccc91b"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\qr-code-generator\\reedSolomon.js",
+        "digest": {
+          "sha256": "60c547954f40bf7b96ae1a761b9edf2502bc8e06eb18e37ce0a0d3ff8f933426"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\revocation\\revocation-manager.d.ts",
+        "digest": {
+          "sha256": "26f3b3cc6786d6bbf66c6b9aa466b6bd549e915563ef9c5d0ab7ae30887e68c0"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\revocation\\revocation-manager.js",
+        "digest": {
+          "sha256": "43dc4dccfa4cd29d12d2dc6a0634b88287a707fb862edbd755ee7c1c7a93d9ad"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\secure-build\\attestation.d.ts",
+        "digest": {
+          "sha256": "8317fc58590c19ae85c3cd873e70cfcbc9e921d09aa626d092c18b5ad5728408"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\secure-build\\attestation.js",
+        "digest": {
+          "sha256": "c0e696987e84ca89aa26b067279b2026f9c65a1322d1c1f0df1e8055b132af3d"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\secure-build\\generate-attestations.d.ts",
+        "digest": {
+          "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\secure-build\\generate-attestations.js",
+        "digest": {
+          "sha256": "9382637687b6298f5ecd04ad72cc23bae7fb5e77d31a7ae5ef74205fd8b4b6c8"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\secure-build\\verify-attestations.d.ts",
+        "digest": {
+          "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\secure-build\\verify-attestations.js",
+        "digest": {
+          "sha256": "c2850f9b269c9ec34a008e67a7a390c4b66b6bf610856b9f36e7fdb41675c7c8"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\security\\biometric-auth.d.ts",
+        "digest": {
+          "sha256": "c1f17f3bee4fa4c46c19024de647a0ff9fb0994b1f9bf02b8ac9ec209a815266"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\security\\biometric-auth.js",
+        "digest": {
+          "sha256": "8f944be68d3d53f4cbcb108402a39cde9b1444c9ba7e87b855436e0c15b3b06c"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\security\\secure-storage.d.ts",
+        "digest": {
+          "sha256": "7231ddc118a26e90c2739d33f0db81e2d4f2acb3505f2aee61843451ade09166"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\security\\secure-storage.js",
+        "digest": {
+          "sha256": "1f87bcfaf0b2f9707b9e363e58c5988b27b702c11cbc0e9adb3533bbe5c7c520"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sms\\emoji-hash.d.ts",
+        "digest": {
+          "sha256": "92f2e707f7db4de6a1538b690596e416e26cb207d0c0e06b9743889b734d53b5"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sms\\emoji-hash.js",
+        "digest": {
+          "sha256": "5e5e2177e3f5761933a887e2a98d26d337283588a048b6293bed48aff4ed21f6"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sms\\sim-secure-element.d.ts",
+        "digest": {
+          "sha256": "19dce96823f7e3a4d05187675d184c32ecfc00d18cfbd52e16c6538dc0ce66e3"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sms\\sim-secure-element.js",
+        "digest": {
+          "sha256": "940456681001068399f17829b6977f6c480913beeebf982933027fa8b2642041"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sms\\sms-encryption.d.ts",
+        "digest": {
+          "sha256": "3181858ce387addc506ef3298ab32a286110ab1378a4b5751100e7c18e7f00f7"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sms\\sms-encryption.js",
+        "digest": {
+          "sha256": "63e20f27895c2c84dcbc399b2a2552431250c8733db88578357dfee685a9adb3"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\stego\\deniable-manager.d.ts",
+        "digest": {
+          "sha256": "519e125204d82885eb696f70d7f814ea3dd4a32b142db6912ff8a54faadbc349"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\stego\\deniable-manager.js",
+        "digest": {
+          "sha256": "bd4e25263ca8b971420695e1983e1ded8e84aa822a48aaa935cbe95bf514ed02"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sunset\\heartbeat-notifier.d.ts",
+        "digest": {
+          "sha256": "ea437a90eace70a327bcef545c3208d202922aa0f0eaedbd86a55f8768f64f04"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sunset\\heartbeat-notifier.js",
+        "digest": {
+          "sha256": "9f53fd972904aedff445db86fd528d73b221afaac6edbfeb346464a2b325c34c"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sunset\\sunset-gossip.d.ts",
+        "digest": {
+          "sha256": "78739294826bb13d7e89c065f49c82baa8b9d36c9dbf7ed1ec69773140fd9288"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sunset\\sunset-gossip.js",
+        "digest": {
+          "sha256": "b44ff9dd020bf48c6cba4433267a1756e158c4521f64817cb4001f753dbe5926"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sunset\\sunset-mechanism.d.ts",
+        "digest": {
+          "sha256": "ed547caae095b2be3bdbab318a134f56713c067b8f30428ad38156c456e6ba86"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sunset\\sunset-mechanism.js",
+        "digest": {
+          "sha256": "f602fc6ed5c4c009d001fe825fa9985dcbdfbdebc7fc7859d8c59c53ab016f1c"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sybil\\webauthn-manager.d.ts",
+        "digest": {
+          "sha256": "ca6691803f985f577e0f5edcc9246246e40015087f65ab7518378e1b75df63ca"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\sybil\\webauthn-manager.js",
+        "digest": {
+          "sha256": "c4fd74fe94c955a9252df9a330875f42bc84e0847d7eb70108a731d1c245befb"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\test-libp2p.d.ts",
+        "digest": {
+          "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\test-libp2p.js",
+        "digest": {
+          "sha256": "e665d8c1019995ce048026e8f09ad11d78d30614a715c15363ad97488b891f1e"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\tpm\\tpm-manager.d.ts",
+        "digest": {
+          "sha256": "b862ae98d0ca088f220d6cdffa6acbe7af12eca52e9011beb49a8bc775d378ce"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\tpm\\tpm-manager.js",
+        "digest": {
+          "sha256": "2f33af936874dfb3e3aefc33c7d001a13f3c4e260a951ea41ff4b8219207cf02"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\transport\\utp-transport.d.ts",
+        "digest": {
+          "sha256": "cff87ae2ec4dc3e934e45d3b9be19962943c96818790d9520a2083055d43076f"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\transport\\utp-transport.js",
+        "digest": {
+          "sha256": "78c8bdbbb9e6a1cf147ab71867c365cd26e16e8973890c75fde98dc638387479"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\zero-knowledge-proof\\index.d.ts",
+        "digest": {
+          "sha256": "79a26e8cb5aa54699bbe1c71142568feee45a388bc88bac5c74480f629990f16"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\zero-knowledge-proof\\index.js",
+        "digest": {
+          "sha256": "76de4ec1814aeafa9770fb2656556297e03d31750009c0e2ebd98d144db34b22"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\zkp\\zkp.d.ts",
+        "digest": {
+          "sha256": "7bab7d35365ff12e8b39db9e1c77ce8046bd75626ee77b1b73bccb97177b7714"
+        }
+      },
+      {
+        "uri": "file://C:\\Users\\mp823\\app-sneaky_peaky\\dist\\zkp\\zkp.js",
+        "digest": {
+          "sha256": "81606ee9dc78f6ccd5c8e7bd08a9ad8b438b5ae7f1084f659c5d45a4236a04c5"
+        }
+      }
+    ]
+  }
+}

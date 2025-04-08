@@ -1,0 +1,90 @@
+rules:
+  - id: unsafe-pgp-keygen
+    pattern: openpgp.generateKey({...})
+    message: "Use memory-hardened keygen wrapper"
+    severity: ERROR
+    languages: [typescript]
+    fix: |
+      import { secureKeygen } from './security/keygen';
+      secureKeygen.generateKey({...})
+
+  - id: unsafe-webgl-context
+    pattern: canvas.getContext('webgl2')
+    message: "Use secure WebGL context with memory safety checks"
+    severity: WARNING
+    languages: [typescript]
+    fix: |
+      import { SecureWebGL } from './security/webgl';
+      SecureWebGL.getContext(canvas, 'webgl2')
+
+  - id: unsafe-indexeddb
+    pattern: indexedDB.open(...)
+    message: "Use encrypted IndexedDB wrapper"
+    severity: ERROR
+    languages: [typescript]
+    fix: |
+      import { SecureStorage } from './security/storage';
+      SecureStorage.open(...)
+
+  - id: unsafe-crypto-operations
+    pattern: crypto.subtle.${OPERATION}(...)
+    message: "Use hardened crypto operations wrapper"
+    severity: ERROR
+    languages: [typescript]
+    fix: |
+      import { SecureCrypto } from './security/crypto';
+      SecureCrypto.${OPERATION}(...)
+
+  - id: unsafe-webauthn
+    pattern: navigator.credentials.${OPERATION}(...)
+    message: "Use secure WebAuthn wrapper with attestation"
+    severity: ERROR
+    languages: [typescript]
+    fix: |
+      import { SecureWebAuthn } from './security/webauthn';
+      SecureWebAuthn.${OPERATION}(...)
+
+  - id: unsafe-wasm-memory
+    pattern: WebAssembly.instantiateStreaming(...)
+    message: "Use memory-safe WebAssembly loader"
+    severity: ERROR
+    languages: [typescript]
+    fix: |
+      import { SecureWasm } from './security/wasm';
+      SecureWasm.instantiate(...)
+
+  - id: unsafe-tor-connection
+    pattern: new TorConnection(...)
+    message: "Use hardened Tor connection with circuit isolation"
+    severity: ERROR
+    languages: [typescript]
+    fix: |
+      import { SecureTor } from './security/tor';
+      SecureTor.connect(...)
+
+  - id: unsafe-gun-db
+    pattern: Gun(...)
+    message: "Use encrypted GunDB wrapper with authentication"
+    severity: ERROR
+    languages: [typescript]
+    fix: |
+      import { SecureGun } from './security/gun';
+      SecureGun.init(...)
+
+  - id: unsafe-eigentrust
+    pattern: calculateEigenTrust(...)
+    message: "Use secure EigenTrust implementation with validation"
+    severity: WARNING
+    languages: [typescript]
+    fix: |
+      import { SecureEigenTrust } from './security/eigentrust';
+      SecureEigenTrust.calculate(...)
+
+  - id: unsafe-homomorphic
+    pattern: SEAL.${OPERATION}(...)
+    message: "Use secure homomorphic encryption wrapper"
+    severity: ERROR
+    languages: [typescript]
+    fix: |
+      import { SecureHomomorphic } from './security/homomorphic';
+      SecureHomomorphic.${OPERATION}(...) 

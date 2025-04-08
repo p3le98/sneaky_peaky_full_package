@@ -1,0 +1,167 @@
+/* Secure Email UI Styles */
+
+/* Warning Banner */
+.secure-email-warning {
+  background-color: #fff3cd;
+  border: 1px solid #ffeeba;
+  color: #856404;
+  padding: 10px 15px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+.secure-email-warning.has-subject {
+  background-color: #f8d7da;
+  border-color: #f5c6cb;
+  color: #721c24;
+}
+
+.warning-icon {
+  margin-right: 10px;
+  font-size: 18px;
+}
+
+.warning-text {
+  flex: 1;
+}
+
+/* Sending Options Panel */
+.secure-email-options {
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 10px;
+  margin-bottom: 15px;
+}
+
+.options-header {
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #495057;
+}
+
+.options-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.secure-send-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  flex: 1;
+}
+
+.secure-send-btn .icon {
+  margin-right: 5px;
+  font-size: 16px;
+}
+
+/* Regular Secure Button */
+.secure-send-btn.regular {
+  background-color: #007bff;
+  color: white;
+}
+
+.secure-send-btn.regular:hover {
+  background-color: #0069d9;
+}
+
+.secure-send-btn.regular.active {
+  background-color: #28a745;
+}
+
+/* Tor-routed Button */
+.secure-send-btn.tor {
+  background-color: #6f42c1;
+  color: white;
+}
+
+.secure-send-btn.tor:hover {
+  background-color: #5a32a3;
+}
+
+/* Decentralized Button */
+.secure-send-btn.decentralized {
+  background-color: #17a2b8;
+  color: white;
+}
+
+.secure-send-btn.decentralized:hover {
+  background-color: #138496;
+}
+
+/* Notifications */
+.secure-email-notification {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 10px 15px;
+  border-radius: 4px;
+  color: white;
+  font-weight: 500;
+  z-index: 9999;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  animation: slideIn 0.3s ease-out;
+}
+
+.secure-email-notification.success {
+  background-color: #28a745;
+}
+
+.secure-email-notification.error {
+  background-color: #dc3545;
+}
+
+.secure-email-notification.info {
+  background-color: #17a2b8;
+}
+
+.secure-email-notification.fade-out {
+  animation: fadeOut 0.5s ease-out forwards;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Provider-specific adjustments */
+/* Gmail */
+body[data-provider="gmail"] .secure-email-options {
+  margin-top: 10px;
+}
+
+/* Outlook */
+body[data-provider="outlook"] .secure-email-warning {
+  margin-top: 10px;
+}
+
+/* ProtonMail */
+body[data-provider="protonmail"] .secure-email-options {
+  margin-top: 15px;
+} 

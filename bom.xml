@@ -1,0 +1,3176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.3" serialNumber="urn:uuid:ff9d7c7b-6558-4a6d-98ce-7c68c93ce11b" version="1">
+    <metadata>
+        <timestamp>2025-04-08T16:20:09.673Z</timestamp>
+        <tools>
+            <tool>
+                <vendor>CycloneDX</vendor>
+                <name>Node.js module</name>
+                <version>3.10.6</version>
+            </tool>
+        </tools>
+        <component type="library" bom-ref="pkg:npm/app-sneaky_peaky@1.0.0">
+            <name>app-sneaky_peaky</name>
+            <version>1.0.0</version>
+            <description>
+                <![CDATA[Build transparency implementation]]>
+            </description>
+            <purl>pkg:npm/app-sneaky_peaky@1.0.0</purl>
+        </component>
+    </metadata>
+    <components>
+        <component type="library" bom-ref="pkg:npm/%40cyclonedx/bom@3.10.6">
+            <author>Erlend Oftedal</author>
+            <group>@cyclonedx</group>
+            <name>bom</name>
+            <version>3.10.6</version>
+            <description>
+                <![CDATA[Creates CycloneDX Software Bill of Materials (SBOM) from Node.js projects]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>Apache-2.0</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/%40cyclonedx/bom@3.10.6</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>http://github.com/CycloneDX/cyclonedx-node-module</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/CycloneDX/cyclonedx-node-module/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/CycloneDX/cyclonedx-node-module.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/%40xmldom/xmldom@0.8.10">
+            <group>@xmldom</group>
+            <name>xmldom</name>
+            <version>0.8.10</version>
+            <description>
+                <![CDATA[A pure JavaScript W3C standard-based (XML DOM Level 2 Core) DOMParser and XMLSerializer module.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/%40xmldom/xmldom@0.8.10</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/xmldom/xmldom</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/xmldom/xmldom/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/xmldom/xmldom.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/commander@8.3.0">
+            <author>TJ Holowaychuk</author>
+            <name>commander</name>
+            <version>8.3.0</version>
+            <description>
+                <![CDATA[the complete solution for node.js command-line programs]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/commander@8.3.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/tj/commander.js#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/tj/commander.js/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/tj/commander.js.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/packageurl-js@0.0.6">
+            <author>the purl authors</author>
+            <name>packageurl-js</name>
+            <version>0.0.6</version>
+            <description>
+                <![CDATA[JavaScript library to parse and build "purl" aka. package URLs. This is a microlibrary implementing the purl spec at https://github.com/package-url]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/packageurl-js@0.0.6</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/package-url/packageurl-js#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/package-url/packageurl-js/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/package-url/packageurl-js.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/parse-packagejson-name@1.0.1">
+            <author>Keith Cirkel</author>
+            <name>parse-packagejson-name</name>
+            <version>1.0.1</version>
+            <description>
+                <![CDATA[Parse an npm package name and returns some mildly interesting details about it]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/parse-packagejson-name@1.0.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/keithamus/sort-object-keys#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/keithamus/sort-object-keys/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+ssh://git@github.com/keithamus/parse-packagejson-name.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/prettify-xml@1.2.0">
+            <author>Jonathan Werner</author>
+            <name>prettify-xml</name>
+            <version>1.2.0</version>
+            <description>
+                <![CDATA[Pretty-print XML.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/prettify-xml@1.2.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/jonathanewerner/prettify-xml#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/jonathanewerner/prettify-xml/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/jonathanewerner/prettify-xml.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/read-installed@4.0.3">
+            <author>Isaac Z. Schlueter</author>
+            <name>read-installed</name>
+            <version>4.0.3</version>
+            <description>
+                <![CDATA[Read all the installed packages in a folder, and return a tree structure with all the data.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/read-installed@4.0.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/isaacs/read-installed#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/isaacs/read-installed/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/isaacs/read-installed.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/debuglog@1.0.1">
+            <author>Sam Roberts</author>
+            <name>debuglog</name>
+            <version>1.0.1</version>
+            <description>
+                <![CDATA[backport of util.debuglog from node v0.11]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/debuglog@1.0.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/sam-github/node-debuglog#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/sam-github/node-debuglog/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/sam-github/node-debuglog.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/read-package-json@2.1.2">
+            <author>Isaac Z. Schlueter</author>
+            <name>read-package-json</name>
+            <version>2.1.2</version>
+            <description>
+                <![CDATA[The thing npm uses to read package.json files with semantics and defaults and validation]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/read-package-json@2.1.2</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/npm/read-package-json#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/npm/read-package-json/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/npm/read-package-json.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/glob@7.2.3">
+            <author>Isaac Z. Schlueter</author>
+            <name>glob</name>
+            <version>7.2.3</version>
+            <description>
+                <![CDATA[a little globber]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/glob@7.2.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/isaacs/node-glob#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/isaacs/node-glob/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/isaacs/node-glob.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/fs.realpath@1.0.0">
+            <author>Isaac Z. Schlueter</author>
+            <name>fs.realpath</name>
+            <version>1.0.0</version>
+            <description>
+                <![CDATA[Use node's fs.realpath, but fall back to the JS implementation if the native one fails]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/fs.realpath@1.0.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/isaacs/fs.realpath#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/isaacs/fs.realpath/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/isaacs/fs.realpath.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/inflight@1.0.6">
+            <author>Isaac Z. Schlueter</author>
+            <name>inflight</name>
+            <version>1.0.6</version>
+            <description>
+                <![CDATA[Add callbacks to requests in flight to avoid async duplication]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/inflight@1.0.6</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/isaacs/inflight</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/isaacs/inflight/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/npm/inflight.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/once@1.4.0">
+            <author>Isaac Z. Schlueter</author>
+            <name>once</name>
+            <version>1.4.0</version>
+            <description>
+                <![CDATA[Run a function exactly one time]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/once@1.4.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/isaacs/once#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/isaacs/once/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/isaacs/once.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/wrappy@1.0.2">
+            <author>Isaac Z. Schlueter</author>
+            <name>wrappy</name>
+            <version>1.0.2</version>
+            <description>
+                <![CDATA[Callback wrapping utility]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/wrappy@1.0.2</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/npm/wrappy</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/npm/wrappy/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/npm/wrappy.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/inherits@2.0.4">
+            <name>inherits</name>
+            <version>2.0.4</version>
+            <description>
+                <![CDATA[Browser-friendly inheritance fully compatible with standard node.js inherits()]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/inherits@2.0.4</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/isaacs/inherits#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/isaacs/inherits/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/isaacs/inherits.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/minimatch@3.1.2">
+            <author>Isaac Z. Schlueter</author>
+            <name>minimatch</name>
+            <version>3.1.2</version>
+            <description>
+                <![CDATA[a glob matcher in javascript]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/minimatch@3.1.2</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/isaacs/minimatch#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/isaacs/minimatch/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/isaacs/minimatch.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/brace-expansion@1.1.11">
+            <author>Julian Gruber</author>
+            <name>brace-expansion</name>
+            <version>1.1.11</version>
+            <description>
+                <![CDATA[Brace expansion as known from sh/bash]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/brace-expansion@1.1.11</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/juliangruber/brace-expansion</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/juliangruber/brace-expansion/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/juliangruber/brace-expansion.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/balanced-match@1.0.2">
+            <author>Julian Gruber</author>
+            <name>balanced-match</name>
+            <version>1.0.2</version>
+            <description>
+                <![CDATA[Match balanced character pairs, like "{" and "}"]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/balanced-match@1.0.2</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/juliangruber/balanced-match</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/juliangruber/balanced-match/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/juliangruber/balanced-match.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/concat-map@0.0.1">
+            <author>James Halliday</author>
+            <name>concat-map</name>
+            <version>0.0.1</version>
+            <description>
+                <![CDATA[concatenative mapdashery]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/concat-map@0.0.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/substack/node-concat-map#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/substack/node-concat-map/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/substack/node-concat-map.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/path-is-absolute@1.0.1">
+            <author>Sindre Sorhus</author>
+            <name>path-is-absolute</name>
+            <version>1.0.1</version>
+            <description>
+                <![CDATA[Node.js 0.12 path.isAbsolute() ponyfill]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/path-is-absolute@1.0.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/sindresorhus/path-is-absolute#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/sindresorhus/path-is-absolute/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/sindresorhus/path-is-absolute.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/normalize-package-data@2.5.0">
+            <author>Meryn Stol</author>
+            <name>normalize-package-data</name>
+            <version>2.5.0</version>
+            <description>
+                <![CDATA[Normalizes data that can be found in package.json files.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>BSD-2-Clause</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/normalize-package-data@2.5.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/npm/normalize-package-data#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/npm/normalize-package-data/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/npm/normalize-package-data.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/hosted-git-info@2.8.9">
+            <author>Rebecca Turner</author>
+            <name>hosted-git-info</name>
+            <version>2.8.9</version>
+            <description>
+                <![CDATA[Provides metadata and conversions from repository urls for Github, Bitbucket and Gitlab]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/hosted-git-info@2.8.9</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/npm/hosted-git-info</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/npm/hosted-git-info/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/npm/hosted-git-info.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/resolve@1.22.10">
+            <author>James Halliday</author>
+            <name>resolve</name>
+            <version>1.22.10</version>
+            <description>
+                <![CDATA[resolve like require.resolve() on behalf of files asynchronously and synchronously]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/resolve@1.22.10</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/browserify/resolve#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/browserify/resolve/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/browserify/resolve.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/is-core-module@2.16.1">
+            <author>Jordan Harband</author>
+            <name>is-core-module</name>
+            <version>2.16.1</version>
+            <description>
+                <![CDATA[Is this specifier a node.js core module?]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/is-core-module@2.16.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/inspect-js/is-core-module</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/inspect-js/is-core-module/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/inspect-js/is-core-module.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/hasown@2.0.2">
+            <author>Jordan Harband</author>
+            <name>hasown</name>
+            <version>2.0.2</version>
+            <description>
+                <![CDATA[A robust, ES3 compatible, "has own property" predicate.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/hasown@2.0.2</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/inspect-js/hasOwn#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/inspect-js/hasOwn/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/inspect-js/hasOwn.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/function-bind@1.1.2">
+            <author>Raynos</author>
+            <name>function-bind</name>
+            <version>1.1.2</version>
+            <description>
+                <![CDATA[Implementation of Function.prototype.bind]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/function-bind@1.1.2</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/Raynos/function-bind</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/Raynos/function-bind/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/Raynos/function-bind.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/path-parse@1.0.7">
+            <author>Javier Blanco</author>
+            <name>path-parse</name>
+            <version>1.0.7</version>
+            <description>
+                <![CDATA[Node.js path.parse() ponyfill]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/path-parse@1.0.7</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/jbgutierrez/path-parse#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/jbgutierrez/path-parse/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/jbgutierrez/path-parse.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/supports-preserve-symlinks-flag@1.0.0">
+            <author>Jordan Harband</author>
+            <name>supports-preserve-symlinks-flag</name>
+            <version>1.0.0</version>
+            <description>
+                <![CDATA[Determine if the current node version supports the `--preserve-symlinks` flag.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/supports-preserve-symlinks-flag@1.0.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/inspect-js/node-supports-preserve-symlinks-flag#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/inspect-js/node-supports-preserve-symlinks-flag/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/inspect-js/node-supports-preserve-symlinks-flag.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/semver@5.7.2">
+            <author>GitHub Inc.</author>
+            <name>semver</name>
+            <version>5.7.2</version>
+            <description>
+                <![CDATA[The semantic version parser used by npm.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/semver@5.7.2</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/npm/node-semver#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/npm/node-semver/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/npm/node-semver.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/validate-npm-package-license@3.0.4">
+            <author>Kyle E. Mitchell</author>
+            <name>validate-npm-package-license</name>
+            <version>3.0.4</version>
+            <description>
+                <![CDATA[Give me a string and I'll tell you if it's a valid npm package license string]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>Apache-2.0</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/validate-npm-package-license@3.0.4</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/kemitchell/validate-npm-package-license.js#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/kemitchell/validate-npm-package-license.js/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/kemitchell/validate-npm-package-license.js.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/spdx-correct@3.2.0">
+            <name>spdx-correct</name>
+            <version>3.2.0</version>
+            <description>
+                <![CDATA[correct invalid SPDX expressions]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>Apache-2.0</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/spdx-correct@3.2.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/jslicense/spdx-correct.js#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/jslicense/spdx-correct.js/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/jslicense/spdx-correct.js.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/spdx-expression-parse@3.0.1">
+            <author>Kyle E. Mitchell</author>
+            <name>spdx-expression-parse</name>
+            <version>3.0.1</version>
+            <description>
+                <![CDATA[parse SPDX license expressions]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/spdx-expression-parse@3.0.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/jslicense/spdx-expression-parse.js#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/jslicense/spdx-expression-parse.js/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/jslicense/spdx-expression-parse.js.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/spdx-exceptions@2.5.0">
+            <author>The Linux Foundation</author>
+            <name>spdx-exceptions</name>
+            <version>2.5.0</version>
+            <description>
+                <![CDATA[list of SPDX standard license exceptions]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>CC-BY-3.0</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/spdx-exceptions@2.5.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/kemitchell/spdx-exceptions.json#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/kemitchell/spdx-exceptions.json/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/kemitchell/spdx-exceptions.json.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/spdx-license-ids@3.0.21">
+            <author>Shinnosuke Watanabe</author>
+            <name>spdx-license-ids</name>
+            <version>3.0.21</version>
+            <description>
+                <![CDATA[A list of SPDX license identifiers]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>CC0-1.0</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/spdx-license-ids@3.0.21</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/jslicense/spdx-license-ids#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/jslicense/spdx-license-ids/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/jslicense/spdx-license-ids.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/npm-normalize-package-bin@1.0.1">
+            <author>Isaac Z. Schlueter</author>
+            <name>npm-normalize-package-bin</name>
+            <version>1.0.1</version>
+            <description>
+                <![CDATA[Turn any flavor of allowable package.json bin into a normalized object]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/npm-normalize-package-bin@1.0.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/npm/npm-normalize-package-bin#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/npm/npm-normalize-package-bin/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/npm/npm-normalize-package-bin.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/json-parse-even-better-errors@2.3.1">
+            <author>Kat Marchán</author>
+            <name>json-parse-even-better-errors</name>
+            <version>2.3.1</version>
+            <description>
+                <![CDATA[JSON.parse with context information on error]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/json-parse-even-better-errors@2.3.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/npm/json-parse-even-better-errors#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/npm/json-parse-even-better-errors/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/npm/json-parse-even-better-errors.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/readdir-scoped-modules@1.1.0">
+            <author>Isaac Z. Schlueter</author>
+            <name>readdir-scoped-modules</name>
+            <version>1.1.0</version>
+            <description>
+                <![CDATA[Like `fs.readdir` but handling `@org/module` dirs as if they were a single entry.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/readdir-scoped-modules@1.1.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/npm/readdir-scoped-modules</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/npm/readdir-scoped-modules/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/npm/readdir-scoped-modules.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/dezalgo@1.0.4">
+            <author>Isaac Z. Schlueter</author>
+            <name>dezalgo</name>
+            <version>1.0.4</version>
+            <description>
+                <![CDATA[Contain async insanity so that the dark pony lord doesn't eat souls]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/dezalgo@1.0.4</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/npm/dezalgo</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/npm/dezalgo/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/npm/dezalgo.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/asap@2.0.6">
+            <name>asap</name>
+            <version>2.0.6</version>
+            <description>
+                <![CDATA[High-priority task queue for Node.js and browsers]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/asap@2.0.6</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/kriskowal/asap#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/kriskowal/asap/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/kriskowal/asap.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/graceful-fs@4.2.11">
+            <name>graceful-fs</name>
+            <version>4.2.11</version>
+            <description>
+                <![CDATA[A drop-in replacement for fs, making various improvements.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/graceful-fs@4.2.11</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/isaacs/node-graceful-fs#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/isaacs/node-graceful-fs/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/isaacs/node-graceful-fs.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/slide@1.1.6">
+            <author>Isaac Z. Schlueter</author>
+            <name>slide</name>
+            <version>1.1.6</version>
+            <description>
+                <![CDATA[A flow control lib small enough to fit on in a slide presentation. Derived live at Oak.JS]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/slide@1.1.6</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/isaacs/slide-flow-control#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/isaacs/slide-flow-control/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/isaacs/slide-flow-control.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/util-extend@1.0.3">
+            <name>util-extend</name>
+            <version>1.0.3</version>
+            <description>
+                <![CDATA[Node's internal object extension function]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/util-extend@1.0.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/isaacs/util-extend#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/isaacs/util-extend/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/isaacs/util-extend.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/ssri@8.0.1">
+            <author>Kat Marchán</author>
+            <name>ssri</name>
+            <version>8.0.1</version>
+            <description>
+                <![CDATA[Standard Subresource Integrity library -- parses, serializes, generates, and verifies integrity metadata according to the SRI spec.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/ssri@8.0.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/npm/ssri#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/npm/ssri/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/npm/ssri.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/minipass@3.3.6">
+            <author>Isaac Z. Schlueter</author>
+            <name>minipass</name>
+            <version>3.3.6</version>
+            <description>
+                <![CDATA[minimal implementation of a PassThrough stream]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/minipass@3.3.6</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/isaacs/minipass#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/isaacs/minipass/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/isaacs/minipass.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/yallist@4.0.0">
+            <author>Isaac Z. Schlueter</author>
+            <name>yallist</name>
+            <version>4.0.0</version>
+            <description>
+                <![CDATA[Yet Another Linked List]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/yallist@4.0.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/isaacs/yallist#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/isaacs/yallist/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/isaacs/yallist.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/synp@1.9.14">
+            <author>Aram Drevekenin</author>
+            <name>synp</name>
+            <version>1.9.14</version>
+            <description>
+                <![CDATA[Convert yarn.lock to package-lock.json and vice versa]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/synp@1.9.14</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/imsnif/synp#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/imsnif/synp/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/imsnif/synp.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/%40yarnpkg/lockfile@1.1.0">
+            <group>@yarnpkg</group>
+            <name>lockfile</name>
+            <version>1.1.0</version>
+            <description>
+                <![CDATA[The parser/stringifier for Yarn lockfiles.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>BSD-2-Clause</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/%40yarnpkg/lockfile@1.1.0</purl>
+            <externalReferences>
+                <reference type="vcs">
+                    <url>https://github.com/yarnpkg/yarn/blob/master/packages/lockfile</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/fast-glob@3.3.3">
+            <author>Denis Malinochkin</author>
+            <name>fast-glob</name>
+            <version>3.3.3</version>
+            <description>
+                <![CDATA[It's a very fast and efficient glob library for Node.js]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/fast-glob@3.3.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/mrmlnc/fast-glob#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/mrmlnc/fast-glob/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/mrmlnc/fast-glob.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/%40nodelib/fs.stat@2.0.5">
+            <group>@nodelib</group>
+            <name>fs.stat</name>
+            <version>2.0.5</version>
+            <description>
+                <![CDATA[Get the status of a file with some features]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/%40nodelib/fs.stat@2.0.5</purl>
+            <externalReferences>
+                <reference type="vcs">
+                    <url>https://github.com/nodelib/nodelib/tree/master/packages/fs/fs.stat</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/%40nodelib/fs.walk@1.2.8">
+            <group>@nodelib</group>
+            <name>fs.walk</name>
+            <version>1.2.8</version>
+            <description>
+                <![CDATA[A library for efficiently walking a directory recursively]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/%40nodelib/fs.walk@1.2.8</purl>
+            <externalReferences>
+                <reference type="vcs">
+                    <url>https://github.com/nodelib/nodelib/tree/master/packages/fs/fs.walk</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/%40nodelib/fs.scandir@2.1.5">
+            <group>@nodelib</group>
+            <name>fs.scandir</name>
+            <version>2.1.5</version>
+            <description>
+                <![CDATA[List files and directories inside the specified directory]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/%40nodelib/fs.scandir@2.1.5</purl>
+            <externalReferences>
+                <reference type="vcs">
+                    <url>https://github.com/nodelib/nodelib/tree/master/packages/fs/fs.scandir</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/run-parallel@1.2.0">
+            <author>Feross Aboukhadijeh</author>
+            <name>run-parallel</name>
+            <version>1.2.0</version>
+            <description>
+                <![CDATA[Run an array of functions in parallel]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/run-parallel@1.2.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/feross/run-parallel</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/feross/run-parallel/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/feross/run-parallel.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/queue-microtask@1.2.3">
+            <author>Feross Aboukhadijeh</author>
+            <name>queue-microtask</name>
+            <version>1.2.3</version>
+            <description>
+                <![CDATA[fast, tiny `queueMicrotask` shim for modern engines]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/queue-microtask@1.2.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/feross/queue-microtask</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/feross/queue-microtask/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/feross/queue-microtask.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/fastq@1.19.1">
+            <author>Matteo Collina</author>
+            <name>fastq</name>
+            <version>1.19.1</version>
+            <description>
+                <![CDATA[Fast, in memory work queue]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/fastq@1.19.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/mcollina/fastq#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/mcollina/fastq/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/mcollina/fastq.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/reusify@1.1.0">
+            <author>Matteo Collina</author>
+            <name>reusify</name>
+            <version>1.1.0</version>
+            <description>
+                <![CDATA[Reuse objects and functions with style]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/reusify@1.1.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/mcollina/reusify#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/mcollina/reusify/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/mcollina/reusify.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/glob-parent@5.1.2">
+            <author>Gulp Team</author>
+            <name>glob-parent</name>
+            <version>5.1.2</version>
+            <description>
+                <![CDATA[Extract the non-magic parent path from a glob string.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/glob-parent@5.1.2</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/gulpjs/glob-parent#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/gulpjs/glob-parent/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/gulpjs/glob-parent.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/is-glob@4.0.3">
+            <author>Jon Schlinkert</author>
+            <name>is-glob</name>
+            <version>4.0.3</version>
+            <description>
+                <![CDATA[Returns `true` if the given string looks like a glob pattern or an extglob pattern. This makes it easy to create code that only uses external modules like node-glob when necessary, resulting in much faster code execution and initialization time, and a better user experience.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/is-glob@4.0.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/micromatch/is-glob</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/micromatch/is-glob/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/micromatch/is-glob.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/is-extglob@2.1.1">
+            <author>Jon Schlinkert</author>
+            <name>is-extglob</name>
+            <version>2.1.1</version>
+            <description>
+                <![CDATA[Returns true if a string has an extglob.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/is-extglob@2.1.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/jonschlinkert/is-extglob</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/jonschlinkert/is-extglob/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/jonschlinkert/is-extglob.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/merge2@1.4.1">
+            <name>merge2</name>
+            <version>1.4.1</version>
+            <description>
+                <![CDATA[Merge multiple streams into one stream in sequence or parallel.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/merge2@1.4.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/teambition/merge2</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/teambition/merge2/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+ssh://git@github.com/teambition/merge2.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/micromatch@4.0.8">
+            <author>Jon Schlinkert</author>
+            <name>micromatch</name>
+            <version>4.0.8</version>
+            <description>
+                <![CDATA[Glob matching for javascript/node.js. A replacement and faster alternative to minimatch and multimatch.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/micromatch@4.0.8</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/micromatch/micromatch</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/micromatch/micromatch/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/micromatch/micromatch.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/braces@3.0.3">
+            <author>Jon Schlinkert</author>
+            <name>braces</name>
+            <version>3.0.3</version>
+            <description>
+                <![CDATA[Bash-like brace expansion, implemented in JavaScript. Safer than other brace expansion libs, with complete support for the Bash 4.3 braces specification, without sacrificing speed.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/braces@3.0.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/micromatch/braces</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/micromatch/braces/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/micromatch/braces.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/fill-range@7.1.1">
+            <author>Jon Schlinkert</author>
+            <name>fill-range</name>
+            <version>7.1.1</version>
+            <description>
+                <![CDATA[Fill in a range of numbers or letters, optionally passing an increment or `step` to use, or create a regex-compatible range with `options.toRegex`]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/fill-range@7.1.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/jonschlinkert/fill-range</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/jonschlinkert/fill-range/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/jonschlinkert/fill-range.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/to-regex-range@5.0.1">
+            <author>Jon Schlinkert</author>
+            <name>to-regex-range</name>
+            <version>5.0.1</version>
+            <description>
+                <![CDATA[Pass two numbers, get a regex-compatible source string for matching ranges. Validated against more than 2.78 million test assertions.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/to-regex-range@5.0.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/micromatch/to-regex-range</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/micromatch/to-regex-range/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/micromatch/to-regex-range.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/is-number@7.0.0">
+            <author>Jon Schlinkert</author>
+            <name>is-number</name>
+            <version>7.0.0</version>
+            <description>
+                <![CDATA[Returns true if a number or string value is a finite number. Useful for regex matches, parsing, user input, etc.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/is-number@7.0.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/jonschlinkert/is-number</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/jonschlinkert/is-number/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/jonschlinkert/is-number.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/picomatch@2.3.1">
+            <author>Jon Schlinkert</author>
+            <name>picomatch</name>
+            <version>2.3.1</version>
+            <description>
+                <![CDATA[Blazing fast and accurate glob matcher written in JavaScript, with no dependencies and full support for standard and extended Bash glob features, including braces, extglobs, POSIX brackets, and regular expressions.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/picomatch@2.3.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/micromatch/picomatch</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/micromatch/picomatch/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/micromatch/picomatch.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/colors@1.4.0">
+            <author>Marak Squires</author>
+            <name>colors</name>
+            <version>1.4.0</version>
+            <description>
+                <![CDATA[get colors in your node.js console]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/colors@1.4.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/Marak/colors.js</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/Marak/colors.js/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+ssh://git@github.com/Marak/colors.js.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/commander@7.2.0">
+            <author>TJ Holowaychuk</author>
+            <name>commander</name>
+            <version>7.2.0</version>
+            <description>
+                <![CDATA[the complete solution for node.js command-line programs]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/commander@7.2.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/tj/commander.js#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/tj/commander.js/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/tj/commander.js.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/eol@0.10.0">
+            <author>Ryan Van Etten</author>
+            <name>eol</name>
+            <version>0.10.0</version>
+            <description>
+                <![CDATA[Newline character converter]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/eol@0.10.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://ryanve.github.io/eol</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/ryanve/eol/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/ryanve/eol.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/lodash@4.17.21">
+            <author>John-David Dalton</author>
+            <name>lodash</name>
+            <version>4.17.21</version>
+            <description>
+                <![CDATA[Lodash modular utilities.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/lodash@4.17.21</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://lodash.com/</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/lodash/lodash/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/lodash/lodash.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/nmtree@1.0.6">
+            <author>Aram Drevekenin</author>
+            <name>nmtree</name>
+            <version>1.0.6</version>
+            <description>
+                <![CDATA[Get a (flat) tree representation of the modules in your node_modules folder]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/nmtree@1.0.6</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/imsnif/nmtree#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/imsnif/nmtree/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/imsnif/nmtree.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/commander@2.20.3">
+            <author>TJ Holowaychuk</author>
+            <name>commander</name>
+            <version>2.20.3</version>
+            <description>
+                <![CDATA[the complete solution for node.js command-line programs]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/commander@2.20.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/tj/commander.js#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/tj/commander.js/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/tj/commander.js.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/semver@7.7.1">
+            <author>GitHub Inc.</author>
+            <name>semver</name>
+            <version>7.7.1</version>
+            <description>
+                <![CDATA[The semantic version parser used by npm.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/semver@7.7.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/npm/node-semver#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/npm/node-semver/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/npm/node-semver.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/sort-object-keys@1.1.3">
+            <author>Keith Cirkel</author>
+            <name>sort-object-keys</name>
+            <version>1.1.3</version>
+            <description>
+                <![CDATA[Sort an object's keys, including an optional key list]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/sort-object-keys@1.1.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/keithamus/sort-object-keys#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/keithamus/sort-object-keys/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+ssh://git@github.com/keithamus/sort-object-keys.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/uuid@8.3.2">
+            <name>uuid</name>
+            <version>8.3.2</version>
+            <description>
+                <![CDATA[RFC4122 (v1, v4, and v5) UUIDs]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/uuid@8.3.2</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/uuidjs/uuid#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/uuidjs/uuid/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/uuidjs/uuid.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/xmlbuilder@15.1.1">
+            <author>Ozgur Ozcitak</author>
+            <name>xmlbuilder</name>
+            <version>15.1.1</version>
+            <description>
+                <![CDATA[An XML builder for node.js]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/xmlbuilder@15.1.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>http://github.com/oozcitak/xmlbuilder-js</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>http://github.com/oozcitak/xmlbuilder-js/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/oozcitak/xmlbuilder-js.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/node-forge@1.3.1">
+            <author>Digital Bazaar, Inc.</author>
+            <name>node-forge</name>
+            <version>1.3.1</version>
+            <description>
+                <![CDATA[JavaScript implementations of network transports, cryptography, ciphers, PKI, message digests, and various utilities.]]>
+            </description>
+            <licenses>
+                <license>
+                    <name>(BSD-3-Clause OR GPL-2.0)</name>
+                </license>
+            </licenses>
+            <purl>pkg:npm/node-forge@1.3.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/digitalbazaar/forge</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/digitalbazaar/forge/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/digitalbazaar/forge.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/ethers@6.13.5">
+            <author>Richard Moore</author>
+            <name>ethers</name>
+            <version>6.13.5</version>
+            <description>
+                <![CDATA[A complete and compact Ethereum library, for dapps, wallets and any other tools.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/ethers@6.13.5</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://ethers.org</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/ethers-io/ethers.js/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/ethers-io/ethers.js.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/%40adraffy/ens-normalize@1.10.1">
+            <author>raffy.eth</author>
+            <group>@adraffy</group>
+            <name>ens-normalize</name>
+            <version>1.10.1</version>
+            <description>
+                <![CDATA[Ethereum Name Service (ENS) Name Normalizer]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/%40adraffy/ens-normalize@1.10.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/adraffy/ens-normalize.js#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/adraffy/ens-normalize.js/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/adraffy/ens-normalize.js.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/%40noble/curves@1.2.0">
+            <author>Paul Miller</author>
+            <group>@noble</group>
+            <name>curves</name>
+            <version>1.2.0</version>
+            <description>
+                <![CDATA[Audited & minimal JS implementation of elliptic curve cryptography]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/%40noble/curves@1.2.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://paulmillr.com/noble/</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/paulmillr/noble-curves/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/paulmillr/noble-curves.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/%40noble/hashes@1.3.2">
+            <author>Paul Miller</author>
+            <group>@noble</group>
+            <name>hashes</name>
+            <version>1.3.2</version>
+            <description>
+                <![CDATA[Audited & minimal 0-dependency JS implementation of SHA2, SHA3, RIPEMD, BLAKE2/3, HMAC, HKDF, PBKDF2, Scrypt]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/%40noble/hashes@1.3.2</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://paulmillr.com/noble/</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/paulmillr/noble-hashes/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/paulmillr/noble-hashes.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/%40types/node@22.7.5">
+            <group>@types</group>
+            <name>node</name>
+            <version>22.7.5</version>
+            <description>
+                <![CDATA[TypeScript definitions for node]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/%40types/node@22.7.5</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/DefinitelyTyped/DefinitelyTyped/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/DefinitelyTyped/DefinitelyTyped.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/undici-types@6.19.8">
+            <name>undici-types</name>
+            <version>6.19.8</version>
+            <description>
+                <![CDATA[A stand-alone types package for Undici]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/undici-types@6.19.8</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://undici.nodejs.org</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/nodejs/undici/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/nodejs/undici.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/aes-js@4.0.0-beta.5">
+            <author>Richard Moore</author>
+            <name>aes-js</name>
+            <version>4.0.0-beta.5</version>
+            <description>
+                <![CDATA[A pure JavaScript implementation of the AES block cipher and all common modes of operation.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/aes-js@4.0.0-beta.5</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/ricmoo/aes-js#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>http://github.com/ricmoo/aes-js/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/ricmoo/aes-js.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/tslib@2.7.0">
+            <author>Microsoft Corp.</author>
+            <name>tslib</name>
+            <version>2.7.0</version>
+            <description>
+                <![CDATA[Runtime library for TypeScript helper functions]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>0BSD</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/tslib@2.7.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://www.typescriptlang.org/</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/Microsoft/TypeScript/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/Microsoft/tslib.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/ws@8.17.1">
+            <author>Einar Otto Stangvik</author>
+            <name>ws</name>
+            <version>8.17.1</version>
+            <description>
+                <![CDATA[Simple to use, blazing fast and thoroughly tested websocket client and server for Node.js]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/ws@8.17.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/websockets/ws</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/websockets/ws/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/websockets/ws.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/multiformats@12.1.3">
+            <author>Mikeal Rogers</author>
+            <name>multiformats</name>
+            <version>12.1.3</version>
+            <description>
+                <![CDATA[Interface for multihash, multicodec, multibase and CID]]>
+            </description>
+            <licenses>
+                <license>
+                    <name>Apache-2.0 OR MIT</name>
+                </license>
+            </licenses>
+            <purl>pkg:npm/multiformats@12.1.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/multiformats/js-multiformats#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/multiformats/js-multiformats/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/multiformats/js-multiformats.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/uint8arrays@4.0.10">
+            <author>Alex Potsides</author>
+            <name>uint8arrays</name>
+            <version>4.0.10</version>
+            <description>
+                <![CDATA[Utility functions to make dealing with Uint8Arrays easier]]>
+            </description>
+            <licenses>
+                <license>
+                    <name>Apache-2.0 OR MIT</name>
+                </license>
+            </licenses>
+            <purl>pkg:npm/uint8arrays@4.0.10</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/achingbrain/uint8arrays#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/achingbrain/uint8arrays/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/achingbrain/uint8arrays.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/qrcode@1.5.4">
+            <author>Ryan Day</author>
+            <name>qrcode</name>
+            <version>1.5.4</version>
+            <description>
+                <![CDATA[QRCode / 2d Barcode api with both server side and client side support using canvas]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/qrcode@1.5.4</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>http://github.com/soldair/node-qrcode</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/soldair/node-qrcode/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/soldair/node-qrcode.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/dijkstrajs@1.0.3">
+            <name>dijkstrajs</name>
+            <version>1.0.3</version>
+            <description>
+                <![CDATA[A simple JavaScript implementation of Dijkstra's single-source shortest-paths algorithm.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/dijkstrajs@1.0.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/tcort/dijkstrajs</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/tcort/dijkstrajs/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/tcort/dijkstrajs.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/pngjs@5.0.0">
+            <name>pngjs</name>
+            <version>5.0.0</version>
+            <description>
+                <![CDATA[PNG encoder/decoder in pure JS, supporting any bit size & interlace, async & sync with full test suite.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/pngjs@5.0.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/lukeapage/pngjs</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/lukeapage/pngjs/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/lukeapage/pngjs.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/yargs@15.4.1">
+            <name>yargs</name>
+            <version>15.4.1</version>
+            <description>
+                <![CDATA[yargs the modern, pirate-themed, successor to optimist.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/yargs@15.4.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://yargs.js.org/</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/yargs/yargs/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/yargs/yargs.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/cliui@6.0.0">
+            <author>Ben Coe</author>
+            <name>cliui</name>
+            <version>6.0.0</version>
+            <description>
+                <![CDATA[easily create complex multi-column command-line-interfaces]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/cliui@6.0.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/yargs/cliui#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/yargs/cliui/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+ssh://git@github.com/yargs/cliui.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/string-width@4.2.3">
+            <author>Sindre Sorhus</author>
+            <name>string-width</name>
+            <version>4.2.3</version>
+            <description>
+                <![CDATA[Get the visual width of a string - the number of columns required to display it]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/string-width@4.2.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/sindresorhus/string-width#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/sindresorhus/string-width/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/sindresorhus/string-width.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/emoji-regex@8.0.0">
+            <author>Mathias Bynens</author>
+            <name>emoji-regex</name>
+            <version>8.0.0</version>
+            <description>
+                <![CDATA[A regular expression to match all Emoji-only symbols as per the Unicode Standard.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/emoji-regex@8.0.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://mths.be/emoji-regex</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/mathiasbynens/emoji-regex/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/mathiasbynens/emoji-regex.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/is-fullwidth-code-point@3.0.0">
+            <author>Sindre Sorhus</author>
+            <name>is-fullwidth-code-point</name>
+            <version>3.0.0</version>
+            <description>
+                <![CDATA[Check if the character represented by a given Unicode code point is fullwidth]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/is-fullwidth-code-point@3.0.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/sindresorhus/is-fullwidth-code-point#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/sindresorhus/is-fullwidth-code-point/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/sindresorhus/is-fullwidth-code-point.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/strip-ansi@6.0.1">
+            <author>Sindre Sorhus</author>
+            <name>strip-ansi</name>
+            <version>6.0.1</version>
+            <description>
+                <![CDATA[Strip ANSI escape codes from a string]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/strip-ansi@6.0.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/chalk/strip-ansi#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/chalk/strip-ansi/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/chalk/strip-ansi.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/ansi-regex@5.0.1">
+            <author>Sindre Sorhus</author>
+            <name>ansi-regex</name>
+            <version>5.0.1</version>
+            <description>
+                <![CDATA[Regular expression for matching ANSI escape codes]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/ansi-regex@5.0.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/chalk/ansi-regex#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/chalk/ansi-regex/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/chalk/ansi-regex.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/wrap-ansi@6.2.0">
+            <author>Sindre Sorhus</author>
+            <name>wrap-ansi</name>
+            <version>6.2.0</version>
+            <description>
+                <![CDATA[Wordwrap a string with ANSI escape codes]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/wrap-ansi@6.2.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/chalk/wrap-ansi#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/chalk/wrap-ansi/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/chalk/wrap-ansi.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/ansi-styles@4.3.0">
+            <author>Sindre Sorhus</author>
+            <name>ansi-styles</name>
+            <version>4.3.0</version>
+            <description>
+                <![CDATA[ANSI escape codes for styling strings in the terminal]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/ansi-styles@4.3.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/chalk/ansi-styles#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/chalk/ansi-styles/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/chalk/ansi-styles.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/color-convert@2.0.1">
+            <author>Heather Arthur</author>
+            <name>color-convert</name>
+            <version>2.0.1</version>
+            <description>
+                <![CDATA[Plain color conversion functions]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/color-convert@2.0.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/Qix-/color-convert#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/Qix-/color-convert/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/Qix-/color-convert.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/color-name@1.1.4">
+            <author>DY</author>
+            <name>color-name</name>
+            <version>1.1.4</version>
+            <description>
+                <![CDATA[A list of color names and its values]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/color-name@1.1.4</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/colorjs/color-name</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/colorjs/color-name/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+ssh://git@github.com/colorjs/color-name.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/decamelize@1.2.0">
+            <author>Sindre Sorhus</author>
+            <name>decamelize</name>
+            <version>1.2.0</version>
+            <description>
+                <![CDATA[Convert a camelized string into a lowercased one with a custom separator: unicornRainbow → unicorn_rainbow]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/decamelize@1.2.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/sindresorhus/decamelize#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/sindresorhus/decamelize/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/sindresorhus/decamelize.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/find-up@4.1.0">
+            <author>Sindre Sorhus</author>
+            <name>find-up</name>
+            <version>4.1.0</version>
+            <description>
+                <![CDATA[Find a file or directory by walking up parent directories]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/find-up@4.1.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/sindresorhus/find-up#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/sindresorhus/find-up/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/sindresorhus/find-up.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/locate-path@5.0.0">
+            <author>Sindre Sorhus</author>
+            <name>locate-path</name>
+            <version>5.0.0</version>
+            <description>
+                <![CDATA[Get the first path that exists on disk of multiple paths]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/locate-path@5.0.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/sindresorhus/locate-path#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/sindresorhus/locate-path/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/sindresorhus/locate-path.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/p-locate@4.1.0">
+            <author>Sindre Sorhus</author>
+            <name>p-locate</name>
+            <version>4.1.0</version>
+            <description>
+                <![CDATA[Get the first fulfilled promise that satisfies the provided testing function]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/p-locate@4.1.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/sindresorhus/p-locate#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/sindresorhus/p-locate/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/sindresorhus/p-locate.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/p-limit@2.3.0">
+            <author>Sindre Sorhus</author>
+            <name>p-limit</name>
+            <version>2.3.0</version>
+            <description>
+                <![CDATA[Run multiple promise-returning & async functions with limited concurrency]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/p-limit@2.3.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/sindresorhus/p-limit#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/sindresorhus/p-limit/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/sindresorhus/p-limit.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/p-try@2.2.0">
+            <author>Sindre Sorhus</author>
+            <name>p-try</name>
+            <version>2.2.0</version>
+            <description>
+                <![CDATA[`Start a promise chain]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/p-try@2.2.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/sindresorhus/p-try#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/sindresorhus/p-try/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/sindresorhus/p-try.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/path-exists@4.0.0">
+            <author>Sindre Sorhus</author>
+            <name>path-exists</name>
+            <version>4.0.0</version>
+            <description>
+                <![CDATA[Check if a path exists]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/path-exists@4.0.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/sindresorhus/path-exists#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/sindresorhus/path-exists/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/sindresorhus/path-exists.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/get-caller-file@2.0.5">
+            <author>Stefan Penner</author>
+            <name>get-caller-file</name>
+            <version>2.0.5</version>
+            <description>
+                <![CDATA[[![Build Status](https://travis-ci.org/stefanpenner/get-caller-file.svg?branch=master)](https://travis-ci.org/stefanpenner/get-caller-file) [![Build status](https://ci.appveyor.com/api/projects/status/ol2q94g1932cy14a/branch/master?svg=true)](https://ci.appveyor.com/project/embercli/get-caller-file/branch/master)]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/get-caller-file@2.0.5</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/stefanpenner/get-caller-file#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/stefanpenner/get-caller-file/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/stefanpenner/get-caller-file.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/require-directory@2.1.1">
+            <author>Troy Goode</author>
+            <name>require-directory</name>
+            <version>2.1.1</version>
+            <description>
+                <![CDATA[Recursively iterates over specified directory, require()'ing each file, and returning a nested hash structure containing those modules.]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/require-directory@2.1.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/troygoode/node-require-directory/</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>http://github.com/troygoode/node-require-directory/issues/</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git://github.com/troygoode/node-require-directory.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/require-main-filename@2.0.0">
+            <author>Ben Coe</author>
+            <name>require-main-filename</name>
+            <version>2.0.0</version>
+            <description>
+                <![CDATA[shim for require.main.filename() that works in as many environments as possible]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/require-main-filename@2.0.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/yargs/require-main-filename#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/yargs/require-main-filename/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+ssh://git@github.com/yargs/require-main-filename.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/set-blocking@2.0.0">
+            <author>Ben Coe</author>
+            <name>set-blocking</name>
+            <version>2.0.0</version>
+            <description>
+                <![CDATA[set blocking stdio and stderr ensuring that terminal output does not truncate]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/set-blocking@2.0.0</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/yargs/set-blocking#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/yargs/set-blocking/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/yargs/set-blocking.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/which-module@2.0.1">
+            <author>nexdrew</author>
+            <name>which-module</name>
+            <version>2.0.1</version>
+            <description>
+                <![CDATA[Find the module object for something that was require()d]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/which-module@2.0.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/nexdrew/which-module#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/nexdrew/which-module/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/nexdrew/which-module.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/y18n@4.0.3">
+            <author>Ben Coe</author>
+            <name>y18n</name>
+            <version>4.0.3</version>
+            <description>
+                <![CDATA[the bare-bones internationalization library used by yargs]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/y18n@4.0.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/yargs/y18n</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/yargs/y18n/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+ssh://git@github.com/yargs/y18n.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/yargs-parser@18.1.3">
+            <author>Ben Coe</author>
+            <name>yargs-parser</name>
+            <version>18.1.3</version>
+            <description>
+                <![CDATA[the mighty option parser used by yargs]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>ISC</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/yargs-parser@18.1.3</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/yargs/yargs-parser#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/yargs/yargs-parser/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/yargs/yargs-parser.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+        <component type="library" bom-ref="pkg:npm/camelcase@5.3.1">
+            <author>Sindre Sorhus</author>
+            <name>camelcase</name>
+            <version>5.3.1</version>
+            <description>
+                <![CDATA[Convert a dash/dot/underscore/space separated string to camelCase or PascalCase: `foo-bar` → `fooBar`]]>
+            </description>
+            <licenses>
+                <license>
+                    <id>MIT</id>
+                </license>
+            </licenses>
+            <purl>pkg:npm/camelcase@5.3.1</purl>
+            <externalReferences>
+                <reference type="website">
+                    <url>https://github.com/sindresorhus/camelcase#readme</url>
+                </reference>
+                <reference type="issue-tracker">
+                    <url>https://github.com/sindresorhus/camelcase/issues</url>
+                </reference>
+                <reference type="vcs">
+                    <url>git+https://github.com/sindresorhus/camelcase.git</url>
+                </reference>
+            </externalReferences>
+        </component>
+    </components>
+    <dependencies>
+        <dependency ref="pkg:npm/%40xmldom/xmldom@0.8.10"/>
+        <dependency ref="pkg:npm/commander@8.3.0"/>
+        <dependency ref="pkg:npm/packageurl-js@0.0.6"/>
+        <dependency ref="pkg:npm/parse-packagejson-name@1.0.1"/>
+        <dependency ref="pkg:npm/prettify-xml@1.2.0"/>
+        <dependency ref="pkg:npm/debuglog@1.0.1"/>
+        <dependency ref="pkg:npm/fs.realpath@1.0.0"/>
+        <dependency ref="pkg:npm/wrappy@1.0.2"/>
+        <dependency ref="pkg:npm/once@1.4.0">
+            <dependency ref="pkg:npm/wrappy@1.0.2"/>
+        </dependency>
+        <dependency ref="pkg:npm/inflight@1.0.6">
+            <dependency ref="pkg:npm/once@1.4.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/inherits@2.0.4"/>
+        <dependency ref="pkg:npm/balanced-match@1.0.2"/>
+        <dependency ref="pkg:npm/concat-map@0.0.1"/>
+        <dependency ref="pkg:npm/brace-expansion@1.1.11">
+            <dependency ref="pkg:npm/balanced-match@1.0.2"/>
+            <dependency ref="pkg:npm/concat-map@0.0.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/minimatch@3.1.2">
+            <dependency ref="pkg:npm/brace-expansion@1.1.11"/>
+        </dependency>
+        <dependency ref="pkg:npm/path-is-absolute@1.0.1"/>
+        <dependency ref="pkg:npm/glob@7.2.3">
+            <dependency ref="pkg:npm/fs.realpath@1.0.0"/>
+            <dependency ref="pkg:npm/inflight@1.0.6"/>
+            <dependency ref="pkg:npm/inherits@2.0.4"/>
+            <dependency ref="pkg:npm/minimatch@3.1.2"/>
+            <dependency ref="pkg:npm/path-is-absolute@1.0.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/hosted-git-info@2.8.9"/>
+        <dependency ref="pkg:npm/function-bind@1.1.2"/>
+        <dependency ref="pkg:npm/hasown@2.0.2">
+            <dependency ref="pkg:npm/function-bind@1.1.2"/>
+        </dependency>
+        <dependency ref="pkg:npm/is-core-module@2.16.1">
+            <dependency ref="pkg:npm/hasown@2.0.2"/>
+        </dependency>
+        <dependency ref="pkg:npm/path-parse@1.0.7"/>
+        <dependency ref="pkg:npm/supports-preserve-symlinks-flag@1.0.0"/>
+        <dependency ref="pkg:npm/resolve@1.22.10">
+            <dependency ref="pkg:npm/is-core-module@2.16.1"/>
+            <dependency ref="pkg:npm/path-parse@1.0.7"/>
+            <dependency ref="pkg:npm/supports-preserve-symlinks-flag@1.0.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/semver@5.7.2"/>
+        <dependency ref="pkg:npm/spdx-exceptions@2.5.0"/>
+        <dependency ref="pkg:npm/spdx-license-ids@3.0.21"/>
+        <dependency ref="pkg:npm/spdx-expression-parse@3.0.1">
+            <dependency ref="pkg:npm/spdx-exceptions@2.5.0"/>
+            <dependency ref="pkg:npm/spdx-license-ids@3.0.21"/>
+        </dependency>
+        <dependency ref="pkg:npm/spdx-correct@3.2.0">
+            <dependency ref="pkg:npm/spdx-expression-parse@3.0.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/validate-npm-package-license@3.0.4">
+            <dependency ref="pkg:npm/spdx-correct@3.2.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/normalize-package-data@2.5.0">
+            <dependency ref="pkg:npm/hosted-git-info@2.8.9"/>
+            <dependency ref="pkg:npm/resolve@1.22.10"/>
+            <dependency ref="pkg:npm/semver@5.7.2"/>
+            <dependency ref="pkg:npm/validate-npm-package-license@3.0.4"/>
+        </dependency>
+        <dependency ref="pkg:npm/npm-normalize-package-bin@1.0.1"/>
+        <dependency ref="pkg:npm/json-parse-even-better-errors@2.3.1"/>
+        <dependency ref="pkg:npm/read-package-json@2.1.2">
+            <dependency ref="pkg:npm/glob@7.2.3"/>
+            <dependency ref="pkg:npm/normalize-package-data@2.5.0"/>
+            <dependency ref="pkg:npm/npm-normalize-package-bin@1.0.1"/>
+            <dependency ref="pkg:npm/json-parse-even-better-errors@2.3.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/asap@2.0.6"/>
+        <dependency ref="pkg:npm/dezalgo@1.0.4">
+            <dependency ref="pkg:npm/asap@2.0.6"/>
+        </dependency>
+        <dependency ref="pkg:npm/graceful-fs@4.2.11"/>
+        <dependency ref="pkg:npm/readdir-scoped-modules@1.1.0">
+            <dependency ref="pkg:npm/dezalgo@1.0.4"/>
+            <dependency ref="pkg:npm/graceful-fs@4.2.11"/>
+        </dependency>
+        <dependency ref="pkg:npm/slide@1.1.6"/>
+        <dependency ref="pkg:npm/util-extend@1.0.3"/>
+        <dependency ref="pkg:npm/read-installed@4.0.3">
+            <dependency ref="pkg:npm/debuglog@1.0.1"/>
+            <dependency ref="pkg:npm/read-package-json@2.1.2"/>
+            <dependency ref="pkg:npm/readdir-scoped-modules@1.1.0"/>
+            <dependency ref="pkg:npm/slide@1.1.6"/>
+            <dependency ref="pkg:npm/util-extend@1.0.3"/>
+        </dependency>
+        <dependency ref="pkg:npm/yallist@4.0.0"/>
+        <dependency ref="pkg:npm/minipass@3.3.6">
+            <dependency ref="pkg:npm/yallist@4.0.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/ssri@8.0.1">
+            <dependency ref="pkg:npm/minipass@3.3.6"/>
+        </dependency>
+        <dependency ref="pkg:npm/%40yarnpkg/lockfile@1.1.0"/>
+        <dependency ref="pkg:npm/%40nodelib/fs.stat@2.0.5"/>
+        <dependency ref="pkg:npm/queue-microtask@1.2.3"/>
+        <dependency ref="pkg:npm/run-parallel@1.2.0">
+            <dependency ref="pkg:npm/queue-microtask@1.2.3"/>
+        </dependency>
+        <dependency ref="pkg:npm/%40nodelib/fs.scandir@2.1.5">
+            <dependency ref="pkg:npm/run-parallel@1.2.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/reusify@1.1.0"/>
+        <dependency ref="pkg:npm/fastq@1.19.1">
+            <dependency ref="pkg:npm/reusify@1.1.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/%40nodelib/fs.walk@1.2.8">
+            <dependency ref="pkg:npm/%40nodelib/fs.scandir@2.1.5"/>
+            <dependency ref="pkg:npm/fastq@1.19.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/is-extglob@2.1.1"/>
+        <dependency ref="pkg:npm/is-glob@4.0.3">
+            <dependency ref="pkg:npm/is-extglob@2.1.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/glob-parent@5.1.2">
+            <dependency ref="pkg:npm/is-glob@4.0.3"/>
+        </dependency>
+        <dependency ref="pkg:npm/merge2@1.4.1"/>
+        <dependency ref="pkg:npm/is-number@7.0.0"/>
+        <dependency ref="pkg:npm/to-regex-range@5.0.1">
+            <dependency ref="pkg:npm/is-number@7.0.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/fill-range@7.1.1">
+            <dependency ref="pkg:npm/to-regex-range@5.0.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/braces@3.0.3">
+            <dependency ref="pkg:npm/fill-range@7.1.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/picomatch@2.3.1"/>
+        <dependency ref="pkg:npm/micromatch@4.0.8">
+            <dependency ref="pkg:npm/braces@3.0.3"/>
+            <dependency ref="pkg:npm/picomatch@2.3.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/fast-glob@3.3.3">
+            <dependency ref="pkg:npm/%40nodelib/fs.stat@2.0.5"/>
+            <dependency ref="pkg:npm/%40nodelib/fs.walk@1.2.8"/>
+            <dependency ref="pkg:npm/glob-parent@5.1.2"/>
+            <dependency ref="pkg:npm/merge2@1.4.1"/>
+            <dependency ref="pkg:npm/micromatch@4.0.8"/>
+        </dependency>
+        <dependency ref="pkg:npm/colors@1.4.0"/>
+        <dependency ref="pkg:npm/commander@7.2.0"/>
+        <dependency ref="pkg:npm/eol@0.10.0"/>
+        <dependency ref="pkg:npm/lodash@4.17.21"/>
+        <dependency ref="pkg:npm/commander@2.20.3"/>
+        <dependency ref="pkg:npm/nmtree@1.0.6">
+            <dependency ref="pkg:npm/commander@2.20.3"/>
+        </dependency>
+        <dependency ref="pkg:npm/semver@7.7.1"/>
+        <dependency ref="pkg:npm/sort-object-keys@1.1.3"/>
+        <dependency ref="pkg:npm/synp@1.9.14">
+            <dependency ref="pkg:npm/%40yarnpkg/lockfile@1.1.0"/>
+            <dependency ref="pkg:npm/fast-glob@3.3.3"/>
+            <dependency ref="pkg:npm/colors@1.4.0"/>
+            <dependency ref="pkg:npm/commander@7.2.0"/>
+            <dependency ref="pkg:npm/eol@0.10.0"/>
+            <dependency ref="pkg:npm/lodash@4.17.21"/>
+            <dependency ref="pkg:npm/nmtree@1.0.6"/>
+            <dependency ref="pkg:npm/semver@7.7.1"/>
+            <dependency ref="pkg:npm/sort-object-keys@1.1.3"/>
+        </dependency>
+        <dependency ref="pkg:npm/uuid@8.3.2"/>
+        <dependency ref="pkg:npm/xmlbuilder@15.1.1"/>
+        <dependency ref="pkg:npm/%40cyclonedx/bom@3.10.6">
+            <dependency ref="pkg:npm/%40xmldom/xmldom@0.8.10"/>
+            <dependency ref="pkg:npm/commander@8.3.0"/>
+            <dependency ref="pkg:npm/packageurl-js@0.0.6"/>
+            <dependency ref="pkg:npm/parse-packagejson-name@1.0.1"/>
+            <dependency ref="pkg:npm/prettify-xml@1.2.0"/>
+            <dependency ref="pkg:npm/read-installed@4.0.3"/>
+            <dependency ref="pkg:npm/ssri@8.0.1"/>
+            <dependency ref="pkg:npm/synp@1.9.14"/>
+            <dependency ref="pkg:npm/uuid@8.3.2"/>
+            <dependency ref="pkg:npm/xmlbuilder@15.1.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/node-forge@1.3.1"/>
+        <dependency ref="pkg:npm/%40adraffy/ens-normalize@1.10.1"/>
+        <dependency ref="pkg:npm/%40noble/hashes@1.3.2"/>
+        <dependency ref="pkg:npm/%40noble/curves@1.2.0">
+            <dependency ref="pkg:npm/%40noble/hashes@1.3.2"/>
+        </dependency>
+        <dependency ref="pkg:npm/undici-types@6.19.8"/>
+        <dependency ref="pkg:npm/%40types/node@22.7.5">
+            <dependency ref="pkg:npm/undici-types@6.19.8"/>
+        </dependency>
+        <dependency ref="pkg:npm/aes-js@4.0.0-beta.5"/>
+        <dependency ref="pkg:npm/tslib@2.7.0"/>
+        <dependency ref="pkg:npm/ws@8.17.1"/>
+        <dependency ref="pkg:npm/ethers@6.13.5">
+            <dependency ref="pkg:npm/%40adraffy/ens-normalize@1.10.1"/>
+            <dependency ref="pkg:npm/%40noble/curves@1.2.0"/>
+            <dependency ref="pkg:npm/%40types/node@22.7.5"/>
+            <dependency ref="pkg:npm/aes-js@4.0.0-beta.5"/>
+            <dependency ref="pkg:npm/tslib@2.7.0"/>
+            <dependency ref="pkg:npm/ws@8.17.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/multiformats@12.1.3"/>
+        <dependency ref="pkg:npm/uint8arrays@4.0.10"/>
+        <dependency ref="pkg:npm/dijkstrajs@1.0.3"/>
+        <dependency ref="pkg:npm/pngjs@5.0.0"/>
+        <dependency ref="pkg:npm/emoji-regex@8.0.0"/>
+        <dependency ref="pkg:npm/is-fullwidth-code-point@3.0.0"/>
+        <dependency ref="pkg:npm/ansi-regex@5.0.1"/>
+        <dependency ref="pkg:npm/strip-ansi@6.0.1">
+            <dependency ref="pkg:npm/ansi-regex@5.0.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/string-width@4.2.3">
+            <dependency ref="pkg:npm/emoji-regex@8.0.0"/>
+            <dependency ref="pkg:npm/is-fullwidth-code-point@3.0.0"/>
+            <dependency ref="pkg:npm/strip-ansi@6.0.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/color-name@1.1.4"/>
+        <dependency ref="pkg:npm/color-convert@2.0.1">
+            <dependency ref="pkg:npm/color-name@1.1.4"/>
+        </dependency>
+        <dependency ref="pkg:npm/ansi-styles@4.3.0">
+            <dependency ref="pkg:npm/color-convert@2.0.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/wrap-ansi@6.2.0">
+            <dependency ref="pkg:npm/ansi-styles@4.3.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/cliui@6.0.0">
+            <dependency ref="pkg:npm/string-width@4.2.3"/>
+            <dependency ref="pkg:npm/wrap-ansi@6.2.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/decamelize@1.2.0"/>
+        <dependency ref="pkg:npm/p-try@2.2.0"/>
+        <dependency ref="pkg:npm/p-limit@2.3.0">
+            <dependency ref="pkg:npm/p-try@2.2.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/p-locate@4.1.0">
+            <dependency ref="pkg:npm/p-limit@2.3.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/locate-path@5.0.0">
+            <dependency ref="pkg:npm/p-locate@4.1.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/path-exists@4.0.0"/>
+        <dependency ref="pkg:npm/find-up@4.1.0">
+            <dependency ref="pkg:npm/locate-path@5.0.0"/>
+            <dependency ref="pkg:npm/path-exists@4.0.0"/>
+        </dependency>
+        <dependency ref="pkg:npm/get-caller-file@2.0.5"/>
+        <dependency ref="pkg:npm/require-directory@2.1.1"/>
+        <dependency ref="pkg:npm/require-main-filename@2.0.0"/>
+        <dependency ref="pkg:npm/set-blocking@2.0.0"/>
+        <dependency ref="pkg:npm/which-module@2.0.1"/>
+        <dependency ref="pkg:npm/y18n@4.0.3"/>
+        <dependency ref="pkg:npm/camelcase@5.3.1"/>
+        <dependency ref="pkg:npm/yargs-parser@18.1.3">
+            <dependency ref="pkg:npm/camelcase@5.3.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/yargs@15.4.1">
+            <dependency ref="pkg:npm/cliui@6.0.0"/>
+            <dependency ref="pkg:npm/decamelize@1.2.0"/>
+            <dependency ref="pkg:npm/find-up@4.1.0"/>
+            <dependency ref="pkg:npm/get-caller-file@2.0.5"/>
+            <dependency ref="pkg:npm/require-directory@2.1.1"/>
+            <dependency ref="pkg:npm/require-main-filename@2.0.0"/>
+            <dependency ref="pkg:npm/set-blocking@2.0.0"/>
+            <dependency ref="pkg:npm/which-module@2.0.1"/>
+            <dependency ref="pkg:npm/y18n@4.0.3"/>
+            <dependency ref="pkg:npm/yargs-parser@18.1.3"/>
+        </dependency>
+        <dependency ref="pkg:npm/qrcode@1.5.4">
+            <dependency ref="pkg:npm/dijkstrajs@1.0.3"/>
+            <dependency ref="pkg:npm/pngjs@5.0.0"/>
+            <dependency ref="pkg:npm/yargs@15.4.1"/>
+        </dependency>
+        <dependency ref="pkg:npm/app-sneaky_peaky@1.0.0">
+            <dependency ref="pkg:npm/%40cyclonedx/bom@3.10.6"/>
+            <dependency ref="pkg:npm/node-forge@1.3.1"/>
+            <dependency ref="pkg:npm/ethers@6.13.5"/>
+            <dependency ref="pkg:npm/multiformats@12.1.3"/>
+            <dependency ref="pkg:npm/uint8arrays@4.0.10"/>
+            <dependency ref="pkg:npm/qrcode@1.5.4"/>
+        </dependency>
+    </dependencies>
+</bom>
