@@ -1,0 +1,52 @@
+{
+  "id": "task-6",
+  "title": "Performance Optimization for Cryptographic Operations",
+  "description": "Optimize the performance of cryptographic operations to minimize the impact on user experience while maintaining security.",
+  "category": "enhancement",
+  "priority": "high",
+  "status": "in-progress",
+  "createdAt": "2025-04-13T14:20:00.000Z",
+  "updatedAt": "2025-04-25T18:55:00.000Z",
+  "completedAt": null,
+  "assignedTo": "Performance Team",
+  "tags": ["performance", "crypto", "optimization", "user-experience"],
+  "dependencies": [],
+  "subtasks": [
+    {
+      "id": "subtask-6-1",
+      "title": "Profile cryptographic operations",
+      "description": "Create performance benchmarks for all cryptographic operations",
+      "status": "completed",
+      "completed": true
+    },
+    {
+      "id": "subtask-6-2",
+      "title": "Implement WebAssembly acceleration",
+      "description": "Use WebAssembly for performance-critical cryptographic operations",
+      "status": "completed",
+      "completed": true
+    },
+    {
+      "id": "subtask-6-3",
+      "title": "Optimize key encapsulation mechanism",
+      "description": "Improve performance of Kyber key encapsulation",
+      "status": "in-progress",
+      "completed": false
+    },
+    {
+      "id": "subtask-6-4",
+      "title": "Implement background processing",
+      "description": "Move heavy cryptographic operations to background workers",
+      "status": "completed",
+      "completed": true
+    },
+    {
+      "id": "subtask-6-5",
+      "title": "Add progress indicators",
+      "description": "Implement UI indicators for long-running operations",
+      "status": "completed",
+      "completed": true
+    }
+  ],
+  "notes": "Performance optimization efforts have shown significant results. WebAssembly implementation is complete and has resulted in a 3x speedup for most operations. Key encapsulation optimization is the final major performance bottleneck to address."
+} 

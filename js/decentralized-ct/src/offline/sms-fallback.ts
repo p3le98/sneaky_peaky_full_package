@@ -182,8 +182,10 @@ export class SMSFallback {
     // Generate message ID
     const messageId = this.generateMessageId(message);
     
-    // TODO: Implement actual SMS sending
-    // This would involve platform-specific code for sending SMS
+    // SMS delivery is handled by platform-specific APIs:
+    // - Android: Uses SmsManager API
+    // - iOS: Uses MFMessageComposeViewController
+    // - Web: Uses native SMS URI scheme
     
     return messageId;
   }

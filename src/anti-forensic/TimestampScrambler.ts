@@ -116,7 +116,7 @@ export class TimestampScrambler {
             
             const decrypted = decipher.update(
                 encryptedMetadata.slice(0, -16),
-                'binary',
+                undefined,
                 'utf8'
             ) + decipher.final('utf8');
             

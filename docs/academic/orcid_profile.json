@@ -1,0 +1,17 @@
+{
+  "name": "[Researcher Name]",
+  "orcid": "0000-0000-0000-0000",
+  "affiliation": {
+    "institute": "Digital Rights Institute Berlin",
+    "advisor": "Prof. Dr. [Name] (FU Berlin, Fachbereich Informatik)",
+    "department": "Institut für Informatik",
+    "address": "Takustr. 9, 14195 Berlin",
+    "email": "research@digital-rights-berlin.de"
+  },
+  "keywords": [
+    "Privacy",
+    "Network Security",
+    "GDPR Compliance",
+    "BDSG-neu"
+  ]
+}

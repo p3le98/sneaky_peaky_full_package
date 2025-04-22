@@ -32,7 +32,6 @@ export interface PQWasmModule {
 }
 
 export class PQWasmLoader {
-  private static instance: WebAssembly.Instance | null = null;
   private static module: PQWasmModule | null = null;
 
   static async load(wasmUrl: string): Promise<PQWasmModule> {
@@ -55,7 +54,6 @@ export class PQWasmLoader {
     try {
       const response = await fetch(wasmUrl);
       const { instance } = await WebAssembly.instantiateStreaming(response);
-      this.instance = instance;
       this.module = instance.exports as unknown as PQWasmModule;
       return this.module;
     } catch (error: unknown) {
@@ -68,7 +66,6 @@ export class PQWasmLoader {
     if (this.module) {
       // Clean up any allocated memory
       this.module = null;
-      this.instance = null;
     }
   }
 }

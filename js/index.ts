@@ -1,9 +1,9 @@
 // Export all modules
-export * from './key-exchange/p2p-key-exchange';
-export * from './key-exchange/key-store';
-export * from './key-exchange/zero-knowledge-proof';
-export * from './key-exchange/qr-code-generator';
-export * from './key-exchange/dht-sharding';
+export { P2PKeyExchange } from './key-exchange/p2p-key-exchange';
+export { KeyStore } from './key-exchange/key-store';
+export { LightweightAuth } from './key-exchange/zero-knowledge-proof';
+export { QRCodeGenerator } from './key-exchange/qr-code-generator';
+export { DHTSharding } from './key-exchange/dht-sharding';
 
 // Export types
 export type {

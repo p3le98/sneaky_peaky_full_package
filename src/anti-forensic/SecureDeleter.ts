@@ -79,7 +79,14 @@ export class SecureDeleter {
         let bytesWritten = 0;
 
         while (bytesWritten < size) {
-            crypto.randomFill(buffer);
+            // Use promisify to convert randomFill to Promise-based
+            await new Promise<Buffer>((resolve, reject) => {
+                crypto.randomFill(buffer, (err, buf) => {
+                    if (err) reject(err);
+                    else resolve(buf);
+                });
+            });
+            
             const remaining = size - bytesWritten;
             const chunkSize = Math.min(buffer.length, remaining);
             await fd.write(buffer, 0, chunkSize, bytesWritten);

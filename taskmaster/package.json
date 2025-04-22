@@ -1,0 +1,20 @@
+{
+  "name": "sneaky-peaky-taskmaster",
+  "version": "1.0.0",
+  "description": "A simple task management system for Sneaky Peaky project",
+  "main": "scripts/taskmaster.js",
+  "bin": {
+    "taskmaster": "./scripts/taskmaster.js"
+  },
+  "scripts": {
+    "start": "node scripts/taskmaster.js"
+  },
+  "keywords": [
+    "task",
+    "management",
+    "productivity"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {}
+} 

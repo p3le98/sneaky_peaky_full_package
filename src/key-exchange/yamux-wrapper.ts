@@ -6,7 +6,7 @@
  */
 
 import { mplex } from '@libp2p/mplex'
-import type { StreamMuxerFactory } from '@libp2p/interface/stream-muxer'
+import type { StreamMuxerFactory } from '../mocks/libp2p/interface/stream-muxer'
 
 export interface YamuxOptions {
   maxMsgSize?: number

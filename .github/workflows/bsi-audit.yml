@@ -1,0 +1,77 @@
+name: BSI Audit Automation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 0 * * 0' # Weekly audit
+
+jobs:
+  generate-sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Generate SBOM
+        run: npm run generate-sbom
+        env:
+          BSI_ROOT_CA: ${{ secrets.BSI_ROOT_CA }}
+          BSI_INTERMEDIATE_CA: ${{ secrets.BSI_INTERMEDIATE_CA }}
+          
+      - name: Validate XML Schema
+        run: npm run validate-schema
+        
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v3
+        with:
+          name: sbom
+          path: dist/sbom.xml
+          
+  publish-merkle:
+    needs: generate-sbom
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Download SBOM
+        uses: actions/download-artifact@v3
+        with:
+          name: sbom
+          
+      - name: Generate Merkle Root
+        run: npm run generate-merkle
+        
+      - name: Publish to Bundesanzeiger
+        run: npm run publish-bundesanzeiger
+        env:
+          BUNDESANZEIGER_API_KEY: ${{ secrets.BUNDESANZEIGER_API_KEY }}
+          
+  deploy-watchdog:
+    needs: publish-merkle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Deploy Watchdog Contract
+        run: npm run deploy-watchdog
+        env:
+          ETH_PRIVATE_KEY: ${{ secrets.ETH_PRIVATE_KEY }}
+          INFURA_API_KEY: ${{ secrets.INFURA_API_KEY }} 

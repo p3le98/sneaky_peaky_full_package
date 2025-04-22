@@ -1,0 +1,52 @@
+{
+  "id": "task-5",
+  "title": "Ensure Regulatory Compliance",
+  "description": "Review and implement necessary measures to ensure compliance with GDPR, CCPA, and other privacy regulations globally.",
+  "category": "legal",
+  "priority": "high",
+  "status": "in-progress",
+  "createdAt": "2025-04-16T13:30:00.000Z",
+  "updatedAt": "2025-04-25T18:50:00.000Z",
+  "completedAt": null,
+  "assignedTo": "Legal Team",
+  "tags": ["compliance", "legal", "privacy", "gdpr", "ccpa"],
+  "dependencies": [],
+  "subtasks": [
+    {
+      "id": "subtask-5-1",
+      "title": "Conduct GDPR compliance audit",
+      "description": "Review all features and data handling for GDPR compliance",
+      "status": "completed",
+      "completed": true
+    },
+    {
+      "id": "subtask-5-2",
+      "title": "Implement data subject rights",
+      "description": "Create functionality for users to exercise their data rights",
+      "status": "in-progress",
+      "completed": false
+    },
+    {
+      "id": "subtask-5-3",
+      "title": "Create privacy documentation",
+      "description": "Draft privacy policy, terms of service, and data processing agreements",
+      "status": "in-progress",
+      "completed": false
+    },
+    {
+      "id": "subtask-5-4",
+      "title": "Implement data minimization",
+      "description": "Review and minimize data collection to only what's necessary",
+      "status": "completed",
+      "completed": true
+    },
+    {
+      "id": "subtask-5-5",
+      "title": "Add consent management",
+      "description": "Implement systems for managing user consent",
+      "status": "todo",
+      "completed": false
+    }
+  ],
+  "notes": "Regulatory compliance work is progressing well. The GDPR audit is complete and identified areas needing attention. Data minimization principles have been implemented. Need to focus on completing the data subject rights functionality and privacy documentation."
+}

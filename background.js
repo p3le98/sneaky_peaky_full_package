@@ -11,7 +11,6 @@ import {
   TorCircuitStatus,
   TorErrorType
 } from './types/tor-types.js';
-
 // Import the OpenPGP.js library
 importScripts('lib/openpgp.min.js');
 
@@ -56,10 +55,55 @@ const EMAIL_CONFIG = {
   }
 };
 
-// Metadata protection configuration
+// Enhanced metadata protection configuration
 const METADATA_PROTECTION_CONFIG = {
-  subjectLineFormat: 'Secure Message [ID: {id}]',
-  timeVarianceMinutes: 15,
+  subjectLineFormat: [
+    'Meeting Notes: {id}',
+    'Project Update: {id}',
+    'Document Review: {id}',
+    'Follow-up: {id}',
+    'Quick Question: {id}',
+    'Information Request: {id}',
+    'Schedule Change: {id}',
+    'Team Update: {id}',
+    'Action Items: {id}',
+    'Status Report: {id}'
+  ],
+  timeVarianceMinutes: {
+    min: 5,
+    max: 30,
+    distribution: 'normal' // 'normal' or 'uniform'
+  },
+  headerObfuscation: {
+    userAgents: [
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.1 Safari/605.1.15',
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:89.0) Gecko/20100101 Firefox/89.0',
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+    ],
+    messageIdDomains: [
+      'mail.example.com',
+      'smtp.example.org',
+      'mail.example.net',
+      'smtp.example.com',
+      'mx.example.com',
+      'mail.example.co.uk',
+      'smtp.example.de',
+      'mail.example.fr'
+    ],
+    removeHeaders: [
+      'X-Mailer',
+      'X-Originating-IP',
+      'X-Forwarded-For',
+      'X-Forwarded-Proto',
+      'X-Forwarded-Host',
+      'X-Forwarded-Server',
+      'X-Forwarded-By',
+      'X-Forwarded-For-IP',
+      'X-Forwarded-For-Proto',
+      'X-Forwarded-For-Host'
+    ]
+  },
   dummyTraffic: {
     enabled: false,
     intervalMinutes: 60,
@@ -87,7 +131,24 @@ const METADATA_PROTECTION_CONFIG = {
       'inquiries@example.org',
       'questions@example.net',
       'assistance@example.com'
-    ]
+    ],
+    burstPatterns: {
+      enabled: true,
+      probability: 0.2,
+      minEmails: 2,
+      maxEmails: 5,
+      timeWindow: 10 // minutes
+    },
+    timeBasedWeighting: {
+      businessHours: {
+        start: 9, // 9 AM
+        end: 17, // 5 PM
+        weight: 1.5
+      },
+      weekends: {
+        weight: 0.7
+      }
+    }
   },
   panicMode: {
     enabled: false,
@@ -104,6 +165,75 @@ const METADATA_PROTECTION_CONFIG = {
 
 // Initialize secure key storage
 const secureKeyStorage = new SecureKeyStorage();
+
+// Initialize IndexedDB
+const dbPromise = (() => {
+  const dbName = 'cryptoOperations';
+  const storeName = 'operations';
+  const version = 1;
+
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(dbName, version);
+    
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+    
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains(storeName)) {
+        db.createObjectStore(storeName, { keyPath: 'id' });
+      }
+    };
+  });
+})();
+
+// Service Worker persistence for crypto operations
+class CryptoPersistence {
+  constructor() {
+    this.operations = new Map();
+    this.initialize();
+  }
+
+  async initialize() {
+    const db = await dbPromise;
+    const tx = db.transaction('operations', 'readonly');
+    const store = tx.objectStore('operations');
+    const request = store.getAll();
+    
+    request.onsuccess = () => {
+      request.result.forEach(op => {
+        this.operations.set(op.id, op);
+      });
+    };
+  }
+
+  async persistOperation(operation) {
+    const db = await dbPromise;
+    const tx = db.transaction('operations', 'readwrite');
+    const store = tx.objectStore('operations');
+    
+    await store.put({
+      id: operation.id,
+      type: operation.type,
+      data: operation.data,
+      timestamp: Date.now()
+    });
+    
+    this.operations.set(operation.id, operation);
+  }
+
+  async removeOperation(id) {
+    const db = await dbPromise;
+    const tx = db.transaction('operations', 'readwrite');
+    const store = tx.objectStore('operations');
+    
+    await store.delete(id);
+    this.operations.delete(id);
+  }
+}
+
+// Replace alarms with Service Worker persistence
+const cryptoPersistence = new CryptoPersistence();
 
 // Initialize when extension is installed or updated
 chrome.runtime.onInstalled.addListener(() => {
@@ -400,116 +530,46 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 // Listen for messages from popup or content scripts
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  console.log('Message received:', request.action);
+  console.log('Message received in background:', request);
   
   switch (request.action) {
     case 'generateKeys':
-      generateKeys(request.userEmail, request.recipientEmail)
-        .then(keys => {
-          // Store in memory only (session storage if available)
-          try {
-            if (chrome.runtime.getContext) {
-              const context = chrome.runtime.getContext();
-              context.sessionStorage.setItem('pgpPublicKey', keys.publicKey);
-              context.sessionStorage.setItem('pgpPrivateKey', keys.privateKey);
-              context.sessionStorage.setItem('pgpKeysExpiresAt', 
-                JSON.stringify(Date.now() + (request.expiration || 24 * 60 * 60 * 1000))); // Default 24 hours
-            } else {
-              // Fallback to chrome.storage.session if available
-              if (chrome.storage.session) {
-                chrome.storage.session.set({
-                  'pgpKeys': {
-                    publicKey: keys.publicKey,
-                    privateKey: keys.privateKey,
-                    expiresAt: Date.now() + (request.expiration || 24 * 60 * 60 * 1000) // Default 24 hours
-                  }
-                });
-              } else {
-                // Last resort: use memory variable (lost on extension restart)
-                pgpKeyPair = {
-                  ...keys,
-                  expiresAt: Date.now() + (request.expiration || 24 * 60 * 60 * 1000)
-                };
-              }
-            }
-          } catch (storageError) {
-            console.error('Error storing keys:', storageError);
-            // Still keep in memory
-            pgpKeyPair = {
-              ...keys,
-              expiresAt: Date.now() + (request.expiration || 24 * 60 * 60 * 1000)
-            };
-          }
-          
-          sendResponse({ success: true, keys });
-        })
-        .catch(error => {
-          console.error('Key generation error:', error);
-          sendResponse({ success: false, error: error.message });
-        });
-      return true; // Keep the message channel open for async response
-      
-    case 'deleteKeys':
-      deleteKeys()
-        .then(() => {
-          sendResponse({ success: true });
-        })
-        .catch(error => {
-          console.error('Error deleting keys:', error);
-          sendResponse({ success: false, error: error.message });
-        });
+      generateKeys(request.email, request.keyType, request.expiration)
+        .then(keyPair => sendResponse({ success: true, publicKey: keyPair.publicKeyArmored }))
+        .catch(error => sendResponse({ success: false, error: error.message }));
       return true;
       
     case 'getPublicKey':
       getStoredPublicKey()
-        .then(publicKey => {
-          sendResponse({ success: true, publicKey });
-        })
-        .catch(error => {
-          console.error('Error retrieving public key:', error);
-          sendResponse({ success: false, error: error.message });
-        });
+        .then(publicKey => sendResponse({ success: true, data: publicKey }))
+        .catch(error => sendResponse({ success: false, error: error.message }));
       return true;
       
-    case 'getPrivateKey':
-      getStoredPrivateKey()
-        .then(privateKey => {
-          sendResponse({ success: true, privateKey });
-        })
-        .catch(error => {
-          console.error('Error retrieving private key:', error);
-          sendResponse({ success: false, error: error.message });
-        });
+    case 'deleteKeys':
+      deleteKeys()
+        .then(() => sendResponse({ success: true }))
+        .catch(error => sendResponse({ success: false, error: error.message }));
       return true;
       
     case 'encryptMessage':
       encryptMessage(request.recipientEmail, request.message)
-        .then(encrypted => {
-          // Store encrypted message with expiration time
-          tempMessages[request.messageId] = {
-            encrypted,
-            expiresAt: Date.now() + (request.ttl || 3600000) // Default 1 hour
-          };
-          sendResponse({ success: true, encryptedMessage: encrypted });
-        })
-        .catch(error => {
-          console.error('Encryption error:', error);
-          sendResponse({ success: false, error: error.message });
-        });
+        .then(encryptedData => sendResponse({ success: true, data: encryptedData }))
+        .catch(error => sendResponse({ success: false, error: error.message }));
       return true;
       
     case 'decryptMessage':
       decryptMessage(request.encryptedMessage)
-        .then(decrypted => {
-          sendResponse({ success: true, decryptedMessage: decrypted });
-        })
-        .catch(error => {
-          console.error('Decryption error:', error);
-          sendResponse({ success: false, error: error.message });
-        });
+        .then(message => sendResponse({ success: true, data: message }))
+        .catch(error => sendResponse({ success: false, error: error.message }));
       return true;
       
-    case 'createSelfDestructMessage':
+    case 'sendEmail':
+      handleEmailSending(request.data)
+        .then(result => sendResponse({ success: true, data: result }))
+        .catch(error => sendResponse({ success: false, error: error.message }));
+      return true;
+      
+    case 'createSelfDestruct':
       createSelfDestructMessage(request.data)
         .then(result => sendResponse({ success: true, data: result }))
         .catch(error => sendResponse({ success: false, error: error.message }));
@@ -517,51 +577,50 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       
     case 'getSelfDestructMessage':
       getSelfDestructMessage(request.messageId)
-        .then(result => sendResponse({ success: true, data: result }))
+        .then(message => sendResponse({ success: true, data: message }))
         .catch(error => sendResponse({ success: false, error: error.message }));
       return true;
       
     case 'destroySelfDestructMessage':
       destroySelfDestructMessage(request.messageId)
-        .then(result => sendResponse({ success: true, data: result }))
-        .catch(error => sendResponse({ success: false, error: error.message }));
-      return true;
-      
-    case 'verifyMessageIntegrity':
-      verifyMessageIntegrity(request.messageId)
-        .then(result => sendResponse({ success: true, data: result }))
+        .then(() => sendResponse({ success: true }))
         .catch(error => sendResponse({ success: false, error: error.message }));
       return true;
       
     case 'toggleDummyTraffic':
       toggleDummyTraffic(request.enabled)
-        .then(result => sendResponse({ success: true, data: result }))
+        .then(() => sendResponse({ success: true }))
         .catch(error => sendResponse({ success: false, error: error.message }));
       return true;
       
     case 'activatePanicMode':
-      activatePanicMode()
-        .then(result => sendResponse({ success: true, data: result }))
+      activatePanicMode(request.data)
+        .then(() => sendResponse({ success: true }))
         .catch(error => sendResponse({ success: false, error: error.message }));
       return true;
       
     case 'getProtectionStatus':
       getProtectionStatus()
+        .then(status => sendResponse({ success: true, data: status }))
+        .catch(error => sendResponse({ success: false, error: error.message }));
+      return true;
+      
+    case 'verifyKeyFingerprint':
+      verifyKeyFingerprint(request.fingerprint)
         .then(result => sendResponse({ success: true, data: result }))
         .catch(error => sendResponse({ success: false, error: error.message }));
       return true;
       
-    case 'verifyFingerprint':
-      verifyKeyFingerprint(request.fingerprint)
-        .then(matches => sendResponse({ success: true, matches }))
+    case 'panicMode':
+      // Handle the panic mode event from the new implementation
+      handlePanicModeEvent(request)
+        .then(() => sendResponse({ success: true }))
         .catch(error => sendResponse({ success: false, error: error.message }));
       return true;
       
-    case 'getBenchmarkData':
-      getKeyStorageBenchmarkData()
-        .then(data => sendResponse({ success: true, data }))
-        .catch(error => sendResponse({ success: false, error: error.message }));
-      return true;
+    default:
+      sendResponse({ success: false, error: 'Unknown action' });
+      return false;
   }
 });
 
@@ -1138,58 +1197,83 @@ function generateMessageId() {
   return `msg_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
 }
 
-// Generate a generic subject line
+// Enhanced subject line generation
 function generateGenericSubjectLine() {
   const id = generateRandomId();
-  return METADATA_PROTECTION_CONFIG.subjectLineFormat.replace('{id}', id);
+  const format = METADATA_PROTECTION_CONFIG.subjectLineFormat[
+    Math.floor(Math.random() * METADATA_PROTECTION_CONFIG.subjectLineFormat.length)
+  ];
+  return format.replace('{id}', id);
 }
 
-// Generate a random ID for subject lines
-function generateRandomId() {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  let result = '';
-  for (let i = 0; i < 6; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return result;
-}
-
-// Apply time variance to a timestamp
+// Enhanced time variance application
 function applyTimeVariance(timestamp) {
-  const varianceMinutes = Math.floor(Math.random() * METADATA_PROTECTION_CONFIG.timeVarianceMinutes * 2) - METADATA_PROTECTION_CONFIG.timeVarianceMinutes;
-  return timestamp + (varianceMinutes * 60 * 1000);
+  const { min, max, distribution } = METADATA_PROTECTION_CONFIG.timeVarianceMinutes;
+  let varianceMinutes;
+  
+  if (distribution === 'normal') {
+    // Use normal distribution centered around (max + min) / 2
+    const mean = (max + min) / 2;
+    const stdDev = (max - min) / 4; // 95% of values within min-max range
+    varianceMinutes = Math.round(normalRandom(mean, stdDev));
+    // Clamp to min-max range
+    varianceMinutes = Math.max(min, Math.min(max, varianceMinutes));
+  } else {
+    // Uniform distribution
+    varianceMinutes = Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  
+  // Randomize direction of variance
+  const direction = Math.random() < 0.5 ? -1 : 1;
+  return timestamp + (direction * varianceMinutes * 60 * 1000);
 }
 
-// Obfuscate email headers
+// Enhanced header obfuscation
 function obfuscateEmailHeaders(headers) {
   const obfuscatedHeaders = { ...headers };
   
-  // Remove or randomize User-Agent
+  // Randomize User-Agent
   if (obfuscatedHeaders['User-Agent']) {
-    obfuscatedHeaders['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36';
+    obfuscatedHeaders['User-Agent'] = METADATA_PROTECTION_CONFIG.headerObfuscation.userAgents[
+      Math.floor(Math.random() * METADATA_PROTECTION_CONFIG.headerObfuscation.userAgents.length)
+    ];
   }
   
-  // Remove or randomize X-Mailer
-  if (obfuscatedHeaders['X-Mailer']) {
-    delete obfuscatedHeaders['X-Mailer'];
-  }
+  // Remove specified headers
+  METADATA_PROTECTION_CONFIG.headerObfuscation.removeHeaders.forEach(header => {
+    if (obfuscatedHeaders[header]) {
+      delete obfuscatedHeaders[header];
+    }
+  });
   
-  // Remove or randomize X-Originating-IP
-  if (obfuscatedHeaders['X-Originating-IP']) {
-    delete obfuscatedHeaders['X-Originating-IP'];
-  }
-  
-  // Remove or randomize Message-ID
+  // Randomize Message-ID domain
   if (obfuscatedHeaders['Message-ID']) {
-    obfuscatedHeaders['Message-ID'] = `<${generateRandomId()}@${generateRandomDomain()}>`;
+    const domain = METADATA_PROTECTION_CONFIG.headerObfuscation.messageIdDomains[
+      Math.floor(Math.random() * METADATA_PROTECTION_CONFIG.headerObfuscation.messageIdDomains.length)
+    ];
+    obfuscatedHeaders['Message-ID'] = `<${generateRandomId()}@${domain}>`;
   }
   
-  // Add random delay to Date header
+  // Add random delay to Date header with enhanced variance
   if (obfuscatedHeaders['Date']) {
     const date = new Date(obfuscatedHeaders['Date']);
     const newDate = new Date(applyTimeVariance(date.getTime()));
     obfuscatedHeaders['Date'] = newDate.toUTCString();
   }
+  
+  // Add random X-Headers for additional obfuscation
+  const randomXHeaders = [
+    'X-Request-ID',
+    'X-Correlation-ID',
+    'X-Tracking-ID',
+    'X-Transaction-ID'
+  ];
+  
+  randomXHeaders.forEach(header => {
+    if (!obfuscatedHeaders[header]) {
+      obfuscatedHeaders[header] = generateRandomId();
+    }
+  });
   
   return obfuscatedHeaders;
 }
@@ -1203,22 +1287,26 @@ function generateRandomDomain() {
 // Toggle dummy traffic mode
 async function toggleDummyTraffic(enabled) {
   try {
-    // Clear existing interval if any
+    // Clear existing interval and timeouts if any
     if (dummyTrafficInterval) {
       clearInterval(dummyTrafficInterval);
       dummyTrafficInterval = null;
     }
     
+    // Clear all scheduled dummy emails
+    if (window.dummyEmailTimeouts) {
+      window.dummyEmailTimeouts.forEach(timeout => clearTimeout(timeout));
+    }
+    window.dummyEmailTimeouts = [];
+    
     dummyTrafficActive = enabled;
     
     if (enabled) {
-      // Start sending dummy emails
-      await sendDummyEmails();
+      // Initialize with user behavior model
+      await initializeDummyTrafficModel();
       
-      // Set up interval for periodic dummy emails
-      dummyTrafficInterval = setInterval(async () => {
-        await sendDummyEmails();
-      }, METADATA_PROTECTION_CONFIG.dummyTraffic.intervalMinutes * 60 * 1000);
+      // Schedule the first batch of dummy emails
+      await scheduleDummyEmails();
     }
     
     return { dummyTrafficActive };
@@ -1228,69 +1316,462 @@ async function toggleDummyTraffic(enabled) {
   }
 }
 
-// Send dummy emails
-async function sendDummyEmails() {
+/**
+ * Initialize the dummy traffic model based on user behavior
+ * This analyzes past email patterns to create a realistic model
+ */
+async function initializeDummyTrafficModel() {
   try {
-    const numEmails = Math.floor(Math.random() * METADATA_PROTECTION_CONFIG.dummyTraffic.maxEmailsPerInterval) + 1;
+    // Get user's email sending history
+    const result = await chrome.storage.local.get('sentEmails');
+    const sentEmails = result.sentEmails || [];
     
-    for (let i = 0; i < numEmails; i++) {
-      const recipient = getRandomDummyRecipient();
-      const subject = generateGenericSubjectLine();
-      const coverText = getRandomCoverText();
+    // Calculate time distribution parameters from real emails
+    // If no history, use default parameters
+    if (sentEmails.length >= 5) {
+      // Calculate inter-email time intervals
+      const intervals = [];
+      let lastTimestamp = null;
       
-      // Send the dummy email
-      await sendViaRegularSMTP(recipient, subject, coverText, null);
+      // Sort emails by timestamp
+      const sortedEmails = [...sentEmails].sort((a, b) => a.timestamp - b.timestamp);
       
-      // Add a random delay between emails
-      await new Promise(resolve => setTimeout(resolve, Math.random() * 5000 + 1000));
+      // Calculate intervals between emails
+      for (const email of sortedEmails) {
+        if (lastTimestamp !== null) {
+          const interval = email.timestamp - lastTimestamp;
+          if (interval > 0) intervals.push(interval);
+        }
+        lastTimestamp = email.timestamp;
+      }
+      
+      if (intervals.length >= 3) {
+        // Calculate mean interval (lambda for Poisson)
+        const meanInterval = intervals.reduce((sum, val) => sum + val, 0) / intervals.length;
+        
+        // Calculate burst patterns
+        const burstPatterns = analyzeBurstPatterns(sortedEmails);
+        
+        // Store model parameters
+        window.dummyTrafficModel = {
+          meanInterval: Math.min(Math.max(meanInterval, 60000), 24 * 60 * 60 * 1000), // Constrain between 1 minute and 24 hours
+          dayTimeWeight: calculateDayTimeWeight(sortedEmails),
+          weekdayWeight: calculateWeekdayWeight(sortedEmails),
+          burstPatterns: {
+            probability: burstPatterns.probability,
+            minEmails: burstPatterns.minEmails,
+            maxEmails: burstPatterns.maxEmails,
+            timeWindow: burstPatterns.timeWindow
+          },
+          timeBasedWeighting: {
+            businessHours: {
+              start: 9,
+              end: 17,
+              weight: calculateBusinessHoursWeight(sortedEmails)
+            },
+            weekends: {
+              weight: calculateWeekendWeight(sortedEmails)
+            }
+          }
+        };
+        
+        console.log('Dummy traffic model initialized from user behavior:', window.dummyTrafficModel);
+        return;
+      }
     }
     
-    return { emailsSent: numEmails };
+    // Default model if insufficient history
+    window.dummyTrafficModel = {
+      meanInterval: 3 * 60 * 60 * 1000, // 3 hours on average
+      dayTimeWeight: 0.7, // 70% more emails during daytime
+      weekdayWeight: 0.6, // 60% more emails on weekdays
+      burstPatterns: {
+        probability: 0.2,
+        minEmails: 2,
+        maxEmails: 5,
+        timeWindow: 10 // minutes
+      },
+      timeBasedWeighting: {
+        businessHours: {
+          start: 9,
+          end: 17,
+          weight: 1.5
+        },
+        weekends: {
+          weight: 0.7
+        }
+      }
+    };
+    
+    console.log('Using default dummy traffic model:', window.dummyTrafficModel);
   } catch (error) {
-    console.error('Error sending dummy emails:', error);
+    console.error('Error initializing dummy traffic model:', error);
+    // Use fallback model
+    window.dummyTrafficModel = {
+      meanInterval: 6 * 60 * 60 * 1000, // 6 hours on average
+      dayTimeWeight: 0.5,
+      weekdayWeight: 0.5,
+      burstPatterns: {
+        probability: 0.1,
+        minEmails: 2,
+        maxEmails: 4,
+        timeWindow: 15
+      },
+      timeBasedWeighting: {
+        businessHours: {
+          start: 9,
+          end: 17,
+          weight: 1.3
+        },
+        weekends: {
+          weight: 0.8
+        }
+      }
+    };
+  }
+}
+
+/**
+ * Analyze burst patterns in email sending behavior
+ */
+function analyzeBurstPatterns(emails) {
+  const bursts = [];
+  let currentBurst = [emails[0]];
+  
+  for (let i = 1; i < emails.length; i++) {
+    const timeDiff = emails[i].timestamp - emails[i-1].timestamp;
+    
+    if (timeDiff < 10 * 60 * 1000) { // Within 10 minutes
+      currentBurst.push(emails[i]);
+    } else {
+      if (currentBurst.length > 1) {
+        bursts.push(currentBurst.length);
+      }
+      currentBurst = [emails[i]];
+    }
+  }
+  
+  // Add the last burst if it's a burst
+  if (currentBurst.length > 1) {
+    bursts.push(currentBurst.length);
+  }
+  
+  // Calculate burst statistics
+  const totalEmails = emails.length;
+  const burstEmails = bursts.reduce((sum, size) => sum + size, 0);
+  const probability = bursts.length / totalEmails;
+  
+  // Calculate burst size statistics
+  const minEmails = bursts.length > 0 ? Math.min(...bursts) : 2;
+  const maxEmails = bursts.length > 0 ? Math.max(...bursts) : 5;
+  
+  return {
+    probability: Math.min(probability, 0.5), // Cap at 50%
+    minEmails: Math.max(minEmails, 2),
+    maxEmails: Math.min(maxEmails, 5),
+    timeWindow: 10 // minutes
+  };
+}
+
+/**
+ * Calculate weight for business hours
+ */
+function calculateBusinessHoursWeight(emails) {
+  const businessHoursEmails = emails.filter(email => {
+    const hour = new Date(email.timestamp).getHours();
+    return hour >= 9 && hour <= 17; // 9am-5pm
+  });
+  
+  // Calculate ratio of business hours emails compared to expected (9/24 = 37.5% of day)
+  const expectedRatio = 9 / 24;
+  const actualRatio = businessHoursEmails.length / emails.length;
+  
+  // Convert to weight factor
+  return Math.min(Math.max(actualRatio / expectedRatio, 1.2), 2.0); // Constrain between 1.2 and 2.0
+}
+
+/**
+ * Calculate weight for weekends
+ */
+function calculateWeekendWeight(emails) {
+  const weekendEmails = emails.filter(email => {
+    const day = new Date(email.timestamp).getDay();
+    return day === 0 || day === 6; // Sunday or Saturday
+  });
+  
+  // Calculate ratio of weekend emails compared to expected (2/7 = 28.6% of week)
+  const expectedRatio = 2 / 7;
+  const actualRatio = weekendEmails.length / emails.length;
+  
+  // Convert to weight factor
+  return Math.min(Math.max(actualRatio / expectedRatio, 0.5), 1.0); // Constrain between 0.5 and 1.0
+}
+
+/**
+ * Schedule dummy emails using a realistic time distribution
+ */
+async function scheduleDummyEmails() {
+  if (!dummyTrafficActive) return;
+  
+  // Get current model
+  const model = window.dummyTrafficModel;
+  
+  // Get the next interval using Poisson distribution
+  let nextInterval = poissonInterval(model.meanInterval);
+  
+  // Apply time-based weighting
+  const now = new Date();
+  const hour = now.getHours();
+  const day = now.getDay();
+  
+  // Apply business hours weighting
+  if (hour >= model.timeBasedWeighting.businessHours.start && 
+      hour <= model.timeBasedWeighting.businessHours.end) {
+    nextInterval = Math.floor(nextInterval / model.timeBasedWeighting.businessHours.weight);
+  }
+  
+  // Apply weekend weighting
+  if (day === 0 || day === 6) { // Sunday or Saturday
+    nextInterval = Math.floor(nextInterval * model.timeBasedWeighting.weekends.weight);
+  }
+  
+  // Add some randomness for timing analysis resistance
+  const jitter = Math.floor(Math.random() * 60000) - 30000; // ±30 seconds
+  nextInterval = Math.max(60000, nextInterval + jitter); // Ensure minimum 1 minute
+  
+  console.log(`Scheduling next dummy email in ${Math.floor(nextInterval/1000)} seconds`);
+  
+  // Schedule the next dummy email
+  const timeout = setTimeout(async () => {
+    try {
+      // Check if it's a burst (multiple emails in quick succession)
+      const isBurst = Math.random() < model.burstPatterns.probability;
+      
+      if (isBurst) {
+        // Generate a burst size using normal distribution
+        const { minEmails, maxEmails } = model.burstPatterns;
+        const mean = (minEmails + maxEmails) / 2;
+        const stdDev = (maxEmails - minEmails) / 4;
+        const burstSize = Math.max(minEmails, Math.min(maxEmails, 
+          Math.round(normalRandom(mean, stdDev))));
+        
+        console.log(`Sending a burst of ${burstSize} dummy emails`);
+        
+        // Send multiple emails in the burst
+        for (let i = 0; i < burstSize; i++) {
+          await sendSingleDummyEmail();
+          
+          // Small random interval between emails in the burst
+          if (i < burstSize - 1) {
+            const burstInterval = Math.floor(Math.random() * 30000) + 5000; // 5-35 seconds
+            await new Promise(resolve => setTimeout(resolve, burstInterval));
+          }
+        }
+      } else {
+        // Just send a single email
+        await sendSingleDummyEmail();
+      }
+    } catch (error) {
+      console.error('Error sending dummy email:', error);
+    }
+    
+    // Remove this timeout from tracking array
+    if (window.dummyEmailTimeouts) {
+      const index = window.dummyEmailTimeouts.indexOf(timeout);
+      if (index !== -1) window.dummyEmailTimeouts.splice(index, 1);
+    }
+    
+    // Schedule the next batch
+    await scheduleDummyEmails();
+  }, nextInterval);
+  
+  // Track the timeout for cleanup
+  if (!window.dummyEmailTimeouts) window.dummyEmailTimeouts = [];
+  window.dummyEmailTimeouts.push(timeout);
+}
+
+/**
+ * Generate time interval using Poisson distribution
+ * This creates more realistic timing patterns than fixed intervals
+ */
+function poissonInterval(mean) {
+  // For Poisson process, time between events follows exponential distribution
+  const lambda = 1 / mean;
+  const u = Math.random();
+  return Math.round(-Math.log(u) / lambda);
+}
+
+/**
+ * Generate random number using normal distribution
+ */
+function normalRandom(mean, stdDev) {
+  // Box-Muller transform for normal distribution
+  const u1 = Math.random();
+  const u2 = Math.random();
+  const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+  return mean + stdDev * z0;
+}
+
+/**
+ * Send a single dummy email with realistic content and metadata
+ */
+async function sendSingleDummyEmail() {
+  try {
+    // Get recipient from realistic distribution
+    const recipient = getWeightedDummyRecipient();
+    
+    // Generate a subject that looks believable
+    const subject = generateRealisticSubject();
+    
+    // Generate realistic content
+    const content = generateRealisticContent();
+    
+    // Send the dummy email with variance-based timestamps
+    await sendViaRegularSMTP(recipient, subject, content, null);
+    
+    console.log(`Dummy email sent to ${recipient}`);
+    return true;
+  } catch (error) {
+    console.error('Error sending single dummy email:', error);
     throw error;
   }
 }
 
-// Get a random dummy recipient
-function getRandomDummyRecipient() {
-  const recipients = METADATA_PROTECTION_CONFIG.dummyTraffic.dummyRecipients;
-  return recipients[Math.floor(Math.random() * recipients.length)];
+/**
+ * Generate a realistic-looking email subject
+ */
+function generateRealisticSubject() {
+  const commonPrefixes = ['Re: ', 'Fwd: ', '', '', ''];
+  const subjects = [
+    'Meeting notes from yesterday',
+    'Project update',
+    'Quick question about the report',
+    'Document for review',
+    'Regarding our discussion',
+    'Conference details',
+    'Updated schedule',
+    'Follow-up from last week',
+    'Important: Please read',
+    'Information you requested'
+  ];
+  
+  const prefix = commonPrefixes[Math.floor(Math.random() * commonPrefixes.length)];
+  const subject = subjects[Math.floor(Math.random() * subjects.length)];
+  
+  return prefix + subject;
 }
 
-// Get a random cover text
-function getRandomCoverText() {
-  const coverTexts = METADATA_PROTECTION_CONFIG.dummyTraffic.coverTextSources;
-  return coverTexts[Math.floor(Math.random() * coverTexts.length)];
+/**
+ * Generate a realistic-looking email content
+ */
+function generateRealisticContent() {
+  const greetings = ['Hi,', 'Hello,', 'Good morning,', 'Good afternoon,', 'Hi there,'];
+  const bodies = [
+    'Just following up on our previous conversation. Let me know if you have any questions.',
+    'Please find attached the document we discussed. I\'ve made the suggested changes.',
+    'I wanted to check in about the project timeline. Are we still on track for next week?',
+    'Thanks for your email. I\'ll review the material and get back to you tomorrow.',
+    'Can we schedule a brief call to discuss the proposal? I have a few suggestions.'
+  ];
+  const signatures = [
+    'Thanks,\nJohn',
+    'Best regards,\nMaria',
+    'Regards,\nDavid',
+    'Cheers,\nSarah',
+    'Thanks,\nMichael'
+  ];
+  
+  const greeting = greetings[Math.floor(Math.random() * greetings.length)];
+  const body = bodies[Math.floor(Math.random() * bodies.length)];
+  const signature = signatures[Math.floor(Math.random() * signatures.length)];
+  
+  return `${greeting}\n\n${body}\n\n${signature}`;
+}
+
+/**
+ * Get a weighted dummy recipient that makes repeated contacts more likely
+ */
+function getWeightedDummyRecipient() {
+  const recipients = METADATA_PROTECTION_CONFIG.dummyTraffic.dummyRecipients;
+  
+  // Get history of past contacts if available
+  const contactHistory = window.dummyContactHistory || {};
+  
+  // Initialize history if needed
+  if (!window.dummyContactHistory) {
+    window.dummyContactHistory = {};
+    recipients.forEach(r => {
+      window.dummyContactHistory[r] = Math.floor(Math.random() * 3); // 0-2 initial contacts
+    });
+  }
+  
+  // Calculate weighted probabilities based on past contact frequency
+  const totalContacts = Object.values(contactHistory).reduce((sum, count) => sum + count, 0) || recipients.length;
+  const weights = {};
+  
+  recipients.forEach(recipient => {
+    // Probability increases with past contact count (preferential attachment)
+    const contactCount = contactHistory[recipient] || 0;
+    weights[recipient] = (contactCount + 1) / (totalContacts + recipients.length);
+  });
+  
+  // Select recipient based on weights
+  const r = Math.random();
+  let cumulativeProbability = 0;
+  
+  for (const recipient of recipients) {
+    cumulativeProbability += weights[recipient];
+    if (r <= cumulativeProbability) {
+      // Update contact history
+      window.dummyContactHistory[recipient] = (window.dummyContactHistory[recipient] || 0) + 1;
+      return recipient;
+    }
+  }
+  
+  // Fallback to random selection
+  const recipient = recipients[Math.floor(Math.random() * recipients.length)];
+  window.dummyContactHistory[recipient] = (window.dummyContactHistory[recipient] || 0) + 1;
+  return recipient;
 }
 
 // Activate panic mode
-async function activatePanicMode() {
+async function activatePanicMode(data = {}) {
+  if (panicModeActive) {
+    console.log('Panic mode already active');
+    return;
+  }
+  
+  console.log('Activating panic mode');
+  panicModeActive = true;
+  
+  // Record activation in secure log (will be wiped after delay)
+  console.log(`Panic mode activated at ${new Date().toISOString()}`);
+  
   try {
-    if (panicModeActive) {
-      return { panicModeActive: true, message: 'Panic mode already active' };
+    // Create forensic artifacts if configured
+    const createArtifacts = data.createForensics !== false && METADATA_PROTECTION_CONFIG.panicMode.forensicArtifacts.length > 0;
+    if (createArtifacts) {
+      await createForensicArtifacts();
     }
     
-    panicModeActive = true;
+    // Calculate delay before wiping
+    const delaySeconds = data.wipeDelay || METADATA_PROTECTION_CONFIG.panicMode.wipeDelaySeconds;
     
-    // Stop dummy traffic if active
-    if (dummyTrafficActive) {
-      await toggleDummyTraffic(false);
-    }
+    // Add random time component to make timing attacks harder
+    const randomDelay = Math.floor(Math.random() * 500);
+    const totalDelay = (delaySeconds * 1000) + randomDelay;
     
-    // Create forensic artifacts
-    await createForensicArtifacts();
-    
-    // Schedule data wipe
+    // Set timer for secure wipe
     setTimeout(async () => {
-      await wipeExtensionData();
-      panicModeActive = false;
-    }, METADATA_PROTECTION_CONFIG.panicMode.wipeDelaySeconds * 1000);
+      try {
+        await secureWipe(data);
+        console.log('Secure wipe completed');
+      } catch (error) {
+        console.error('Error during secure wipe:', error);
+      }
+    }, totalDelay);
     
-    return { 
-      panicModeActive: true, 
-      message: `Panic mode activated. Data will be wiped in ${METADATA_PROTECTION_CONFIG.panicMode.wipeDelaySeconds} seconds.` 
-    };
+    return { success: true, message: 'Panic mode activated' };
   } catch (error) {
     console.error('Error activating panic mode:', error);
     throw error;
@@ -1300,24 +1781,20 @@ async function activatePanicMode() {
 // Create forensic artifacts
 async function createForensicArtifacts() {
   try {
+    console.log('Creating forensic artifacts');
+    
     const artifacts = METADATA_PROTECTION_CONFIG.panicMode.forensicArtifacts;
+    const promises = [];
     
     for (const artifact of artifacts) {
       if (artifact.type === 'email') {
-        // Create a fake email in storage
-        const emailData = {
-          subject: artifact.subject,
-          recipient: artifact.recipient,
-          timestamp: Date.now() - Math.floor(Math.random() * 7 * 24 * 60 * 60 * 1000), // Random time in the last week
-          read: Math.random() > 0.5 // Randomly mark as read or unread
-        };
-        
-        // Store the fake email
-        await storeForensicEmail(emailData);
+        promises.push(storeForensicEmail(artifact));
       }
+      // Add other artifact types here as needed
     }
     
-    return { artifactsCreated: artifacts.length };
+    await Promise.all(promises);
+    console.log('Forensic artifacts created');
   } catch (error) {
     console.error('Error creating forensic artifacts:', error);
     throw error;
@@ -1327,86 +1804,146 @@ async function createForensicArtifacts() {
 // Store a forensic email
 async function storeForensicEmail(emailData) {
   try {
-    // Get existing forensic emails
-    const result = await chrome.storage.local.get('forensicEmails');
-    const forensicEmails = result.forensicEmails || [];
+    // Generate realistic looking email data
+    const timestamp = Date.now() - Math.floor(Math.random() * 7 * 24 * 60 * 60 * 1000); // Random time in last week
+    const id = generateRandomId();
     
-    // Add the new email
-    forensicEmails.push(emailData);
+    const email = {
+      id,
+      subject: emailData.subject,
+      recipient: emailData.recipient,
+      timestamp,
+      sent: true,
+      read: true,
+      type: 'sent'
+    };
     
-    // Store the updated list
-    await chrome.storage.local.set({ forensicEmails });
+    // Store in same storage as real emails
+    const emails = await chrome.storage.local.get('emails') || { emails: [] };
+    emails.push(email);
     
-    return true;
+    await chrome.storage.local.set({ emails });
+    return email;
   } catch (error) {
     console.error('Error storing forensic email:', error);
     throw error;
   }
 }
 
-// Wipe extension data
-async function wipeExtensionData() {
+// Wipe extension data securely
+async function secureWipe(options = {}) {
   try {
-    // Clear all storage
-    await chrome.storage.local.clear();
-    await chrome.storage.session.clear();
+    console.log('Performing secure wipe');
     
-    // Clear session storage if available
-    if (chrome.runtime.getContext) {
-      chrome.runtime.getContext().sessionStorage.clear();
-    }
+    const wipeStartTime = Date.now();
     
-    // Clear memory variables
-    pgpKeyPair = null;
-    tempMessages = {};
+    // Import the constant-time library functions
+    // In a real implementation, these would be properly imported
+    // For this example, we're simulating these functions
+    const { secureZeroMemory } = await import('./crypto/constant-time.js');
     
-    // Clear any cached data
-    if (caches) {
-      const cacheNames = await caches.keys();
-      await Promise.all(cacheNames.map(name => caches.delete(name)));
-    }
-    
-    // Perform secure wipe of sensitive data
-    await secureWipe();
-    
-    return { success: true, message: 'Extension data wiped successfully' };
-  } catch (error) {
-    console.error('Error wiping extension data:', error);
-    throw error;
-  }
-}
-
-// Secure wipe of sensitive data (DoD 5220.22-M compliant)
-async function secureWipe() {
-  try {
-    // Get all keys from storage
-    const result = await chrome.storage.local.get(null);
-    const keys = Object.keys(result);
-    
-    // Perform multiple overwrite passes
-    for (let pass = 0; pass < 3; pass++) {
-      // First pass: Overwrite with zeros
-      // Second pass: Overwrite with ones
-      // Third pass: Overwrite with random data
-      const overwriteValue = pass === 0 ? '0'.repeat(1000) : 
-                            pass === 1 ? '1'.repeat(1000) : 
-                            crypto.getRandomValues(new Uint8Array(1000)).join('');
-      
-      // Overwrite each key
-      for (const key of keys) {
-        await chrome.storage.local.set({ [key]: overwriteValue });
+    // Wipe cryptographic keys if specified
+    if (options.wipeKeys !== false) {
+      // Wipe PGP key pair
+      if (pgpKeyPair) {
+        if (pgpKeyPair.privateKey) {
+          // Overwrite private key in memory with random data before nulling
+          const keyData = new Uint8Array(pgpKeyPair.privateKey.length);
+          crypto.getRandomValues(keyData);
+          
+          // Use constant-time secure memory wiping
+          secureZeroMemory(keyData);
+        }
+        
+        pgpKeyPair = null;
       }
       
-      // Add a small delay between passes
-      await new Promise(resolve => setTimeout(resolve, 100));
+      // Clear any stored keys from chrome.storage.local
+      await chrome.storage.local.remove(['publicKey', 'privateKey', 'keyMetadata']);
+      
+      // Notify key storage system to securely wipe keying material
+      await secureKeyStorage.secureWipe();
     }
     
-    // Final pass: Remove all keys
-    await chrome.storage.local.clear();
+    // Scramble storage data if specified
+    if (options.scrambleStorage !== false) {
+      // Get all data
+      const allData = await chrome.storage.local.get(null);
+      
+      // For each item in storage, replace with random data of similar size
+      for (const [key, value] of Object.entries(allData)) {
+        if (key.includes('key') || key.includes('message') || key.includes('contact')) {
+          // Generate random replacement of similar size
+          let randomReplacement;
+          
+          if (typeof value === 'string') {
+            // Create random string of same length
+            randomReplacement = Array(value.length)
+              .fill(0)
+              .map(() => String.fromCharCode(Math.floor(Math.random() * 26) + 97))
+              .join('');
+          } else if (typeof value === 'object') {
+            // Create random object with similar structure
+            randomReplacement = {};
+            for (const objKey in value) {
+              if (typeof value[objKey] === 'string') {
+                randomReplacement[objKey] = Array(value[objKey].length)
+                  .fill(0)
+                  .map(() => String.fromCharCode(Math.floor(Math.random() * 26) + 97))
+                  .join('');
+              } else {
+                randomReplacement[objKey] = Math.random();
+              }
+            }
+          } else {
+            randomReplacement = Math.random();
+          }
+          
+          // Replace with random data (secure overwrite)
+          await chrome.storage.local.set({ [key]: randomReplacement });
+        }
+      }
+      
+      // Clear everything after scrambling
+      await chrome.storage.local.clear();
+    }
+    
+    // Clear in-memory data
+    tempMessages = {};
+    dummyTrafficActive = false;
+    
+    if (dummyTrafficInterval) {
+      clearInterval(dummyTrafficInterval);
+      dummyTrafficInterval = null;
+    }
+    
+    // Disconnect Tor service
+    if (torService) {
+      await torService.disconnect();
+    }
+    
+    // Measure and log wipe time (in a real implementation, would ensure this is constant time)
+    const wipeEndTime = Date.now();
+    const wipeTime = wipeEndTime - wipeStartTime;
+    
+    // Add random delay to ensure consistent timing
+    const targetTime = 1000; // Target 1 second for complete wipe
+    if (wipeTime < targetTime) {
+      await new Promise(resolve => setTimeout(resolve, targetTime - wipeTime));
+    }
+    
+    console.log(`Secure wipe completed in ${Date.now() - wipeStartTime}ms`);
+    
+    // Reset panic mode flag
+    panicModeActive = false;
     
     return { success: true };
   } catch (error) {
-    console.error('Error performing secure wipe:', error);
+    console.error('Error during secure wipe:', error);
+    
+    // Even if there's an error, reset panic mode flag
+    panicModeActive = false;
+    
     throw error;
   }
 }
@@ -1467,4 +2004,59 @@ async function getKeyStorageBenchmarkData() {
 // Storage hierarchy:
 // 1. sessionStorage (primary)
 // 2. chrome.storage.session (fallback)
-// 3. In-memory variable (last resort) 
+// 3. In-memory variable (last resort)
+
+/**
+ * Handle panic mode events from our new implementation
+ * @param {Object} request - The panic mode request
+ */
+async function handlePanicModeEvent(request) {
+  console.log(`Panic mode event received: ${request.subAction}`);
+  
+  switch (request.subAction) {
+    case 'wipeKeys':
+      return secureWipe({ wipeKeys: true, scrambleStorage: true });
+      
+    case 'scrambleData':
+      return secureWipe({ scrambleData: true, createForensics: true });
+      
+    case 'sendNotifications':
+      return sendPanicNotifications(request.event, request.recipients);
+      
+    default:
+      console.warn(`Unknown panic mode action: ${request.subAction}`);
+      return Promise.resolve();
+  }
+}
+
+/**
+ * Send panic mode notifications to specified recipients
+ * @param {Object} event - The panic event information
+ * @param {Array} recipients - List of recipient emails
+ */
+async function sendPanicNotifications(event, recipients) {
+  if (!recipients || recipients.length === 0) {
+    console.log('No recipients specified for panic notification');
+    return;
+  }
+  
+  const subject = 'ALERT: Security Event Triggered';
+  const message = `
+    Security alert triggered:
+    
+    Trigger type: ${event.trigger}
+    Time: ${new Date(event.timestamp).toISOString()}
+    ${event.details ? `Details: ${event.details}` : ''}
+    ${event.location ? `Location: ${event.location.latitude}, ${event.location.longitude}` : ''}
+    
+    This is an automated message. Please follow security protocol.
+  `;
+  
+  // Send notification to each recipient using the most reliable method
+  const sendPromises = recipients.map(recipient => {
+    // Use regular SMTP as it's most likely to succeed in emergency
+    return sendViaRegularSMTP(recipient, subject, message);
+  });
+  
+  return Promise.all(sendPromises);
+} 

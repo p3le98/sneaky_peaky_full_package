@@ -27,7 +27,10 @@ export class MemoryProtection {
      * @param buffer Buffer to protect
      */
     protect(buffer: Buffer): void {
-        const addr = buffer.address();
+        // Use the buffer's memory address from a typed array view
+        // This is a workaround since Buffer doesn't have an address() method
+        const uint8View = new Uint8Array(buffer);
+        const addr = uint8View.byteOffset;
         const len = buffer.length;
 
         if (nativeModule.init_memory_protection(addr, len) !== 0) {

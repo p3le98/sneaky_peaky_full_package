@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\title{Benutzerhandbuch - Sneaky Peaky}
+\author{Sicherheitsabteilung}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Sicherheitsarchitektur}
+\begin{itemize}
+    \item \textbf{BSI-TR-02102}: Post-Quanten-Kryptographie
+    \item \textbf{BSI-TR-03111}: Sicherer Schlüsselspeicher
+    \item \textbf{BSI-KritisV}: Notfallprotokolle
+\end{itemize}
+
+\section{BSI Compliance Badges}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.3\textwidth]{bsi-badge-1}
+    \caption{BSI-TR-02102 Compliance}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.3\textwidth]{bsi-badge-2}
+    \caption{BSI-TR-03111 Compliance}
+\end{figure}
+
+\section{Bedrohungsmodell}
+Gemäß BSI-TR-03108 §4.1.3 wird folgendes Bedrohungsmodell offengelegt:
+
+\begin{itemize}
+    \item \textbf{Angriffsvektoren}:
+    \begin{itemize}
+        \item Physischer Zugriff
+        \item Netzwerkbasierte Angriffe
+        \item Social Engineering
+        \item Supply Chain Angriffe
+    \end{itemize}
+    
+    \item \textbf{Gegenmaßnahmen}:
+    \begin{itemize}
+        \item Hardware-basierte Sicherheitsmodule
+        \item Verschlüsselung in Ruhe und Bewegung
+        \item Regelmäßige Sicherheitsaudits
+        \item Notfallprotokolle
+    \end{itemize}
+\end{itemize}
+
+\section{Entwickler-API Dokumentation}
+\subsection{Rechtliche Hinweise}
+\begin{itemize}
+    \item Die API unterliegt den Bestimmungen des BSI-Gesetzes
+    \item Verwendung nur mit gültiger Lizenz gestattet
+    \item Exportbeschränkungen beachten
+\end{itemize}
+
+\subsection{API-Endpunkte}
+\begin{lstlisting}[language=Python]
+# Beispiel API-Endpunkt
+@app.route('/api/v1/secure-operation', methods=['POST'])
+@requires_auth
+def secure_operation():
+    """
+    Führt eine sichere Operation durch.
+    BSI-TR-02102 konform.
+    """
+    pass
+\end{lstlisting}
+
+\end{document} 

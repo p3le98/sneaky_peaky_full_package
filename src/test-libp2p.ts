@@ -1,7 +1,7 @@
 import { createP2PNode } from './libp2p-config'
 import type { Multiaddr } from '@multiformats/multiaddr'
 
-async function testLibp2p() {
+async function testLibp2p(): Promise<void> {
   try {
     console.log('Creating libp2p node...')
     const node = await createP2PNode()

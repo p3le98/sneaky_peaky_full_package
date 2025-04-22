@@ -1,0 +1,24 @@
+{
+  "id": "",
+  "title": "",
+  "description": "",
+  "category": "",
+  "priority": "medium",
+  "status": "backlog",
+  "createdAt": "",
+  "updatedAt": "",
+  "completedAt": null,
+  "assignedTo": "",
+  "tags": [],
+  "dependencies": [],
+  "subtasks": [
+    {
+      "id": "",
+      "title": "",
+      "description": "",
+      "status": "todo",
+      "completed": false
+    }
+  ],
+  "notes": ""
+} 

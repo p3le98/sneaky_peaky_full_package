@@ -1,6 +1,14 @@
 import { Logger } from '../threat-aware/Logger';
 import * as crypto from 'crypto';
 
+// Define a type for WebAssembly exports that includes the functions we use
+interface CryptoWasmExports extends WebAssembly.Exports {
+    encrypt: (dataPtr: number, dataLen: number, keyPtr: number, keyLen: number, ivPtr: number, ivLen: number) => number;
+    decrypt: (dataPtr: number, dataLen: number, keyPtr: number, keyLen: number, ivPtr: number, ivLen: number) => number;
+    malloc: (size: number) => number;
+    free: (ptr: number) => void;
+}
+
 export interface CryptoWorkerConfig {
     isolationLevel: 'low' | 'medium' | 'high';
     memoryLimit: number;
@@ -58,20 +66,23 @@ export class CryptoWorker {
                 }
             });
 
+            // Cast exports to our defined interface
+            const exports = instance.exports as unknown as CryptoWasmExports;
+
             // Copy data to WebAssembly memory
             const dataPtr = this.copyToWasmMemory(data, instance);
             const keyPtr = this.copyToWasmMemory(key, instance);
             const ivPtr = this.copyToWasmMemory(iv, instance);
 
             // Execute encryption in WebAssembly
-            const resultPtr = instance.exports.encrypt(
+            const resultPtr = exports.encrypt(
                 dataPtr,
                 data.length,
                 keyPtr,
                 key.length,
                 ivPtr,
                 iv.length
-            ) as number;
+            );
 
             // Copy result back to JavaScript
             const result = this.copyFromWasmMemory(
@@ -106,18 +117,21 @@ export class CryptoWorker {
                 }
             });
 
+            // Cast exports to our defined interface
+            const exports = instance.exports as unknown as CryptoWasmExports;
+
             const dataPtr = this.copyToWasmMemory(data, instance);
             const keyPtr = this.copyToWasmMemory(key, instance);
             const ivPtr = this.copyToWasmMemory(iv, instance);
 
-            const resultPtr = instance.exports.decrypt(
+            const resultPtr = exports.decrypt(
                 dataPtr,
                 data.length,
                 keyPtr,
                 key.length,
                 ivPtr,
                 iv.length
-            ) as number;
+            );
 
             const result = this.copyFromWasmMemory(
                 resultPtr,
@@ -141,7 +155,8 @@ export class CryptoWorker {
         data: Uint8Array,
         instance: WebAssembly.Instance
     ): number {
-        const ptr = instance.exports.malloc(data.length) as number;
+        const exports = instance.exports as unknown as CryptoWasmExports;
+        const ptr = exports.malloc(data.length);
         const wasmMemory = new Uint8Array(this.memory.buffer);
         wasmMemory.set(data, ptr);
         return ptr;
@@ -157,7 +172,8 @@ export class CryptoWorker {
     }
 
     private freeWasmMemory(ptr: number, instance: WebAssembly.Instance): void {
-        instance.exports.free(ptr);
+        const exports = instance.exports as unknown as CryptoWasmExports;
+        exports.free(ptr);
     }
 
     public async generateKey(length: number): Promise<Uint8Array> {

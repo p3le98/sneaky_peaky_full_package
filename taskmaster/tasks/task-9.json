@@ -1,0 +1,52 @@
+{
+  "id": "task-9",
+  "title": "Create Comprehensive User Documentation",
+  "description": "Develop comprehensive user documentation including installation guides, feature descriptions, and security best practices.",
+  "category": "documentation",
+  "priority": "medium",
+  "status": "in-progress",
+  "createdAt": "2025-04-14T11:15:00.000Z",
+  "updatedAt": "2025-04-25T19:10:00.000Z",
+  "completedAt": null,
+  "assignedTo": "Documentation Team",
+  "tags": ["documentation", "user-guide", "installation", "best-practices"],
+  "dependencies": [],
+  "subtasks": [
+    {
+      "id": "subtask-9-1",
+      "title": "Create installation guide",
+      "description": "Write detailed installation instructions for various browsers",
+      "status": "completed",
+      "completed": true
+    },
+    {
+      "id": "subtask-9-2",
+      "title": "Document security features",
+      "description": "Create comprehensive documentation of all security features",
+      "status": "in-progress",
+      "completed": false
+    },
+    {
+      "id": "subtask-9-3",
+      "title": "Write troubleshooting guide",
+      "description": "Create a troubleshooting guide for common issues",
+      "status": "todo",
+      "completed": false
+    },
+    {
+      "id": "subtask-9-4",
+      "title": "Create video tutorials",
+      "description": "Record video tutorials for key features",
+      "status": "in-progress",
+      "completed": false
+    },
+    {
+      "id": "subtask-9-5",
+      "title": "Develop interactive help system",
+      "description": "Create an in-app contextual help system",
+      "status": "todo",
+      "completed": false
+    }
+  ],
+  "notes": "Documentation work has begun with the installation guide now complete. Security features documentation and video tutorials are in progress. Documentation priority has been increased as we approach public beta."
+} 

@@ -1,0 +1,52 @@
+{
+  "id": "task-8",
+  "title": "Develop Mobile Applications (iOS and Android)",
+  "description": "Create secure mobile applications for iOS and Android platforms with full feature parity to the desktop version, ensuring end-to-end encryption and metadata protection on mobile devices.",
+  "category": "feature",
+  "priority": "medium",
+  "status": "in-progress",
+  "createdAt": "2025-04-05T13:45:00.000Z",
+  "updatedAt": "2025-04-25T19:05:00.000Z",
+  "completedAt": null,
+  "assignedTo": "Mobile Team",
+  "tags": ["mobile", "ios", "android", "cross-platform"],
+  "dependencies": [],
+  "subtasks": [
+    {
+      "id": "subtask-8-1",
+      "title": "Design mobile architecture",
+      "description": "Create secure architecture for mobile apps with consideration for platform-specific security features",
+      "status": "completed",
+      "completed": true
+    },
+    {
+      "id": "subtask-8-2",
+      "title": "Implement iOS application",
+      "description": "Develop iOS app using Swift with Apple's secure enclave integration",
+      "status": "in-progress",
+      "completed": false
+    },
+    {
+      "id": "subtask-8-3",
+      "title": "Implement Android application",
+      "description": "Develop Android app with StrongBox KeyStore integration",
+      "status": "todo",
+      "completed": false
+    },
+    {
+      "id": "subtask-8-4",
+      "title": "Create shared cryptographic library",
+      "description": "Develop a shared cryptographic library for use across both platforms",
+      "status": "completed",
+      "completed": true
+    },
+    {
+      "id": "subtask-8-5",
+      "title": "Implement secure push notifications",
+      "description": "Design and implement metadata-protected push notification system",
+      "status": "in-progress",
+      "completed": false
+    }
+  ],
+  "notes": "Mobile development has started with a focus on iOS first. The mobile architecture design is complete, and the shared cryptographic library has been successfully ported to mobile. iOS development is making good progress with Secure Enclave integration."
+} 

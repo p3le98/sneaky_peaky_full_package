@@ -1,0 +1,57 @@
+{
+  "id": "task-1",
+  "title": "Security Audit Follow-up",
+  "description": "Address all issues identified in the completed security audit and schedule a follow-up audit to verify that all vulnerabilities have been properly fixed.",
+  "category": "security",
+  "priority": "critical",
+  "status": "in-progress",
+  "createdAt": "2025-04-10T10:00:00.000Z",
+  "updatedAt": "2025-04-25T18:30:00.000Z",
+  "completedAt": null,
+  "assignedTo": "Security Team",
+  "tags": [
+    "audit",
+    "security",
+    "compliance",
+    "external-review"
+  ],
+  "dependencies": [],
+  "subtasks": [
+    {
+      "id": "subtask-1-1",
+      "title": "Fix critical vulnerabilities",
+      "description": "Address all critical and high-severity issues identified in the security audit",
+      "status": "completed",
+      "completed": true
+    },
+    {
+      "id": "subtask-1-2",
+      "title": "Address medium-severity issues",
+      "description": "Fix all medium-severity issues identified in the audit",
+      "status": "in-progress",
+      "completed": false
+    },
+    {
+      "id": "subtask-1-3",
+      "title": "Implement security recommendations",
+      "description": "Implement recommended security improvements from the audit report",
+      "status": "in-progress",
+      "completed": false
+    },
+    {
+      "id": "subtask-1-4",
+      "title": "Update security documentation",
+      "description": "Update security documentation based on audit findings",
+      "status": "todo",
+      "completed": false
+    },
+    {
+      "id": "subtask-1-5",
+      "title": "Schedule follow-up audit",
+      "description": "Arrange for a follow-up audit to verify all issues have been properly addressed",
+      "status": "todo",
+      "completed": false
+    }
+  ],
+  "notes": "The initial security audit has been completed and revealed several areas needing improvement. All critical vulnerabilities have been addressed, and we're now working on the medium-severity issues. A follow-up audit will be essential before public release."
+} 

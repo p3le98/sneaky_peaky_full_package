@@ -1,0 +1,52 @@
+{
+  "id": "task-7",
+  "title": "Prepare Beta Release",
+  "description": "Prepare the application for beta release, including final testing, performance optimization, bug fixes, and distribution preparation.",
+  "category": "release",
+  "priority": "medium",
+  "status": "todo",
+  "createdAt": "2025-04-25T18:00:00.000Z",
+  "updatedAt": "2025-04-25T19:00:00.000Z",
+  "completedAt": null,
+  "assignedTo": "Release Team",
+  "tags": ["beta", "release", "testing", "distribution"],
+  "dependencies": ["task-1", "task-2", "task-3", "task-4", "task-5", "task-6"],
+  "subtasks": [
+    {
+      "id": "subtask-7-1",
+      "title": "Conduct comprehensive regression testing",
+      "description": "Perform thorough regression testing across all features and components",
+      "status": "todo",
+      "completed": false
+    },
+    {
+      "id": "subtask-7-2",
+      "title": "Prepare release notes",
+      "description": "Create detailed release notes documenting features, known issues, and security information",
+      "status": "todo",
+      "completed": false
+    },
+    {
+      "id": "subtask-7-3",
+      "title": "Set up beta user feedback system",
+      "description": "Implement secure feedback mechanisms for beta users to report issues",
+      "status": "todo",
+      "completed": false
+    },
+    {
+      "id": "subtask-7-4",
+      "title": "Prepare browser store submissions",
+      "description": "Prepare extension packages for submission to Chrome Web Store and Firefox Add-ons",
+      "status": "todo",
+      "completed": false
+    },
+    {
+      "id": "subtask-7-5",
+      "title": "Create beta user onboarding guide",
+      "description": "Develop a comprehensive onboarding guide for beta testers",
+      "status": "todo",
+      "completed": false
+    }
+  ],
+  "notes": "The beta release is targeted for early next month. We need to ensure all critical security features are complete and thoroughly tested before release. Beta testing will focus on usability, performance, and identifying any remaining security issues."
+} 

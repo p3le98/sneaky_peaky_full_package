@@ -1,5 +1,8 @@
-// Email detector content script
-// This script detects when a user is composing an email and injects our UI
+/**
+ * Email Provider Detection and Security Enhancement
+ * This module provides functionality for detecting email providers,
+ * injecting secure UI elements, and handling email encryption.
+ */
 
 // Email provider configurations
 const EMAIL_PROVIDERS = {
@@ -293,24 +296,137 @@ function getComposeInfo() {
 
 // Send a secure email using the specified method
 async function sendSecureEmail(options) {
-  // This function is called by the background script
-  // It returns a promise that resolves when the email is sent
-  
-  // For now, we'll just simulate sending
-  return new Promise((resolve) => {
-    // Simulate sending delay
-    setTimeout(() => {
-      // Click the original send button to actually send the email
-      if (originalSendButton) {
-        originalSendButton.click();
+  try {
+    // Get current compose info
+    const composeInfo = getComposeInfo();
+    
+    // Check if recipient has the extension
+    const hasExtension = await checkRecipientHasExtension(composeInfo.recipient);
+    
+    if (hasExtension) {
+      // If recipient has extension, use full encryption
+      const result = await chrome.runtime.sendMessage({
+        action: 'encryptEmailForRecipient',
+        recipient: composeInfo.recipient,
+        subject: composeInfo.subject,
+        message: composeInfo.message
+      });
+      
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to encrypt message');
       }
       
-      resolve({
-        success: true,
-        closeCompose: true
-      });
-    }, 1000);
-  });
+      // Replace the message body with the encrypted content
+      const messageBody = composeWindow.querySelector(currentProvider.messageBody);
+      if (messageBody) {
+        messageBody.innerHTML = result.encryptedMessage;
+      }
+    } else {
+      // If recipient doesn't have extension, use Autocrypt
+      await addAutocryptHeader(composeInfo.recipient);
+      
+      // Show notification about fallback encryption
+      showNotification('Recipient does not have Sneaky Peaky installed. Using Autocrypt for basic encryption.', 'warning');
+    }
+    
+    // Click the original send button to send the email
+    if (originalSendButton) {
+      originalSendButton.click();
+    }
+    
+    return {
+      success: true,
+      closeCompose: true
+    };
+  } catch (error) {
+    console.error('Error sending secure email:', error);
+    showNotification(`Error: ${error.message}`, 'error');
+    return {
+      success: false,
+      error: error.message
+    };
+  }
+}
+
+/**
+ * Generate and add an Autocrypt header for opportunistic encryption
+ * @param {string} recipient - The email recipient
+ * @returns {Promise<boolean>} - Whether the header was successfully added
+ */
+async function addAutocryptHeader(recipient) {
+  try {
+    // Get the user's public key from the extension
+    const publicKeyResult = await chrome.runtime.sendMessage({
+      action: 'getStoredPublicKey'
+    });
+    
+    if (!publicKeyResult.success || !publicKeyResult.publicKey) {
+      throw new Error('Failed to get public key for Autocrypt header');
+    }
+    
+    // Generate Autocrypt header
+    const autocryptHeader = generateAutocryptHeader(
+      publicKeyResult.publicKey,
+      publicKeyResult.email
+    );
+    
+    // Store the header to be injected when the email is sent
+    // This is provider-specific and requires some DOM manipulation
+    const provider = detectProvider();
+    
+    if (provider === 'gmail') {
+      // Gmail has no direct API for header injection
+      // We'll need to intercept the send event and modify the request
+      // This is a simplified implementation - in reality would need more complex interception
+      console.log('Adding Autocrypt header for Gmail:', autocryptHeader);
+      window.postMessage({
+        type: 'SNEAKY_PEAKY_ADD_HEADER',
+        header: 'Autocrypt',
+        value: autocryptHeader
+      }, '*');
+    } else if (provider === 'outlook') {
+      console.log('Adding Autocrypt header for Outlook:', autocryptHeader);
+      window.postMessage({
+        type: 'SNEAKY_PEAKY_ADD_HEADER',
+        header: 'Autocrypt',
+        value: autocryptHeader
+      }, '*');
+    } else if (provider === 'protonmail') {
+      // ProtonMail has different handling
+      console.log('Adding Autocrypt header for ProtonMail:', autocryptHeader);
+      const customHeaderDiv = document.createElement('div');
+      customHeaderDiv.classList.add('sneaky-peaky-custom-header');
+      customHeaderDiv.dataset.header = 'Autocrypt';
+      customHeaderDiv.dataset.value = autocryptHeader;
+      customHeaderDiv.style.display = 'none';
+      composeWindow.appendChild(customHeaderDiv);
+    }
+    
+    return true;
+  } catch (error) {
+    console.error('Error adding Autocrypt header:', error);
+    return false;
+  }
+}
+
+/**
+ * Generate an Autocrypt header from a public key
+ * @param {string} publicKey - The armored PGP public key
+ * @param {string} email - The user's email address
+ * @returns {string} - The formatted Autocrypt header value
+ */
+function generateAutocryptHeader(publicKey, email) {
+  // Remove armor header/footer and whitespace
+  const keyData = publicKey
+    .replace(/-----BEGIN PGP PUBLIC KEY BLOCK-----/, '')
+    .replace(/-----END PGP PUBLIC KEY BLOCK-----/, '')
+    .replace(/\s/g, '');
+  
+  // Base64 encode the key data
+  const encodedKey = btoa(keyData);
+  
+  // Format according to Autocrypt spec
+  return `addr=${email}; prefer-encrypt=mutual; keydata=${encodedKey}`;
 }
 
 // Show a notification in the compose window
@@ -356,4 +472,210 @@ function closeComposeWindow() {
 }
 
 // Initialize the content script
-init(); 
+init();
+
+// Detect the current email provider
+function detectProvider() {
+  if (window.location.href.includes('gmail.com')) {
+    return 'gmail';
+  } else if (window.location.href.includes('outlook.com')) {
+    return 'outlook';
+  } else if (window.location.href.includes('protonmail.com')) {
+    return 'protonmail';
+  }
+  return null;
+}
+
+// Detect if an email already has encryption
+function detectEncryption() {
+  const encryptionIndicator = document.querySelector('.encryption-indicator');
+  return encryptionIndicator?.getAttribute('data-encrypted') === 'true';
+}
+
+// Inject secure email UI elements
+function injectSecureEmailUI() {
+  const provider = detectProvider();
+  if (!provider) return;
+
+  // Create warning element based on provider
+  const warningElement = document.createElement('div');
+  warningElement.className = `secure-email-warning ${provider}-style`;
+  warningElement.textContent = 'Send this email securely with end-to-end encryption';
+
+  // Create options container
+  const optionsElement = document.createElement('div');
+  optionsElement.className = `secure-email-options ${provider}-style`;
+
+  // Add button
+  const secureButton = document.createElement('button');
+  secureButton.className = 'secure-email-button';
+  secureButton.textContent = 'Secure Send';
+  optionsElement.appendChild(secureButton);
+
+  // Add to compose area based on provider
+  let composeArea;
+  
+  if (provider === 'gmail') {
+    composeArea = document.querySelector('.compose-area');
+  } else if (provider === 'outlook') {
+    composeArea = document.querySelector('._24ADD');
+  } else if (provider === 'protonmail') {
+    composeArea = document.querySelector('.composer');
+  }
+
+  if (composeArea) {
+    composeArea.appendChild(warningElement);
+    composeArea.appendChild(optionsElement);
+  }
+}
+
+// Encrypt and send an email
+async function sendSecureEmail(torWorker, recipient, subject, body) {
+  const provider = detectProvider();
+  
+  // In a real implementation, this would actually encrypt the body
+  const encryptedBody = await encryptMessage(body);
+  
+  // Send the encrypted message via Tor
+  torWorker.postMessage({
+    action: 'send_email',
+    provider,
+    recipient,
+    subject,
+    body: encryptedBody
+  });
+}
+
+// Add security enhancements for ProtonMail
+async function enhanceProtonMailSecurity(torWorker, recipient) {
+  // Request a high security Tor circuit specifically for email
+  torWorker.postMessage({
+    action: 'create_circuit',
+    purpose: 'email',
+    security_level: 'high'
+  });
+}
+
+// Inject elements into the page
+function injectElements() {
+  // Check if container already exists to avoid duplicates
+  if (document.querySelector('.secure-email-container')) return;
+  
+  const container = document.createElement('div');
+  container.className = 'secure-email-container';
+  container.setAttribute('data-extension-id', chrome.runtime.getURL('').split('/')[2]);
+  
+  document.body.appendChild(container);
+}
+
+// Inject CSS styles
+function injectStyles() {
+  const style = document.createElement('style');
+  style.setAttribute('data-extension', 'secure-email');
+  
+  style.textContent = `
+    .secure-email-warning {
+      padding: 10px;
+      background-color: #f8f9fa;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      border-left: 4px solid #34a853;
+    }
+    
+    .secure-email-options {
+      display: flex;
+      padding: 5px 10px;
+      margin-top: 10px;
+    }
+    
+    .secure-email-button {
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+  `;
+  
+  document.head.appendChild(style);
+}
+
+// Set up message listeners
+function setupMessageListeners() {
+  chrome.runtime.onMessage.addListener(handleMessage);
+}
+
+// Handle messages from the background script
+function handleMessage(message) {
+  if (message.action === 'secure_email_action') {
+    // Process secure email related actions
+  }
+}
+
+// Set up event listeners for UI elements
+function setupEventListeners() {
+  const secureButtons = document.querySelectorAll('.secure-email-button');
+  
+  secureButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      secureEmail();
+    });
+  });
+}
+
+// Function that gets called when secure email button is clicked
+function secureEmail() {
+  const emailInterface = detectEmailInterface();
+  if (emailInterface) {
+    // Implement secure email sending
+  }
+}
+
+// Detect email compose interface elements
+function detectEmailInterface() {
+  const composeArea = document.querySelector('.compose-mail');
+  if (!composeArea) return null;
+  
+  const subjectField = composeArea.querySelector('.subject-input');
+  const bodyField = composeArea.querySelector('.body-input');
+  
+  return {
+    composeArea,
+    subjectField,
+    bodyField
+  };
+}
+
+// Enhance email interface with security features
+function enhanceEmailSecurity(emailInterface) {
+  if (!emailInterface || !emailInterface.composeArea) return;
+  
+  const securityButton = document.createElement('button');
+  securityButton.className = 'secure-email-button';
+  securityButton.textContent = 'Secure Mode';
+  
+  emailInterface.composeArea.appendChild(securityButton);
+}
+
+// Mock function for message encryption (would be implemented with actual crypto in production)
+async function encryptMessage(message) {
+  return `ENCRYPTED:${message}`;
+}
+
+// Export all functions for testing
+export {
+  detectProvider,
+  detectEncryption,
+  injectSecureEmailUI,
+  sendSecureEmail,
+  enhanceProtonMailSecurity,
+  injectElements,
+  injectStyles,
+  setupMessageListeners,
+  handleMessage,
+  setupEventListeners,
+  secureEmail,
+  detectEmailInterface,
+  enhanceEmailSecurity
+}; 

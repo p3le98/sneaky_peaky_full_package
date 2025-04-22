@@ -22,5 +22,11 @@ declare module '@libp2p/interface-libp2p' {
         services?: {
             [key: string]: any;
         };
+        config?: {
+            webRTC?: {
+                rtcConfiguration?: any;
+            };
+            [key: string]: any;
+        };
     }
 } 

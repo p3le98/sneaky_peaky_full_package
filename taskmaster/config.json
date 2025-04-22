@@ -1,0 +1,26 @@
+{
+  "projectName": "Sneaky Peaky",
+  "projectVersion": "1.0.0",
+  "taskCategories": [
+    "feature",
+    "bug",
+    "enhancement",
+    "documentation",
+    "testing",
+    "security",
+    "refactor"
+  ],
+  "priorityLevels": [
+    "critical",
+    "high",
+    "medium",
+    "low"
+  ],
+  "statuses": [
+    "backlog",
+    "todo",
+    "in-progress",
+    "review",
+    "completed"
+  ]
+} 

@@ -69,7 +69,7 @@ export class PostQuantumBenchmark {
     this.config = config;
     this.pqEncryption = new PostQuantumHybridEncryption();
     this.wasmLoader = new PQWasmLoader();
-    this.wasmWrapper = new PQWasmWrapper(this.wasmLoader);
+    this.wasmWrapper = new PQWasmWrapper();
   }
   
   /**

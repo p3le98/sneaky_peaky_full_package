@@ -8,6 +8,70 @@
 // Import memory encryption module
 importScripts('../js/wasm/memory-encryption.js');
 
+/**
+ * Logger utility for controlled logging
+ */
+class WorkerLogger {
+  /**
+   * Log levels
+   */
+  static LEVELS = {
+    DEBUG: 0,
+    INFO: 1,
+    WARN: 2,
+    ERROR: 3
+  };
+
+  /**
+   * Current log level
+   */
+  static currentLevel = WorkerLogger.LEVELS.INFO;
+
+  /**
+   * Log a debug message
+   * @param {string} message - The message to log
+   * @param {any} [data] - Optional data to include
+   */
+  static debug(message, data) {
+    if (WorkerLogger.currentLevel <= WorkerLogger.LEVELS.DEBUG) {
+      console.log(`[DECRYPTION-WORKER][DEBUG] ${message}`, data || '');
+    }
+  }
+
+  /**
+   * Log an info message
+   * @param {string} message - The message to log
+   * @param {any} [data] - Optional data to include
+   */
+  static info(message, data) {
+    if (WorkerLogger.currentLevel <= WorkerLogger.LEVELS.INFO) {
+      console.log(`[DECRYPTION-WORKER][INFO] ${message}`, data || '');
+    }
+  }
+
+  /**
+   * Log a warning message
+   * @param {string} message - The message to log
+   * @param {any} [data] - Optional data to include
+   */
+  static warn(message, data) {
+    if (WorkerLogger.currentLevel <= WorkerLogger.LEVELS.WARN) {
+      console.warn(`[DECRYPTION-WORKER][WARN] ${message}`, data || '');
+    }
+  }
+
+  /**
+   * Log an error message
+   * @param {string} message - The message to log
+   * @param {any} [error] - Optional error to include
+   */
+  static error(message, error) {
+    if (WorkerLogger.currentLevel <= WorkerLogger.LEVELS.ERROR) {
+      console.error(`[DECRYPTION-WORKER][ERROR] ${message}`, error || '');
+    }
+  }
+}
+
 // Worker state
 let workerState = {
   initialized: false,
@@ -19,7 +83,7 @@ let workerState = {
 
 /**
  * Initialize worker
- * @returns {Promise<void>}
+ * @returns {Promise<void>} Promise that resolves when initialization is complete
  */
 async function initializeWorker() {
   if (workerState.initialized) {
@@ -31,9 +95,9 @@ async function initializeWorker() {
     await initMemoryEncryption();
     
     workerState.initialized = true;
-    console.log('Decryption worker initialized');
+    WorkerLogger.info('Decryption worker initialized');
   } catch (error) {
-    console.error('Failed to initialize decryption worker:', error);
+    WorkerLogger.error('Failed to initialize decryption worker:', error);
     throw error;
   }
 }
@@ -54,10 +118,10 @@ self.onmessage = async function(event) {
         await handleBenchmark(data);
         break;
       default:
-        console.warn('Unknown message type:', type);
+        WorkerLogger.warn('Unknown message type:', type);
     }
   } catch (error) {
-    console.error('Worker error:', error);
+    WorkerLogger.error('Worker error:', error);
     self.postMessage({
       type: 'error',
       error: error.message
@@ -68,6 +132,7 @@ self.onmessage = async function(event) {
 /**
  * Handle decrypt message request
  * @param {Object} data - Message data
+ * @returns {Promise<void>} Promise that resolves when decryption is complete
  */
 async function handleDecryptMessage(data) {
   const { messageId, encryptedMessage } = data;
@@ -109,6 +174,7 @@ async function handleDecryptMessage(data) {
 /**
  * Handle benchmark request
  * @param {Object} data - Benchmark data
+ * @returns {Promise<void>} Promise that resolves when benchmarking is complete
  */
 async function handleBenchmark(data) {
   const { type } = data;
@@ -128,13 +194,13 @@ async function handleBenchmark(data) {
       });
       break;
     default:
-      console.warn('Unknown benchmark type:', type);
+      WorkerLogger.warn('Unknown benchmark type:', type);
   }
 }
 
 /**
  * Benchmark memory encryption
- * @returns {Promise<Object>} - Benchmark results
+ * @returns {Promise<Object>} Benchmark results
  */
 async function benchmarkMemoryEncryption() {
   // Create test data
@@ -162,7 +228,7 @@ async function benchmarkMemoryEncryption() {
 
 // Initialize worker
 initializeWorker().catch(error => {
-  console.error('Failed to initialize worker:', error);
+  WorkerLogger.error('Failed to initialize worker:', error);
   self.postMessage({
     type: 'error',
     error: error.message

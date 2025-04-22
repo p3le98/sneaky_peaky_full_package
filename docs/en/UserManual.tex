@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\title{User Manual - Sneaky Peaky}
+\author{Security Department}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Security Architecture}
+\begin{itemize}
+    \item \textbf{BSI-TR-02102}: Post-Quantum Cryptography
+    \item \textbf{BSI-TR-03111}: Secure Key Storage
+    \item \textbf{BSI-KritisV}: Emergency Protocols
+\end{itemize}
+
+\section{BSI Compliance Badges}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.3\textwidth]{bsi-badge-1}
+    \caption{BSI-TR-02102 Compliance}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.3\textwidth]{bsi-badge-2}
+    \caption{BSI-TR-03111 Compliance}
+\end{figure}
+
+\section{Threat Model}
+According to BSI-TR-03108 §4.1.3, the following threat model is disclosed:
+
+\begin{itemize}
+    \item \textbf{Attack Vectors}:
+    \begin{itemize}
+        \item Physical Access
+        \item Network-based Attacks
+        \item Social Engineering
+        \item Supply Chain Attacks
+    \end{itemize}
+    
+    \item \textbf{Countermeasures}:
+    \begin{itemize}
+        \item Hardware-based Security Modules
+        \item Encryption at Rest and in Transit
+        \item Regular Security Audits
+        \item Emergency Protocols
+    \end{itemize}
+\end{itemize}
+
+\section{Developer API Documentation}
+\subsection{Legal Notices}
+\begin{itemize}
+    \item API is subject to BSI Act regulations
+    \item Usage permitted only with valid license
+    \item Observe export restrictions
+\end{itemize}
+
+\subsection{API Endpoints}
+\begin{lstlisting}[language=Python]
+# Example API endpoint
+@app.route('/api/v1/secure-operation', methods=['POST'])
+@requires_auth
+def secure_operation():
+    """
+    Performs a secure operation.
+    BSI-TR-02102 compliant.
+    """
+    pass
+\end{lstlisting}
+
+\end{document} 

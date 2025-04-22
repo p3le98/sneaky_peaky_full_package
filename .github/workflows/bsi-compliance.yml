@@ -1,0 +1,95 @@
+name: BSI Compliance Automation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 0 * * *' # Daily audit
+
+jobs:
+  bsi-audit:
+    name: BSI Audit Report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Run BSI audit
+        run: npm run audit:bsi
+        env:
+          BSI_AUDIT_KEY: ${{ secrets.BSI_AUDIT_KEY }}
+          
+      - name: Generate compliance report
+        run: |
+          npx @bsi/report-generator --format tr-02102
+          openssl dgst -sha3-512 audit-report.xml
+          
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: bsi-audit-report
+          path: audit-report.xml
+          
+  tmg-monitor:
+    name: TMG §13 Monitoring
+    runs-on: ubuntu-latest
+    needs: bsi-audit
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Run TMG compliance check
+        uses: legal-tech/tmg-monitor@v3
+        with:
+          strict-mode: true
+          report-path: ./tmg-report.json
+          
+      - name: Upload TMG report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tmg-compliance-report
+          path: tmg-report.json
+          
+  kritis-check:
+    name: KRITIS Readiness
+    runs-on: ubuntu-latest
+    needs: [bsi-audit, tmg-monitor]
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Run KRITIS checks
+        run: npm run kritis:check
+        env:
+          KRITIS_API_KEY: ${{ secrets.KRITIS_API_KEY }}
+          
+      - name: Generate readiness report
+        run: |
+          npx @kritis/checker --format json
+          openssl dgst -sha3-512 kritis-report.json
+          
+      - name: Upload KRITIS report
+        uses: actions/upload-artifact@v4
+        with:
+          name: kritis-readiness-report
+          path: kritis-report.json
+          
+      - name: Notify on failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: 'KRITIS Compliance Check Failed',
+              body: 'The KRITIS readiness check has failed. Please review the reports.'
+            }) 

@@ -1,6 +1,42 @@
 import { verifyCertificate } from './certificate-transparency';
 
-async function example() {
+/**
+ * Logger interface for clean logging management
+ */
+interface Logger {
+  info(message: string): void;
+  error(message: string, error?: unknown): void;
+}
+
+/**
+ * Default logger implementation
+ */
+class ConsoleLogger implements Logger {
+  private prefix: string;
+  
+  constructor(prefix: string = 'CertExample') {
+    this.prefix = prefix;
+  }
+  
+  info(message: string): void {
+    // In production, this would use a proper logging system
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[${this.prefix}] ${message}`);
+    }
+  }
+  
+  error(message: string, error?: unknown): void {
+    console.error(`[${this.prefix}] ${message}`, error);
+  }
+}
+
+/**
+ * Example implementation showing certificate transparency verification
+ * @returns Promise that resolves when the example completes
+ */
+async function example(): Promise<void> {
+  const logger = new ConsoleLogger();
+  
   // Example certificate (this is a placeholder - replace with actual certificate)
   const certificate = `-----BEGIN CERTIFICATE-----
 MIIDazCCAlOgAwIBAgIUBgtGh+Pw8zs8PQ+X6+r7902FAGwwDQYJKoZIhvcNAQEL
@@ -39,17 +75,20 @@ JvTq4Img6oM5eY7RGS2jhwvqzUqeYG3JvFBHwVQwPJZVpMKJRJZe6kW8B3XT6tZU
   try {
     const isValid = await verifyCertificate(certificate, scts, domain, expectCTHeader);
     if (isValid) {
-      console.log('Certificate verification successful!');
-      console.log('- Certificate Transparency verification passed');
-      console.log('- Expect-CT header validation passed');
+      logger.info('Certificate verification successful!');
+      logger.info('- Certificate Transparency verification passed');
+      logger.info('- Expect-CT header validation passed');
     } else {
-      console.log('Certificate verification failed!');
-      console.log('- Falling back to DANE verification');
+      logger.info('Certificate verification failed!');
+      logger.info('- Falling back to DANE verification');
     }
   } catch (error) {
-    console.error('Error during certificate verification:', error);
+    logger.error('Error during certificate verification:', error);
   }
 }
 
 // Run the example
-example().catch(console.error); 
+example().catch((error) => {
+  console.error('Unhandled exception in example:', error);
+  process.exit(1);
+}); 

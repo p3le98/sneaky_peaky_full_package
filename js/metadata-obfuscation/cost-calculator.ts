@@ -12,9 +12,11 @@ interface ResourceCost {
 
 interface MessageMetrics {
   size: number;
+  padding: number;
   chunks: number;
   circuits: number;
-  padding: number;
+  circuitCount?: number;
+  importance?: string;
 }
 
 export class CostCalculator {

@@ -1,258 +1,107 @@
-# Sneaky Peaky - Secure P2P Key Exchange
+# Sneaky Peaky - Secure Email Extension
 
-A secure peer-to-peer key exchange system with zero-knowledge proofs and QR code verification. Built with TypeScript and libp2p.
+Sneaky Peaky is a browser extension that provides end-to-end encrypted email with advanced privacy features, including metadata protection and Tor routing.
 
-## Features
+## Tiered Security Approach
 
-- 🔐 Secure key exchange using libp2p with Noise Protocol
-- 🎯 Zero-knowledge proofs for key ownership verification
-- 📱 QR code-based offline verification
-- 🌐 Trustless key discovery via DHT sharding
-- 💾 Secure key storage with IndexedDB and WebLocks
-- 🎨 Animated QR codes via WebAssembly
-- 🔄 Automatic key rotation and expiration
-- 🛡️ Memory-hardened key storage
+Sneaky Peaky now implements a tiered loading strategy to optimize performance while maintaining security. Choose your security level based on your needs:
+
+### Essential Tier (~50MB)
+- Core PGP encryption
+- Key management
+- Secure messaging
+- Self-destructing messages
+- Small footprint, minimal resource usage
+
+### Enhanced Tier (~200MB)
+- All Essential tier features
+- Metadata protection (subject line obfuscation, headers)
+- Time variance for sending
+- Dummy traffic generation
+
+### Maximum Tier (~500MB)
+- All Enhanced tier features
+- Tor network integration
+- Circuit management
+- Multiple transport methods
+- Bridge support
+- Advanced cryptographic algorithms
+
+You can switch between tiers at any time from the extension popup.
 
 ## Installation
 
-```bash
-npm install sneaky-peaky
-```
+1. Download the extension from the Chrome Web Store or Firefox Add-ons
+2. Open the extension popup by clicking the Sneaky Peaky icon in your toolbar
+3. Select your desired security tier
+4. Generate your encryption keys
+5. Start sending secure emails!
 
-## Usage
+## Features
 
-### Basic Key Exchange
+### End-to-End Encryption
+All messages are encrypted using OpenPGP encryption, ensuring that only the intended recipient can read your message.
 
-```typescript
-import { P2PKeyExchange } from 'sneaky-peaky';
+### Metadata Protection
+Enhanced and Maximum tiers protect your email metadata by obfuscating subject lines, headers, and adding time variance to message sending patterns.
 
-// Initialize the key exchange system
-const keyExchange = new P2PKeyExchange({
-  bootstrapNodes: [
-    '/dns4/bootstrap-1.example.com/tcp/443/wss/p2p/QmBootstrap1',
-    '/dns4/bootstrap-2.example.com/tcp/443/wss/p2p/QmBootstrap2'
-  ]
-});
+### Tor Integration
+The Maximum tier routes your emails through the Tor network, providing anonymity and protection against surveillance.
 
-// Start the key exchange system
-await keyExchange.start();
+### Self-Destructing Messages
+Create messages with an expiration time. After the time passes, the message is permanently destroyed.
 
-// Initiate a key exchange with a peer
-const peerId = 'QmPeer...';
-const { publicKey, proof } = await keyExchange.initiateKeyExchange(peerId);
+## Compliance & Security Standards
 
-// Verify the key exchange using QR code
-const qrCode = await keyExchange.verifyKeyExchange(peerId, publicKey, proof);
-```
+### BSI TR-03150 Compliance
+Sneaky Peaky implements the BSI TR-03150 standard for quantum-resistant cryptography:
 
-### QR Code Verification
+- Hybrid encryption using both classical (X448) and post-quantum (CRYSTALS-Kyber) algorithms
+- Quantum Key Distribution (QKD) readiness
+- Fallback mechanisms for seamless transitions
 
-```typescript
-import { QRCodeGenerator } from 'sneaky-peaky';
+See our [BSI TR-03150 compliance documentation](docs/security/BSI_TR-03150_Compliance.md) for details.
 
-// Initialize the QR code generator
-const qrGenerator = new QRCodeGenerator();
+### Privacy & Security
 
-// Generate a static QR code
-const staticQR = await qrGenerator.generateQRCode(data, {
-  size: 256,
-  margin: 4,
-  errorCorrectionLevel: 'H',
-  color: '#000000',
-  background: '#ffffff'
-});
+- All encryption happens locally in your browser
+- No data is sent to our servers
+- Open source and auditable
+- Regular security updates
 
-// Generate an animated QR code
-const animatedQR = await qrGenerator.generateAnimatedQRCode(data, {
-  size: 256,
-  margin: 4,
-  frameCount: 10,
-  frameDelay: 100,
-  loop: true
-});
-```
+## Open Source Licensing
 
-### DHT Key Discovery
+Sneaky Peaky is proudly open source software, released under the MIT License. This means you can:
 
-```typescript
-import { DHTSharding } from 'sneaky-peaky';
+- **Use** the software for any purpose
+- **Study** how the software works and adapt it to your needs
+- **Distribute** copies of the software
+- **Modify** the software and distribute your modifications
 
-// Initialize the DHT sharding system
-const dht = new DHTSharding({
-  bootstrapNodes: [
-    '/dns4/bootstrap-1.example.com/tcp/443/wss/p2p/QmBootstrap1',
-    '/dns4/bootstrap-2.example.com/tcp/443/wss/p2p/QmBootstrap2'
-  ]
-});
+### Core Components Licensing
 
-// Store a key in the DHT
-await dht.storeKey(peerId, publicKey, metadata);
+| Component | License | Repository |
+|-----------|---------|------------|
+| Core Extension | [MIT](LICENSE) | This repository |
+| Crypto Modules | [MIT](LICENSE) | This repository |
+| UI Components | [MIT](LICENSE) | This repository |
 
-// Retrieve a key from the DHT
-const key = await dht.retrieveKey(peerId);
-```
+### Third-Party Dependencies
 
-## Architecture
+Our dependencies include various open source projects licensed under MIT, Apache 2.0, and other compatible licenses. See `package.json` for a complete list of dependencies and their licenses.
 
-The system consists of several key components:
+### Contributing to Sneaky Peaky
 
-1. **P2P Key Exchange**: Manages the key exchange process using libp2p with the Noise Protocol
-2. **Zero-Knowledge Proof**: Provides proof of key ownership without revealing the actual keys
-3. **QR Code Generator**: Generates static and animated QR codes for offline verification
-4. **DHT Sharding**: Implements trustless key discovery using a sharded DHT
-5. **Key Store**: Manages secure key storage with IndexedDB and WebLocks
+As an open source project, we welcome contributions from the community. By contributing to Sneaky Peaky, you agree that your contributions will be licensed under the same [MIT License](LICENSE).
 
-## Security Features
+## Support
 
-- End-to-end encryption using the Noise Protocol
-- Zero-knowledge proofs for key ownership verification
-- Memory-hardened key storage
-- Automatic key rotation and expiration
-- Trustless key discovery via DHT sharding
-- QR code-based offline verification
-
-## Development
-
-### Prerequisites
-
-- Node.js >= 16.0.0
-- npm >= 7.0.0
-
-### Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/sneaky-peaky.git
-cd sneaky-peaky
-
-# Install dependencies
-npm install
-
-# Build the project
-npm run build
-
-# Run tests
-npm test
-
-# Run linter
-npm run lint
-```
-
-### Project Structure
-
-```
-sneaky-peaky/
-├── js/
-│   ├── key-exchange/
-│   │   ├── p2p-key-exchange.ts
-│   │   ├── key-store.ts
-│   │   ├── zero-knowledge-proof.ts
-│   │   ├── qr-code-generator.ts
-│   │   ├── dht-sharding.ts
-│   │   └── types.ts
-│   └── index.ts
-├── dist/
-├── tests/
-├── package.json
-├── tsconfig.json
-└── README.md
-```
-
-## License
-
-MIT
+If you need help or have questions, please visit our support page or email support@sneakypeaky.io.
 
 ## Contributing
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request 
-
-# Security Linting System
-
-This repository contains a comprehensive security linting system that integrates multiple tools and practices to ensure code security and best practices.
-
-## Components
-
-### 1. Semgrep with Custom Rules
-- Custom PGP/anon ruleset for cryptographic operations
-- TypeScript-specific security rules
-- SARIF report generation for GitHub integration
-
-### 2. WebAssembly Memory Safety
-- Memory bounds checking
-- Null pointer detection
-- Use-after-free detection
-- Buffer overflow prevention
-- Stack overflow protection
-- Memory leak detection
-
-### 3. Tor Best Practices
-- Circuit validation
-- Exit node verification
-- Entry node security
-- DNS leak prevention
-- WebRTC leak detection
-- TLS fingerprinting checks
-- Tor browser fingerprinting protection
-
-### 4. Auto-fixing Vulnerabilities
-- Cryptographic operation hardening
-- Secure storage wrappers
-- Safe DOM manipulation
-- Secure worker implementation
-- Encrypted IndexedDB usage
-- Memory-safe WebAssembly loading
-- Hardened Tor connections
-- Encrypted GunDB implementation
-
-## Setup
-
-1. Install dependencies:
-```bash
-npm install
-```
-
-2. Configure GitHub Actions:
-- The workflow is automatically configured in `.github/workflows/security-lint.yml`
-- Runs on push to main and pull requests
-- Daily scheduled runs at midnight
-
-3. Configure linting tools:
-- Semgrep: `.semgrep.yml`
-- WebAssembly: `.wasm-lint.yml`
-- Tor: `.onionlinter.yml`
-- Auto-fix: `.sparse.yml`
-
-## Usage
-
-### Manual Run
-```bash
-# Run all security checks
-npm run security-check
-
-# Run specific checks
-npm run semgrep
-npm run wasm-lint
-npm run onionlinter
-npm run sparse-check
-```
-
-### GitHub Integration
-- Security reports are automatically generated
-- SARIF results are uploaded to GitHub
-- Vulnerabilities are tracked in the security tab
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
+We welcome contributions! Please see our [contributing guidelines](CONTRIBUTING.md) for more information.
 
 ## License
 
-MIT License - see LICENSE file for details 
+This project is licensed under the [MIT License](LICENSE) - see the LICENSE file for details. 

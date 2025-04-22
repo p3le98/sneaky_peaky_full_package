@@ -143,4 +143,11 @@ export class DeviceProfiler {
   getProfile(): DeviceProfile {
     return this.profile;
   }
+  
+  /**
+   * Get current device tier
+   */
+  getDeviceTier(): DeviceTier {
+    return this.profile.tier;
+  }
 } 

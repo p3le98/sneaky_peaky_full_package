@@ -7,6 +7,10 @@
  */
 
 import { DeviceProfiler, DeviceTier } from './device-profiler';
+import { createHmac } from 'crypto';
+import { sha256, sha512 } from '@noble/hashes/sha2';
+import { ed25519 } from '@noble/curves/ed25519';
+import { x25519 } from '@noble/curves/ed25519';
 
 /**
  * @interface CryptoProfile
@@ -29,18 +33,28 @@ interface WASMModule {
   encrypt(data: Uint8Array, key: CryptoKey): Promise<Uint8Array>;
 }
 
+interface EphemeralKeyPair {
+  publicKey: CryptoKey | Uint8Array;
+  privateKey: CryptoKey | Uint8Array;
+  timestamp: number;
+}
+
 /**
  * @class AdaptiveCrypto
  * @description Implements device-adaptive cryptographic operations
  */
 export class AdaptiveCrypto {
-  private profiler: DeviceProfiler;
+  private deviceProfiler: DeviceProfiler;
+  private cryptoProfiles: Map<DeviceTier, CryptoProfile>;
+  private ephemeralKeys: Map<string, EphemeralKeyPair>;
+  private keyRotationInterval: number;
   private wasmModule: WASMModule | null;
-  private profiles: Map<DeviceTier, CryptoProfile>;
 
   constructor() {
-    this.profiler = new DeviceProfiler();
-    this.profiles = this.initializeProfiles();
+    this.deviceProfiler = new DeviceProfiler();
+    this.ephemeralKeys = new Map();
+    this.keyRotationInterval = 3600000; // 1 hour
+    this.cryptoProfiles = this.initializeCryptoProfiles();
     this.wasmModule = null;
     this.initializeWASM();
   }
@@ -48,10 +62,10 @@ export class AdaptiveCrypto {
   /**
    * Initialize crypto profiles for each device tier
    */
-  private initializeProfiles(): Map<DeviceTier, CryptoProfile> {
+  private initializeCryptoProfiles(): Map<DeviceTier, CryptoProfile> {
     return new Map([
       [DeviceTier.TIER_1, {
-        keyExchange: 'X25519+Kyber',
+        keyExchange: 'X25519',
         encryption: 'AES-256-GCM',
         signature: 'Ed25519',
         hash: 'SHA-512',
@@ -59,17 +73,17 @@ export class AdaptiveCrypto {
       }],
       [DeviceTier.TIER_2, {
         keyExchange: 'X25519',
-        encryption: 'AES-128-GCM',
-        signature: 'Ed25519',
-        hash: 'SHA-256',
-        keySize: 128
+        encryption: 'AES-256-GCM',
+        signature: 'HMAC-SHA-512',
+        hash: 'SHA-384',
+        keySize: 256
       }],
       [DeviceTier.TIER_3, {
-        keyExchange: 'RSA-2048',
-        encryption: 'AES-128-CBC',
-        signature: 'RSA-PSS',
+        keyExchange: 'X25519',
+        encryption: 'AES-256-GCM',
+        signature: 'HMAC-SHA-256',
         hash: 'SHA-256',
-        keySize: 128
+        keySize: 256
       }]
     ]);
   }
@@ -98,8 +112,8 @@ export class AdaptiveCrypto {
    * Get crypto profile for current device
    */
   getCryptoProfile(): CryptoProfile {
-    const profile = this.profiler.getProfile();
-    return this.profiles.get(profile.tier)!;
+    const profile = this.deviceProfiler.getProfile();
+    return this.cryptoProfiles.get(profile.tier)!;
   }
 
   /**
@@ -130,7 +144,7 @@ export class AdaptiveCrypto {
       case 'X25519+Kyber':
         return { name: 'ECDH', namedCurve: 'X25519' } as EcKeyGenParams;
       case 'X25519':
-        return { name: 'ECDH', namedCurve: 'X25519' } as EcKeyGenParams;
+        return { name: 'ECDH', namedCurve: 'X256' } as EcKeyGenParams;
       case 'RSA-2048':
         return {
           name: 'RSA-PSS',
@@ -171,5 +185,89 @@ export class AdaptiveCrypto {
     result.set(new Uint8Array(encrypted), iv.length);
     
     return result;
+  }
+
+  public async signMessage(
+    message: Uint8Array,
+    importance: 'critical' | 'standard' | 'low'
+  ): Promise<Uint8Array> {
+    const deviceTier = await this.deviceProfiler.getDeviceTier();
+    const profile = this.cryptoProfiles.get(deviceTier)!;
+
+    if (importance === 'critical' && deviceTier === DeviceTier.TIER_1) {
+      // Use Ed25519 for critical messages on high-end devices
+      const privateKey = await this.getCurrentKey();
+      return ed25519.sign(message, privateKey);
+    } else {
+      // Use HMAC for standard and low importance messages
+      const hmac = createHmac(profile.signature, await this.getCurrentKey());
+      return hmac.update(message).digest();
+    }
+  }
+
+  public async verifyMessage(
+    message: Uint8Array,
+    signature: Uint8Array,
+    importance: 'critical' | 'standard' | 'low'
+  ): Promise<boolean> {
+    const deviceTier = await this.deviceProfiler.getDeviceTier();
+    const profile = this.cryptoProfiles.get(deviceTier)!;
+
+    if (importance === 'critical' && deviceTier === DeviceTier.TIER_1) {
+      const publicKey = await this.getCurrentPublicKey();
+      return ed25519.verify(signature, message, publicKey);
+    } else {
+      const hmac = createHmac(profile.signature, await this.getCurrentKey());
+      const expectedSignature = hmac.update(message).digest();
+      return this.constantTimeCompare(signature, expectedSignature);
+    }
+  }
+
+  private async getCurrentKey(): Promise<Uint8Array> {
+    const now = Date.now();
+    const keyId = Math.floor(now / this.keyRotationInterval).toString();
+    
+    if (!this.ephemeralKeys.has(keyId)) {
+      // Generate new key pair
+      const keyPair = await this.generateKeyPair();
+      this.ephemeralKeys.set(keyId, {
+        ...keyPair,
+        timestamp: now
+      });
+      
+      // Clean up old keys
+      this.cleanupOldKeys();
+    }
+    
+    return this.ephemeralKeys.get(keyId)!.privateKey as Uint8Array;
+  }
+
+  private async getCurrentPublicKey(): Promise<Uint8Array> {
+    const now = Date.now();
+    const keyId = Math.floor(now / this.keyRotationInterval).toString();
+    
+    if (!this.ephemeralKeys.has(keyId)) {
+      await this.getCurrentKey(); // This will generate the key pair if needed
+    }
+    
+    return this.ephemeralKeys.get(keyId)!.publicKey as Uint8Array;
+  }
+
+  private cleanupOldKeys(): void {
+    const now = Date.now();
+    for (const [keyId, keyPair] of this.ephemeralKeys.entries()) {
+      if (now - keyPair.timestamp > this.keyRotationInterval * 2) {
+        this.ephemeralKeys.delete(keyId);
+      }
+    }
+  }
+
+  private constantTimeCompare(a: Uint8Array, b: Uint8Array): boolean {
+    if (a.length !== b.length) return false;
+    let result = 0;
+    for (let i = 0; i < a.length; i++) {
+      result |= a[i] ^ b[i];
+    }
+    return result === 0;
   }
 } 

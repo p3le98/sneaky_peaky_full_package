@@ -84,7 +84,9 @@ export class KeyExchange {
       throw new Error('No AR markers detected');
     }
 
-    const decodedData = this.errorCorrection.decode(markers[0].payload);
+    const decodedData = this.errorCorrection.decode(
+      new TextEncoder().encode(markers[0].payload)
+    );
     return decodedData;
   }
 

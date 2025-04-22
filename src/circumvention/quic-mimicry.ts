@@ -40,23 +40,13 @@ export class QuicMimicryManager {
         const connectionId = this.generateConnectionId();
         this.connectionIds.set(connectionId, Date.now().toString());
 
-        // Create WebSocket with QUIC-like headers
-        const ws = new WebSocket(`wss://${this.serverName}`, {
-            headers: {
-                'Host': this.serverName,
-                'User-Agent': this.generateQuicUserAgent(),
-                'Accept': '*/*',
-                'Accept-Language': 'en-US,en;q=0.5',
-                'Accept-Encoding': 'gzip, deflate, br',
-                'Connection': 'keep-alive',
-                'Upgrade': 'websocket',
-                'Sec-WebSocket-Version': '13',
-                'Sec-WebSocket-Key': this.generateWebSocketKey(),
-                'X-QUIC-Connection-ID': connectionId,
-                'X-QUIC-Version': 'h3-29',
-                'X-QUIC-ALPN': this.alpnProtocols.join(',')
-            }
-        });
+        // Create WebSocket connection (protocols can be an array of protocol strings)
+        const ws = new WebSocket(`wss://${this.serverName}`, ['h3-29']);
+        
+        // Set up connection tracking
+        ws.onopen = () => {
+            console.log(`Connected with QUIC mimicry, Connection ID: ${connectionId}`);
+        };
 
         return ws;
     }

@@ -53,22 +53,45 @@ export class IndexedDB {
 
       request.onupgradeneeded = (event) => {
         const db = event.target.result;
+        
+        // Ensure db is defined
+        if (!db) {
+          reject(new Error('Failed to create database'));
+          return;
+        }
 
         // Create stores
         this.stores.forEach(store => {
-          if (!db.objectStoreNames.contains(store.name)) {
-            const objectStore = db.createObjectStore(store.name, {
-              keyPath: store.keyPath
-            });
+          try {
+            // Check if store exists in a way that works with both real and mock IndexedDB
+            const storeExists = db.objectStoreNames && 
+              (typeof db.objectStoreNames.contains === 'function' 
+                ? db.objectStoreNames.contains(store.name)
+                : Array.from(db.objectStoreNames).includes(store.name));
 
-            // Create indexes
-            if (store.indexes) {
-              store.indexes.forEach(index => {
-                objectStore.createIndex(index, index, { unique: false });
+            if (!storeExists) {
+              const objectStore = db.createObjectStore(store.name, {
+                keyPath: store.keyPath || 'id',
+                autoIncrement: true
               });
+
+              // Create indexes
+              if (store.indexes) {
+                store.indexes.forEach(index => {
+                  objectStore.createIndex(index, index, { unique: false });
+                });
+              }
             }
+          } catch (error) {
+            console.error(`Failed to create store ${store.name}:`, error);
+            reject(error);
           }
         });
+      };
+
+      request.onblocked = (event) => {
+        console.error('Database upgrade blocked:', event);
+        reject(new Error('Database upgrade blocked'));
       };
     });
   }

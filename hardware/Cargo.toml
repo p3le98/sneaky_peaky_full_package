@@ -1,0 +1,22 @@
+[package]
+name = "bsi-hardware"
+version = "0.1.0"
+edition = "2021"
+authors = ["Open Privacy Research Collective"]
+description = "BSI-compliant hardware security implementation"
+
+[dependencies]
+rand = { version = "0.8.5", features = ["getrandom"] }
+anyhow = "1.0.75"
+serde = { version = "1.0.188", features = ["derive"] }
+tokio = { version = "1.32.0", features = ["full"] }
+thiserror = "1.0.47"
+
+[dev-dependencies]
+tokio-test = "0.4.2"
+mockall = "0.11.4"
+
+[features]
+default = ["hardware-rng"]
+hardware-rng = []  # Enable hardware RNG support
+test = []  # Enable test features 

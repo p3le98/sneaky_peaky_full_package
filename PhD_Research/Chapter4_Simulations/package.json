@@ -1,0 +1,14 @@
+{
+  "name": "chapter4_simulations",
+  "version": "1.0.0",
+  "description": "Simulations for Chapter 4",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "vitest": "^1.0.0",
+    "@vitest/coverage-v8": "^1.0.0"
+  }
+} 

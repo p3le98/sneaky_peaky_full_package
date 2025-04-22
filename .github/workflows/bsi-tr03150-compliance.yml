@@ -1,0 +1,134 @@
+name: BSI TR-03150 Compliance
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 0 * * 6'  # Weekly on Saturday
+
+jobs:
+  pqc-audit:
+    name: Post-Quantum Cryptography Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Verify Kyber implementation
+        run: npm run test:crypto -- --grep 'Kyber'
+        
+      - name: Generate PQC audit report
+        run: |
+          npm run pqc:audit
+          echo "PQC audit completed successfully"
+          
+      - name: Upload PQC audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pqc-audit-report
+          path: reports/pqc-audit.json
+          
+  qkd-simulation:
+    name: QKD Simulation Tests
+    runs-on: ubuntu-latest
+    needs: pqc-audit
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Run QKD simulation
+        run: npm run test:qkd:simulation
+        
+      - name: Generate QKD simulation report
+        run: |
+          npm run qkd:report
+          echo "QKD simulation completed successfully"
+          
+      - name: Upload QKD simulation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: qkd-simulation-report
+          path: reports/qkd-simulation.json
+          
+  hybrid-test:
+    name: Hybrid Mechanism Verification
+    runs-on: ubuntu-latest
+    needs: [pqc-audit, qkd-simulation]
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Run hybrid mechanism tests
+        run: npm run test:hybrid
+        
+      - name: Verify classical fallback
+        run: npm run test:fallback
+        
+      - name: Generate hybrid test report
+        run: |
+          npm run hybrid:report
+          echo "Hybrid mechanism tests completed successfully"
+          
+      - name: Upload hybrid test report
+        uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-test-report
+          path: reports/hybrid-test.json
+          
+  compliance-report:
+    name: Generate Compliance Report
+    runs-on: ubuntu-latest
+    needs: [pqc-audit, qkd-simulation, hybrid-test]
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: reports/
+          
+      - name: Generate TR-03150 compliance report
+        run: |
+          npm run tr03150:report
+          echo "Compliance report generated successfully"
+          
+      - name: Upload final compliance report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tr03150-compliance-report
+          path: reports/tr03150-compliance.pdf 

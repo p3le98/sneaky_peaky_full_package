@@ -4,6 +4,8 @@
  * Manages cryptographic keys and their storage.
  */
 
+import { SecureEnclave } from './secure-enclave';
+
 export interface KeyPair {
   publicKey: string;
   privateKey?: string;
@@ -11,9 +13,11 @@ export interface KeyPair {
 
 export class KeyStore {
   private keys: Map<string, KeyPair>;
+  private enclave: SecureEnclave;
 
   constructor() {
     this.keys = new Map();
+    this.enclave = new SecureEnclave();
   }
 
   async initialize(): Promise<void> {
@@ -38,6 +42,6 @@ export class KeyStore {
 
   async storePeerKey(peerId: string, publicKey: string, sharedSecret: string): Promise<void> {
     // Store peer's key and shared secret
-    this.keys.set(peerId, { publicKey });
+    await this.enclave.storeKey(peerId, publicKey); // Stores in hardware security
   }
 } 

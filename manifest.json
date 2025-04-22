@@ -5,27 +5,19 @@
   "description": "Secure email with metadata protection and Tor routing",
   "permissions": [
     "storage",
-    "webRequest",
-    "scripting",
-    "tabs",
-    "webNavigation",
-    "proxy",
-    "webRequestBlocking",
-    "webRequestAuthProvider"
+    "alarms",
+    "proxy"
   ],
   "host_permissions": [
     "*://*.gmail.com/*",
     "*://*.outlook.com/*",
-    "*://*.yahoo.com/*",
     "*://*.protonmail.com/*",
-    "*://*.tutanota.com/*",
-    "*://*.mail.com/*",
     "*://*.onion/*",
     "*://meek.bamsoftware.com/*",
     "*://snowflake.bamsoftware.com/*"
   ],
   "background": {
-    "service_worker": "background.js",
+    "service_worker": "background-core.js",
     "type": "module"
   },
   "action": {
@@ -42,13 +34,13 @@
     "128": "icons/icon128.png"
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' wss://* https://* http://*;"
+    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' wss://*.sneakypeaky.com https://*.sneakypeaky.com https://*.onion http://*.onion; img-src 'self' data:; style-src 'self'; font-src 'self'; report-uri https://csp-reports.sneakypeaky.com/report"
   },
   "web_accessible_resources": [{
     "resources": [
-      "workers/*",
-      "js/*",
-      "types/*"
+      "chunks/*",
+      "wasm/*",
+      "js/*"
     ],
     "matches": ["<all_urls>"]
   }],
@@ -57,13 +49,10 @@
       "matches": [
         "*://*.gmail.com/*",
         "*://*.outlook.com/*",
-        "*://*.yahoo.com/*",
-        "*://*.protonmail.com/*",
-        "*://*.tutanota.com/*",
-        "*://*.mail.com/*"
+        "*://*.protonmail.com/*"
       ],
-      "js": ["content.js"],
-      "css": ["styles.css"]
+      "js": ["content-scripts/email-detector.js"],
+      "css": ["content-scripts/email-ui.css"]
     }
   ]
 } 

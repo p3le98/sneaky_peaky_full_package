@@ -1,4 +1,4 @@
-import { PhotoDNA } from './photodna-wasm/pkg/photodna_wasm';
+import { PhotoDNA } from '../mocks/photodna-wasm/pkg/photodna_wasm';
 import { BloomFilter } from './bloom-filter';
 import { EventEmitter } from 'events';
 

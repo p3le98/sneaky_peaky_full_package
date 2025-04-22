@@ -50,10 +50,9 @@ interface SignaturePacket {
 }
 
 /**
- * PostQuantumHybridEncryption class
- * 
- * Implements hybrid encryption using CRYSTALS-Kyber for key encapsulation
- * and SPHINCS+ for post-quantum signatures, with fallback to classical PGP.
+ * @class HybridEncryption
+ * @description Implements hybrid encryption using post-quantum and classical algorithms
+ * @security Uses AES-GCM for symmetric encryption and algorithm isolation
  */
 export class PostQuantumHybridEncryption {
   private liboqs: any;
@@ -71,6 +70,11 @@ export class PostQuantumHybridEncryption {
     hybridDecrypt: 0
   };
   private pqAvailable: boolean = false;
+
+  // Algorithm isolation: separate contexts for different algorithms
+  private readonly kyberContext = new Uint8Array(32);
+  private readonly sphincsContext = new Uint8Array(32);
+  private readonly aesContext = new Uint8Array(32);
 
   /**
    * Initialize the post-quantum hybrid encryption system
@@ -415,37 +419,80 @@ export class PostQuantumHybridEncryption {
   }
 
   /**
-   * Encrypt data using PGP
+   * Encrypt data using AES-GCM
    * 
    * @param data Data to encrypt
    * @param key Encryption key
    * @returns Promise that resolves with the encrypted data
    */
   private async pgpEncrypt(data: Uint8Array, key: Uint8Array): Promise<Uint8Array> {
-    // In a real implementation, this would use a PGP library
-    // For this example, we'll simulate PGP encryption
-    const encrypted = new Uint8Array(data.length);
-    for (let i = 0; i < data.length; i++) {
-      encrypted[i] = data[i] ^ key[i % key.length];
-    }
-    return encrypted;
+    // Generate a random IV
+    const iv = new Uint8Array(12);
+    crypto.getRandomValues(iv);
+
+    // Import the key for AES-GCM
+    const cryptoKey = await crypto.subtle.importKey(
+      'raw',
+      key,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt']
+    );
+
+    // Encrypt the data using AES-GCM
+    const encrypted = await crypto.subtle.encrypt(
+      {
+        name: 'AES-GCM',
+        iv,
+        additionalData: this.aesContext,
+        tagLength: 128
+      },
+      cryptoKey,
+      data
+    );
+
+    // Combine IV and encrypted data
+    const result = new Uint8Array(iv.length + encrypted.byteLength);
+    result.set(iv, 0);
+    result.set(new Uint8Array(encrypted), iv.length);
+
+    return result;
   }
 
   /**
-   * Decrypt data using PGP
+   * Decrypt data using AES-GCM
    * 
    * @param encryptedData Encrypted data
    * @param key Decryption key
    * @returns Promise that resolves with the decrypted data
    */
   private async pgpDecrypt(encryptedData: Uint8Array, key: Uint8Array): Promise<Uint8Array> {
-    // In a real implementation, this would use a PGP library
-    // For this example, we'll simulate PGP decryption
-    const decrypted = new Uint8Array(encryptedData.length);
-    for (let i = 0; i < encryptedData.length; i++) {
-      decrypted[i] = encryptedData[i] ^ key[i % key.length];
-    }
-    return decrypted;
+    // Extract IV from the encrypted data
+    const iv = encryptedData.slice(0, 12);
+    const ciphertext = encryptedData.slice(12);
+
+    // Import the key for AES-GCM
+    const cryptoKey = await crypto.subtle.importKey(
+      'raw',
+      key,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+
+    // Decrypt the data using AES-GCM
+    const decrypted = await crypto.subtle.decrypt(
+      {
+        name: 'AES-GCM',
+        iv,
+        additionalData: this.aesContext,
+        tagLength: 128
+      },
+      cryptoKey,
+      ciphertext
+    );
+
+    return new Uint8Array(decrypted);
   }
 
   /**

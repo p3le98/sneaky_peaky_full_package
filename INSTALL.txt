@@ -1,0 +1,46 @@
+# Sneaky Peaky - Web Extension Installation Guide
+
+## Installation Instructions
+
+### Google Chrome / Chromium-based browsers (Brave, Opera, Vivaldi)
+1. Download and unzip the extension zip file to a folder on your computer
+2. Open Chrome and navigate to `chrome://extensions/`
+3. Enable "Developer mode" in the top right corner
+4. Click "Load unpacked" and select the folder containing the unzipped extension files
+5. The extension should now appear in your browser toolbar
+
+### Mozilla Firefox
+1. Download and unzip the extension zip file to a folder on your computer
+2. Open Firefox and navigate to `about:debugging#/runtime/this-firefox`
+3. Click "Load Temporary Add-on"
+4. Select any file in the unzipped extension folder (e.g., manifest.json)
+5. The extension will be installed temporarily (until Firefox is restarted)
+
+### Microsoft Edge
+1. Download and unzip the extension zip file to a folder on your computer
+2. Open Edge and navigate to `edge://extensions/`
+3. Turn on "Developer mode" using the toggle on the left sidebar
+4. Click "Load unpacked" and select the folder containing the unzipped extension files
+5. The extension should now appear in your browser toolbar
+
+## Troubleshooting
+- If the extension doesn't appear, try restarting your browser
+- Make sure all required files are included in the zip file
+- Check the browser's developer console for any error messages
+
+## Required Files
+The extension package should include:
+- manifest.json
+- popup.html and popup.js
+- background.js
+- icons/ folder with icon16.png, icon48.png, and icon128.png
+- content-scripts/ folder with email-detector.js and email-ui.css
+- js/ folder
+- workers/ folder
+- types/ folder
+- styles.css (if used by popup)
+
+## Beta Testing Notes
+- This is a beta version for testing purposes
+- Please report any bugs or issues to the development team
+- Provide feedback on functionality, performance, and user experience 

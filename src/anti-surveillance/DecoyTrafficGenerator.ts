@@ -7,7 +7,7 @@
 export const IS_RESEARCH = process.env.NODE_ENV === 'study';
 
 import { Logger } from '../threat-aware/Logger';
-import * as libFuzzer from 'libfuzzer';
+import * as libFuzzer from '../mocks/libfuzzer';
 import * as crypto from 'crypto';
 
 export interface ProtocolTemplate {
@@ -94,7 +94,7 @@ export class DecoyTrafficGenerator {
             const startTime = Date.now();
             while (Date.now() - startTime < duration) {
                 // Generate fuzzed protocol data
-                const fuzzedData = this.fuzzer.fuzz(template.patterns[0]);
+                const fuzzedData = this.fuzzer.fuzz(new TextEncoder().encode(template.patterns[0]));
                 
                 // Add timing variations
                 const delay = this.calculateDelay(template.timing);
@@ -104,7 +104,7 @@ export class DecoyTrafficGenerator {
                 const payload = this.generatePayload(template.payload);
                 
                 // Send decoy traffic
-                await this.sendDecoyTraffic(fuzzedData, payload);
+                await this.sendDecoyTraffic(new TextDecoder().decode(fuzzedData), payload);
 
                 // Adjust intensity
                 await this.sleep(1000 / intensity);

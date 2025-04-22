@@ -1,0 +1,52 @@
+{
+  "id": "task-4",
+  "title": "Implement Multi-Factor Authentication",
+  "description": "Design and implement a secure multi-factor authentication system using FIDO2/WebAuthn and other standards to enhance account security.",
+  "category": "security",
+  "priority": "critical",
+  "status": "in-progress",
+  "createdAt": "2025-04-15T10:45:00.000Z",
+  "updatedAt": "2025-04-25T18:45:00.000Z",
+  "completedAt": null,
+  "assignedTo": "Authentication Team",
+  "tags": ["authentication", "mfa", "webauthn", "security"],
+  "dependencies": [],
+  "subtasks": [
+    {
+      "id": "subtask-4-1",
+      "title": "Implement WebAuthn support",
+      "description": "Add support for FIDO2/WebAuthn hardware security keys",
+      "status": "in-progress",
+      "completed": false
+    },
+    {
+      "id": "subtask-4-2",
+      "title": "Add TOTP authenticator support",
+      "description": "Implement Time-based One-Time Password (TOTP) for software authenticators",
+      "status": "completed",
+      "completed": true
+    },
+    {
+      "id": "subtask-4-3",
+      "title": "Create recovery mechanisms",
+      "description": "Design and implement secure account recovery methods",
+      "status": "todo",
+      "completed": false
+    },
+    {
+      "id": "subtask-4-4",
+      "title": "Implement secure storage for credentials",
+      "description": "Create secure storage for authentication credentials and recovery codes",
+      "status": "completed",
+      "completed": true
+    },
+    {
+      "id": "subtask-4-5",
+      "title": "Add biometric authentication support",
+      "description": "Implement secure biometric authentication where available",
+      "status": "todo",
+      "completed": false
+    }
+  ],
+  "notes": "Multi-factor authentication is a critical security feature. TOTP implementation is complete, and WebAuthn support is making good progress. Need to prioritize recovery mechanisms to ensure users can regain access if they lose their authentication devices."
+} 

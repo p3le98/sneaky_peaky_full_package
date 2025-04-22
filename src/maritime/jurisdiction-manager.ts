@@ -31,14 +31,14 @@ interface ContractEvent {
 
 export class JurisdictionManager extends EventEmitter {
     private contract: ethers.Contract;
-    private provider: ethers.providers.Provider;
+    private provider: ethers.Provider;
     private signer: ethers.Signer;
     private nodeAddress: string;
 
     constructor(
         contractAddress: string,
         abi: any[],
-        provider: ethers.providers.Provider,
+        provider: ethers.Provider,
         signer: ethers.Signer
     ) {
         super();

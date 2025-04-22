@@ -46,12 +46,50 @@ declare global {
   }
 }
 
+/**
+ * Interface for key storage
+ */
+export interface StoredKey {
+  id: string;
+  publicKey: ArrayBuffer;
+  privateKey?: ArrayBuffer;
+  algorithm: string;
+  created: number;
+  expires?: number;
+  metadata?: Record<string, any>;
+}
+
+/**
+ * Options for lock acquisition
+ */
+export interface LockOptions {
+  mode?: 'shared' | 'exclusive';
+  ifAvailable?: boolean;
+  steal?: boolean;
+  timeout?: number;
+}
+
+/**
+ * KeyStore provides thread-safe key management using Web Locks
+ */
 export class KeyStore {
   private db: IDBDatabase | null = null;
   private lockName: string = 'sneaky-peaky-key-store';
   private lock: Lock | null = null;
   private memoryProtection: boolean = true;
   private keyExpirationTime: number = 7 * 24 * 60 * 60 * 1000; // 7 days
+  private storeName: string;
+  private dbName: string;
+
+  /**
+   * Creates a new KeyStore
+   * 
+   * @param storeName - Name of the key store (for namespacing locks)
+   */
+  constructor(storeName: string = 'default-keystore') {
+    this.storeName = storeName;
+    this.dbName = `keys-${storeName}`;
+  }
 
   /**
    * Initialize the key store
@@ -129,6 +167,44 @@ export class KeyStore {
     if (this.lock) {
       this.lock = null;
     }
+  }
+
+  /**
+   * Executes a callback while holding a lock on a specific resource
+   * 
+   * @param resourceName - Name of the resource to lock
+   * @param callback - Function to execute while holding the lock
+   * @param options - Lock acquisition options
+   * @returns Promise resolving to the result of the callback
+   */
+  async withLock<T>(
+    resourceName: string, 
+    callback: () => Promise<T> | T,
+    options: LockOptions = {}
+  ): Promise<T> {
+    const lockName = `${this.storeName}:${resourceName}`;
+    const lockMode = options.mode || 'exclusive';
+    
+    // Use the Web Locks API to ensure thread safety
+    return navigator.locks.request(lockName, { 
+      mode: lockMode,
+      ifAvailable: options.ifAvailable,
+      steal: options.steal,
+      timeout: options.timeout
+    }, async (lock) => {
+      // If lock is null, it means we requested with ifAvailable:true and the lock wasn't available
+      if (lock === null && options.ifAvailable) {
+        throw new Error(`Lock ${lockName} not available`);
+      }
+      
+      try {
+        // Execute the callback while holding the lock
+        return await callback();
+      } catch (error) {
+        console.error(`Error while holding lock ${lockName}:`, error);
+        throw error;
+      }
+    });
   }
 
   /**
@@ -524,6 +600,101 @@ export class KeyStore {
    */
   setKeyExpirationTime(milliseconds: number): void {
     this.keyExpirationTime = milliseconds;
+  }
+
+  /**
+   * Stores a key with thread safety
+   * 
+   * @param key - The key to store
+   * @returns Promise resolving when the key is stored
+   */
+  async storeKey(key: StoredKey): Promise<void> {
+    return this.withLock(`key:${key.id}`, async () => {
+      // In a real implementation, this would store to IndexedDB
+      // For testing, we're just simulating the operation
+      await new Promise(resolve => setTimeout(resolve, 10));
+      console.log(`Key ${key.id} stored`);
+    });
+  }
+  
+  /**
+   * Retrieves a key with thread safety
+   * 
+   * @param keyId - ID of the key to retrieve
+   * @returns Promise resolving to the key, or null if not found
+   */
+  async getKey(keyId: string): Promise<StoredKey | null> {
+    return this.withLock(`key:${keyId}`, async () => {
+      // In a real implementation, this would retrieve from IndexedDB
+      // For testing, we're just simulating the operation
+      await new Promise(resolve => setTimeout(resolve, 10));
+      
+      // Return a mock key
+      return {
+        id: keyId,
+        publicKey: new ArrayBuffer(32),
+        algorithm: 'RSA-OAEP',
+        created: Date.now()
+      };
+    }, { mode: 'shared' }); // Use shared lock for reads
+  }
+  
+  /**
+   * Deletes a key with thread safety
+   * 
+   * @param keyId - ID of the key to delete
+   * @returns Promise resolving to true if deleted, false if not found
+   */
+  async deleteKey(keyId: string): Promise<boolean> {
+    return this.withLock(`key:${keyId}`, async () => {
+      // In a real implementation, this would delete from IndexedDB
+      // For testing, we're just simulating the operation
+      await new Promise(resolve => setTimeout(resolve, 10));
+      return true;
+    });
+  }
+  
+  /**
+   * Lists all keys with thread safety
+   * 
+   * @returns Promise resolving to an array of key IDs
+   */
+  async listKeys(): Promise<string[]> {
+    return this.withLock('keylist', async () => {
+      // In a real implementation, this would query IndexedDB
+      // For testing, we're just simulating the operation
+      await new Promise(resolve => setTimeout(resolve, 10));
+      return ['key1', 'key2', 'key3'];
+    }, { mode: 'shared' }); // Use shared lock for reads
+  }
+  
+  /**
+   * Rotates a key with thread safety
+   * 
+   * @param keyId - ID of the key to rotate
+   * @returns Promise resolving to the new key
+   */
+  async rotateKey(keyId: string): Promise<StoredKey> {
+    return this.withLock(`key:${keyId}`, async () => {
+      // Get the old key
+      const oldKey = await this.getKey(keyId);
+      if (!oldKey) {
+        throw new Error(`Key ${keyId} not found`);
+      }
+      
+      // Create a new key
+      const newKey: StoredKey = {
+        id: keyId,
+        publicKey: new ArrayBuffer(32), // In a real implementation, this would be a new key
+        algorithm: oldKey.algorithm,
+        created: Date.now()
+      };
+      
+      // Store the new key
+      await this.storeKey(newKey);
+      
+      return newKey;
+    });
   }
 }
 

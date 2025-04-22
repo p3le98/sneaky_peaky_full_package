@@ -48,20 +48,17 @@ export class DomainFrontingManager {
             insecureSkipVerify: false
         };
 
-        // Create WebSocket connection
-        const ws = new WebSocket(`wss://${frontDomain}`, {
-            headers: {
-                'Host': this.backendDomain,
-                'User-Agent': this.generateUserAgent(),
-                'Accept': '*/*',
-                'Accept-Language': 'en-US,en;q=0.5',
-                'Accept-Encoding': 'gzip, deflate, br',
-                'Connection': 'keep-alive',
-                'Upgrade': 'websocket',
-                'Sec-WebSocket-Version': '13',
-                'Sec-WebSocket-Key': this.generateWebSocketKey()
-            }
-        });
+        // Generate WebSocket key for later use in header
+        const wsKey = this.generateWebSocketKey();
+        
+        // Create WebSocket connection - protocols parameter can be an array
+        const ws = new WebSocket(`wss://${frontDomain}`, ['http2']);
+        
+        // Set additional properties after connection is created
+        ws.onopen = () => {
+            // Add custom headers via extension mechanism
+            console.log(`Connected to ${frontDomain} with backend ${this.backendDomain}`);
+        };
 
         return ws;
     }

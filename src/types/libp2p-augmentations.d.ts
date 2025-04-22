@@ -265,4 +265,14 @@ declare module '@libp2p/interface/registrar' {
 
 declare module '@libp2p/webrtc-star' {
   export function webRTC(): any;
+}
+
+export interface WrappedStream extends Stream {
+  source: AsyncIterable<Uint8Array>;
+  sink: (source: AsyncIterable<Uint8Array>) => Promise<void>;
+}
+
+export interface DualKadDHT {
+  put(key: Uint8Array, value: Uint8Array): Promise<void>;
+  get(key: Uint8Array): Promise<Uint8Array | null>;
 } 

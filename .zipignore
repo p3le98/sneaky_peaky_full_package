@@ -1,0 +1,59 @@
+# Source maps
+*.map
+
+# TypeScript source files
+*.ts
+!*.d.ts
+
+# Development directories
+node_modules/
+test/
+tests/
+docs/
+src/
+types/
+taskmaster/
+fuzz/
+experiments/
+PhD_Research/
+native/
+hardware/
+contracts/
+circuits/
+android/
+ios/
+assembly/
+.git/
+.github/
+.husky/
+
+# Development files
+*.log
+*.svg
+*.md
+*.yml
+*.yaml
+tsconfig.json
+tsconfig.*.json
+vitest.*.ts
+vitest.config.*
+.eslintrc.*
+.prettierrc
+.sparse.yml
+.onionlinter.yml
+.wasm-lint.yml
+.semgrep.yml
+.bsi-config.yml
+rustup-init.exe
+asconfig.json
+Dockerfile
+*.spec.js
+*.spec.ts
+*.test.js
+*.test.ts
+
+# Large reports
+*.report.html
+
+# Large dependencies that can be loaded on demand
+dist/chunks/tensorflow*.js 

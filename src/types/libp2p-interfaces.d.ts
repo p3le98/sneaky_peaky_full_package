@@ -33,4 +33,16 @@ declare module '@libp2p/interface/stream' {
     reset: () => void;
     close: () => void;
   }
+}
+
+declare module '@libp2p/interface' {
+  export function setMaxListeners(n: number, ...eventEmitters: any[]): void;
+  
+  export interface MetricGroup {
+    update(data: Record<string, any>): void;
+  }
+  
+  export interface Metrics {
+    registerMetricGroup(name: string): MetricGroup;
+  }
 } 

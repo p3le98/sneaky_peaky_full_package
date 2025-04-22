@@ -34,7 +34,15 @@ export class CVERemediationMapper {
 
             // Fetch CVE details from NVD
             const response = await axios.get(`https://services.nvd.nist.gov/rest/json/cve/1.0/${cveId}`);
-            const cveData = response.data.result.CVE_Items[0];
+            
+            // Cast the response data to the expected type
+            interface NVDResponse {
+                result: {
+                    CVE_Items: any[];
+                };
+            }
+            
+            const cveData = (response.data as NVDResponse).result.CVE_Items[0];
 
             // Generate remediation based on CVE data
             const remediation = this.generateRemediation(cveId, cveData);

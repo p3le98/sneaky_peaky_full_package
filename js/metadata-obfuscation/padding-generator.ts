@@ -3,19 +3,29 @@
  * Implements variable-length padding with length-hiding properties
  */
 
+/**
+ * Options for the padding generator
+ */
 interface PaddingOptions {
+  distribution?: 'uniform' | 'exponential' | 'gaussian';
+  minPadding?: number;
+  maxPadding?: number;
   minLength?: number;
   maxLength?: number;
-  distribution?: 'uniform' | 'exponential' | 'gaussian';
   seed?: number;
 }
 
+/**
+ * Generate padding based on configurable distributions
+ */
 export class PaddingGenerator {
+  private readonly distribution: 'uniform' | 'exponential' | 'gaussian';
   private readonly minLength: number;
   private readonly maxLength: number;
-  private readonly distribution: 'uniform' | 'exponential' | 'gaussian';
   private readonly seed: number;
   private prng: () => number;
+  private readonly minPadding: number;
+  private readonly maxPadding: number;
 
   constructor(options: PaddingOptions = {}) {
     this.minLength = options.minLength || 64;
@@ -23,6 +33,8 @@ export class PaddingGenerator {
     this.distribution = options.distribution || 'uniform';
     this.seed = options.seed || Date.now();
     this.prng = this.createPRNG(this.seed);
+    this.minPadding = options.minPadding || 16;
+    this.maxPadding = options.maxPadding || 1024;
   }
 
   /**
@@ -107,15 +119,73 @@ export class PaddingGenerator {
 
   /**
    * Add padding to a message
-   * @param message - Message to pad
+   * @param message - Original message
+   * @param paddingAmount - Optional specific amount of padding to add
    * @returns Padded message
    */
-  public addPadding(message: Uint8Array): Uint8Array {
-    const padding = this.generateLengthHidingPadding();
-    const padded = new Uint8Array(message.length + padding.length);
-    padded.set(message);
-    padded.set(padding, message.length);
-    return padded;
+  public addPadding(message: Uint8Array, paddingAmount?: number): Uint8Array {
+    if (message.length === 0) {
+      return message;
+    }
+
+    // Use specified paddingAmount if provided, otherwise calculate based on distribution
+    const paddingSize = typeof paddingAmount === 'number' 
+      ? Math.floor(paddingAmount)
+      : this.calculatePaddingSize(message.length);
+
+    // Create padded array
+    const paddedMessage = new Uint8Array(message.length + paddingSize);
+    
+    // Copy original message
+    paddedMessage.set(message);
+    
+    // Add padding
+    for (let i = message.length; i < paddedMessage.length; i++) {
+      paddedMessage[i] = this.generatePaddingByte();
+    }
+
+    return paddedMessage;
+  }
+
+  /**
+   * Calculate padding size based on distribution
+   */
+  private calculatePaddingSize(messageLength: number): number {
+    switch (this.distribution) {
+      case 'uniform':
+        return this.minPadding + Math.floor(Math.random() * (this.maxPadding - this.minPadding));
+      
+      case 'exponential':
+        // Exponential distribution with lambda = 1/average
+        const lambda = 1 / ((this.maxPadding - this.minPadding) / 2);
+        return this.minPadding + Math.floor(-Math.log(Math.random()) / lambda);
+      
+      case 'gaussian':
+        // Gaussian distribution with mean = (min + max) / 2
+        const mean = (this.minPadding + this.maxPadding) / 2;
+        const stdDev = (this.maxPadding - this.minPadding) / 6; // 3 standard deviations in each direction
+        let value;
+        
+        // Box-Muller transform
+        do {
+          const u1 = Math.random();
+          const u2 = Math.random();
+          const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+          value = mean + z0 * stdDev;
+        } while (value < this.minPadding || value > this.maxPadding);
+        
+        return Math.floor(value);
+      
+      default:
+        return this.minPadding;
+    }
+  }
+
+  /**
+   * Generate a single padding byte
+   */
+  private generatePaddingByte(): number {
+    return Math.floor(Math.random() * 256);
   }
 
   /**

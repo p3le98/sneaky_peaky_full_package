@@ -1,0 +1,88 @@
+name: BSI Fuzz Testing
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 0 * * 0' # Weekly fuzzing
+
+jobs:
+  cryptofuzz:
+    name: Cryptographic Fuzzing
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Run BSI Fuzzer
+        uses: bsigov/fuzz-action@v3
+        with:
+          target: "src/crypto/bsi_hybrid.ts"
+          duration: 86400 # 24h
+          standard: "BSI-TR-02102-4"
+          config: |
+            {
+              "crypto": {
+                "algorithms": ["AES-256-GCM", "RSA-4096", "SHA3-512"],
+                "keyLengths": [256, 4096],
+                "iterations": 1000000
+              },
+              "fuzzing": {
+                "timeout": 5000,
+                "maxDepth": 100,
+                "maxStringLength": 10000
+              }
+            }
+        env:
+          BSI_API_KEY: ${{ secrets.BSI_API_KEY }}
+      
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: fuzz-results
+          path: |
+            fuzz-results/
+            coverage/
+      
+      - name: Notify on failure
+        if: failure()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: 'BSI Fuzzing Failure',
+              body: 'Fuzzing test failed. Please check artifacts for details.',
+              labels: ['security', 'fuzzing']
+            })
+      
+      - name: Generate report
+        if: success()
+        run: |
+          npx @bsi/report-generator --format tr-02102-4 > fuzz-report.xml
+          openssl dgst -sha3-512 -sign ${{ secrets.BSI_SIGNING_KEY }} fuzz-report.xml > fuzz-report.sig
+      
+      - name: Upload report
+        if: success()
+        uses: actions/upload-artifact@v3
+        with:
+          name: fuzz-report
+          path: |
+            fuzz-report.xml
+            fuzz-report.sig 

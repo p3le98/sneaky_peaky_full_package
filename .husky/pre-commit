@@ -1,0 +1,11 @@
+#!/bin/sh
+# This is a cross-platform pre-commit hook that works on both Windows and Unix-like systems
+
+# Run the security audit
+npm run audit:all
+
+# If the audit fails, prevent the commit
+if [ $? -ne 0 ]; then
+  echo "Security audit failed. Please fix the vulnerabilities before committing."
+  exit 1
+fi 

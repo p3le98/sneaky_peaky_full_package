@@ -1,0 +1,14 @@
+[
+  {
+    "type": "content_moderation",
+    "trigger": "illegal_content",
+    "action": "report_to_bka",
+    "timeframe": "24h"
+  },
+  {
+    "type": "data_retention",
+    "trigger": "user_request",
+    "action": "delete_data",
+    "timeframe": "immediate"
+  }
+]

@@ -35,19 +35,12 @@ export class SimSecureElement {
             this.session = await navigator.credentials.get({
                 publicKey: {
                     challenge: new Uint8Array(32),
-                    rp: { id: 'gsma-sim' },
-                    user: {
-                        id: new Uint8Array(16),
-                        name: 'SIM Card',
-                        displayName: 'SIM Card'
-                    },
-                    pubKeyCredParams: [
-                        { type: 'public-key', alg: -7 } // ES256
-                    ],
-                    authenticatorSelection: {
-                        authenticatorAttachment: 'cross-platform',
-                        requireResidentKey: true
-                    }
+                    allowCredentials: [{
+                        type: 'public-key',
+                        id: new Uint8Array(16)
+                    }],
+                    timeout: 60000,
+                    userVerification: 'preferred'
                 }
             });
         } catch (error) {

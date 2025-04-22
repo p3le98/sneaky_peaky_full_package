@@ -16,6 +16,13 @@ interface ClassificationResult {
   confidence: number;
 }
 
+export interface MessageClassification {
+  importance: 'critical' | 'standard' | 'low';
+  confidence: number;
+  features: Record<string, number>;
+  userOverride?: boolean;
+}
+
 export class SpamDetector {
   private initialized: boolean = false;
   private readonly options: Required<SpamDetectorOptions>;
@@ -28,6 +35,12 @@ export class SpamDetector {
     precision: 0,
     recall: 0,
     f1Score: 0
+  };
+  private importanceModel: any;
+  private confidenceThresholds = {
+    critical: 0.85,
+    standard: 0.65,
+    low: 0.45
   };
 
   constructor(options: SpamDetectorOptions = {}) {
@@ -122,6 +135,48 @@ export class SpamDetector {
     const { probability, confidence } = await this.decryptResult(encryptedResult);
 
     return { probability, confidence };
+  }
+
+  public async classifyMessageImportance(
+    message: string,
+    userId: string,
+    userOverride?: 'critical' | 'standard' | 'low'
+  ): Promise<MessageClassification> {
+    if (!this.initialized) {
+      throw new Error('Spam detector not initialized');
+    }
+
+    // Extract features
+    const features = await this.extractFeatures(message, userId);
+    
+    // If user override is provided, respect it
+    if (userOverride) {
+      return {
+        importance: userOverride,
+        confidence: 1.0,
+        features,
+        userOverride: true
+      };
+    }
+
+    // Evaluate model
+    const encryptedFeatures = await this.encryptFeatures(features);
+    const encryptedResult = await this.evaluateModel(encryptedFeatures);
+    const { probability, confidence } = await this.decryptResult(encryptedResult);
+
+    // Determine importance based on confidence thresholds
+    let importance: 'critical' | 'standard' | 'low' = 'low';
+    if (confidence >= this.confidenceThresholds.critical) {
+      importance = 'critical';
+    } else if (confidence >= this.confidenceThresholds.standard) {
+      importance = 'standard';
+    }
+
+    return {
+      importance,
+      confidence,
+      features
+    };
   }
 
   private async extractFeatures(message: string, userId: string): Promise<Float64Array> {

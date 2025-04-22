@@ -5,984 +5,905 @@
  * circuit management, and email sending through Tor.
  */
 
-document.addEventListener('DOMContentLoaded', async () => {
-  // DOM elements
-  const userEmailInput = document.getElementById('user-email');
-  const recipientEmailInput = document.getElementById('recipient-email');
-  const messageInput = document.getElementById('message');
-  const expirationSelect = document.getElementById('expiration');
-  const generateKeysButton = document.getElementById('generate-keys');
-  const encryptSendButton = document.getElementById('encrypt-send');
-  const publicKeyTextarea = document.getElementById('public-key');
-  const keyInfoSection = document.getElementById('key-info');
-  const statusMessage = document.getElementById('status-message');
-  const loadingSpinner = document.getElementById('loading-spinner');
-  const keyTypeSelect = document.getElementById('key-type');
-  const keyExpirationSelect = document.getElementById('key-expiration');
-  const deleteKeysButton = document.getElementById('delete-keys');
-  const deleteKeysAfterSendCheckbox = document.getElementById('delete-after-send');
-  const copyKeyButton = document.getElementById('copy-key');
+document.addEventListener('DOMContentLoaded', function() {
+  // Initialize the UI
+  initializeUI();
   
-  // Self-destruct message elements
-  const messageTextarea = document.getElementById('message');
-  const messageDurationSelect = document.getElementById('messageDuration');
-  const readOnceCheckbox = document.getElementById('readOnce');
-  const deadMansSwitchCheckbox = document.getElementById('deadMansSwitch');
-  const deadMansSwitchOptions = document.getElementById('deadMansSwitchOptions');
-  const deadMansSwitchDurationSelect = document.getElementById('deadMansSwitchDuration');
-  const createSelfDestructButton = document.getElementById('create-self-destruct');
-  const selfDestructInfo = document.getElementById('self-destruct-info');
-  const messageIdSpan = document.getElementById('message-id');
-  const messageExpiresSpan = document.getElementById('message-expires');
-  const messageQrImg = document.getElementById('message-qr');
-  const copyMessageLinkButton = document.getElementById('copy-message-link');
-  const destroyMessageButton = document.getElementById('destroy-message');
+  // Set up event listeners
+  setupEventListeners();
   
-  // Email elements
-  const subjectInput = document.getElementById('subject');
-  const emailMessageTextarea = document.getElementById('email-message');
+  // Load current security tier
+  loadCurrentSecurityTier();
   
-  // Metadata Protection Elements
-  const dummyTrafficCheckbox = document.getElementById('dummyTrafficCheckbox');
-  const dummyTrafficOptions = document.getElementById('dummyTrafficOptions');
-  const dummyTrafficInterval = document.getElementById('dummyTrafficInterval');
-  const maxDummyEmails = document.getElementById('maxDummyEmails');
-  const panicModeButton = document.getElementById('panicModeButton');
-  const subjectObfuscationStatus = document.getElementById('subjectObfuscationStatus');
-  const headerObfuscationStatus = document.getElementById('headerObfuscationStatus');
-  const timeVarianceStatus = document.getElementById('timeVarianceStatus');
-  
-  // Add new DOM elements for secure key storage features
-  const fingerprintStatus = document.getElementById('fingerprintStatus');
-  const benchmarkData = document.getElementById('benchmarkData');
-  
-  // Tor-related elements
-  const torStatus = document.getElementById('torStatus');
-  const circuitInfo = document.getElementById('circuitInfo');
-  const bridgeInfo = document.getElementById('bridgeInfo');
-  const messageCount = document.getElementById('messageCount');
-  const lastRotation = document.getElementById('lastRotation');
-  const rotateCircuitButton = document.getElementById('rotateCircuitButton');
-  const torErrors = document.getElementById('torErrors');
-  const stealthModeCheckbox = document.getElementById('stealthModeCheckbox');
-  const transportSelect = document.getElementById('transportSelect');
-  const useBridgesCheckbox = document.getElementById('useBridgesCheckbox');
-  const bridgeAddressInput = document.getElementById('bridgeAddressInput');
-  const bridgePortInput = document.getElementById('bridgePortInput');
-  const bridgeTypeSelect = document.getElementById('bridgeTypeSelect');
-  const bridgeFingerprintInput = document.getElementById('bridgeFingerprintInput');
-  
-  // Check if we already have keys by calling the background script
-  const response = await chrome.runtime.sendMessage({ action: 'getPublicKey' });
-  if (response && response.success && response.data) {
-    showKeyInfo(response.data);
-  }
-  
-  // Generate PGP keys
-  generateKeysButton.addEventListener('click', () => {
-    const email = userEmailInput.value.trim();
-    const keyType = keyTypeSelect ? keyTypeSelect.value : 'rsa';
-    const expiration = keyExpirationSelect ? parseInt(keyExpirationSelect.value, 10) : (24 * 60 * 60 * 1000);
-    
-    if (!email) {
-      showStatus('Please enter your email address', 'error');
-      return;
-    }
-    
-    if (!isValidEmail(email)) {
-      showStatus('Please enter a valid email address', 'error');
-      return;
-    }
-    
-    showLoading(`Generating ${keyType === 'ecc' ? 'Ed25519' : 'RSA-4096'} keys...`);
-    
-    chrome.runtime.sendMessage(
-      { 
-        action: 'generateKeys', 
-        email,
-        keyType,
-        expiration
-      },
-      (response) => {
-        hideLoading();
-        
-        if (response && response.success) {
-          publicKeyTextarea.value = response.publicKey;
-          keyInfoSection.classList.remove('hidden');
-          encryptSendButton.disabled = false;
-          deleteKeysButton.disabled = false;
-          showStatus('Keys generated successfully', 'success');
-          
-          // Copy public key to clipboard
-          copyToClipboard(response.publicKey)
-            .then(() => {
-              showStatus('Public key copied to clipboard!', 'success');
-            })
-            .catch(error => {
-              console.error('Failed to copy to clipboard:', error);
-            });
-        } else {
-          showStatus(`Error generating keys: ${response.error || 'Unknown error'}`, 'error');
-        }
-      }
-    );
-  });
-  
-  // Copy key button
-  if (copyKeyButton) {
-    copyKeyButton.addEventListener('click', () => {
-      const publicKey = publicKeyTextarea.value.trim();
-      if (!publicKey) {
-        showStatus('No public key to copy', 'error');
-        return;
-      }
-      
-      copyToClipboard(publicKey)
-        .then(() => {
-          showStatus('Public key copied to clipboard!', 'success');
-        })
-        .catch(error => {
-          console.error('Failed to copy to clipboard:', error);
-          showStatus('Failed to copy key to clipboard', 'error');
-        });
-    });
-  }
-  
-  // Delete keys when the delete button is clicked
-  if (deleteKeysButton) {
-    deleteKeysButton.addEventListener('click', () => {
-      chrome.runtime.sendMessage({ action: 'deleteKeys' }, (response) => {
-        if (response && response.success) {
-          publicKeyTextarea.value = '';
-          keyInfoSection.classList.add('hidden');
-          encryptSendButton.disabled = true;
-          deleteKeysButton.disabled = true;
-          showStatus('Keys deleted successfully', 'success');
-        } else {
-          showStatus(`Error deleting keys: ${response?.error || 'Unknown error'}`, 'error');
-        }
-      });
-    });
-  }
-  
-  // Encrypt and send message
-  encryptSendButton.addEventListener('click', () => {
-    const recipientEmail = recipientEmailInput.value.trim();
-    const message = messageInput.value.trim();
-    const ttl = parseInt(expirationSelect.value, 10);
-    const deleteKeysAfterSend = deleteKeysAfterSendCheckbox && deleteKeysAfterSendCheckbox.checked;
-    
-    if (!recipientEmail || !isValidEmail(recipientEmail)) {
-      showStatus('Please enter a valid recipient email', 'error');
-      return;
-    }
-    
-    if (!message) {
-      showStatus('Please enter a message', 'error');
-      return;
-    }
-    
-    showLoading('Encrypting message...');
-    
-    const messageId = generateMessageId();
-    
-    // First encrypt the message
-    chrome.runtime.sendMessage(
-      { 
-        action: 'encryptMessage', 
-        recipientEmail,
-        message,
-        messageId,
-        ttl
-      },
-      (encryptResponse) => {
-        if (encryptResponse && encryptResponse.success) {
-          showStatus('Message encrypted', 'success');
-          
-          // Then send the encrypted message
-          showLoading('Sending encrypted message...');
-          
-          chrome.runtime.sendMessage(
-            { 
-              action: 'sendEmail', 
-              recipientEmail,
-              encryptedMessage: encryptResponse.encryptedMessage,
-              messageId,
-              ttl,
-              deleteKeysAfterSend
-            },
-            (sendResponse) => {
-              hideLoading();
-              
-              if (sendResponse && sendResponse.success) {
-                showStatus('Secure message sent successfully!', 'success');
-                
-                // Clear form
-                recipientEmailInput.value = '';
-                messageInput.value = '';
-                
-                // If keys were set to be deleted after sending, update the UI
-                if (deleteKeysAfterSend) {
-                  setTimeout(() => {
-                    publicKeyTextarea.value = '';
-                    keyInfoSection.classList.add('hidden');
-                    encryptSendButton.disabled = true;
-                    if (deleteKeysButton) deleteKeysButton.disabled = true;
-                    showStatus('Keys deleted after sending', 'info');
-                  }, 2000);
-                }
-              } else {
-                showStatus(`Error sending message: ${sendResponse.error || 'Unknown error'}`, 'error');
-              }
-            }
-          );
-        } else {
-          hideLoading();
-          showStatus(`Error encrypting message: ${encryptResponse.error || 'Unknown error'}`, 'error');
-        }
-      }
-    );
-  });
-  
-  // Self-destruct message
-  deadMansSwitchCheckbox.addEventListener('change', toggleDeadMansSwitchOptions);
-  createSelfDestructButton.addEventListener('click', createSelfDestructMessage);
-  copyMessageLinkButton.addEventListener('click', copyMessageLink);
-  destroyMessageButton.addEventListener('click', destroyMessage);
-  
-  // Metadata Protection event listeners
-  dummyTrafficCheckbox.addEventListener('change', handleDummyTrafficToggle);
-  dummyTrafficInterval.addEventListener('change', handleDummyTrafficIntervalChange);
-  maxDummyEmails.addEventListener('change', handleMaxDummyEmailsChange);
-  panicModeButton.addEventListener('click', handlePanicModeActivation);
-  
-  // Add event listener for fingerprint verification
-  document.getElementById('verifyFingerprint').addEventListener('click', async () => {
-    try {
-      const fingerprint = document.getElementById('fingerprintInput').value;
-      if (!fingerprint) {
-        showStatus('Please enter a fingerprint to verify', 'error');
-        return;
-      }
-
-      showLoading(true);
-      const response = await chrome.runtime.sendMessage({
-        action: 'verifyFingerprint',
-        fingerprint
-      });
-
-      if (response.success) {
-        fingerprintStatus.textContent = response.matches ? 'Valid' : 'Invalid';
-        fingerprintStatus.className = response.matches ? 'status-valid' : 'status-invalid';
-        showStatus(response.matches ? 'Fingerprint verified successfully' : 'Fingerprint verification failed', 
-          response.matches ? 'success' : 'error');
-      } else {
-        showStatus('Error verifying fingerprint: ' + response.error, 'error');
-      }
-    } catch (error) {
-      console.error('Error verifying fingerprint:', error);
-      showStatus('Error verifying fingerprint: ' + error.message, 'error');
-    } finally {
-      showLoading(false);
-    }
-  });
-
-  // Add event listener for benchmark data
-  document.getElementById('getBenchmarkData').addEventListener('click', async () => {
-    try {
-      showLoading(true);
-      const response = await chrome.runtime.sendMessage({
-        action: 'getBenchmarkData'
-      });
-
-      if (response.success && response.data) {
-        benchmarkData.innerHTML = `
-          <div class="benchmark-item">
-            <span class="benchmark-label">Memory Wipe Time:</span>
-            <span class="benchmark-value">${response.data.wipeTime}ms</span>
-          </div>
-          <div class="benchmark-item">
-            <span class="benchmark-label">Memory Wipe Speed:</span>
-            <span class="benchmark-value">${response.data.wipeSpeed} MB/s</span>
-          </div>
-          <div class="benchmark-item">
-            <span class="benchmark-label">Key Storage Size:</span>
-            <span class="benchmark-value">${response.data.storageSize} bytes</span>
-          </div>
-        `;
-        showStatus('Benchmark data retrieved successfully', 'success');
-      } else {
-        showStatus('Error retrieving benchmark data: ' + response.error, 'error');
-      }
-    } catch (error) {
-      console.error('Error getting benchmark data:', error);
-      showStatus('Error getting benchmark data: ' + error.message, 'error');
-    } finally {
-      showLoading(false);
-    }
-  });
-  
-  // Tor-related event listeners
-  rotateCircuitButton.addEventListener('click', handleRotateCircuit);
-  stealthModeCheckbox.addEventListener('change', handleStealthModeChange);
-  transportSelect.addEventListener('change', handleTransportChange);
-  useBridgesCheckbox.addEventListener('change', handleUseBridgesChange);
-  bridgeAddressInput.addEventListener('change', handleBridgeAddressChange);
-  bridgePortInput.addEventListener('change', handleBridgePortChange);
-  bridgeTypeSelect.addEventListener('change', handleBridgeTypeChange);
-  bridgeFingerprintInput.addEventListener('change', handleBridgeFingerprintChange);
-  
-  // Update Tor status
-  updateTorStatus();
-  
-  // Update circuit info
-  updateCircuitInfo();
-  
-  // Update bridge info
-  updateBridgeInfo();
-  
-  // Update error list
-  updateErrorList();
+  // Initialize feature status indicators
+  updateFeatureStatusIndicators();
 });
 
+// Current security tier and features state
+let currentTier = 'essential';
+let loadedFeatures = [];
+let availableFeatures = [];
+let performanceMetrics = {
+  memory: 10,
+  battery: 10,
+  loading: 10
+};
+
 /**
- * Sets up event listeners
+ * Initialize the UI components
+ */
+function initializeUI() {
+  // Show status message
+  showStatus('Initializing extension...', 'info');
+  
+  // Set up radio buttons for security tiers
+  const tierRadios = document.querySelectorAll('input[name="securityTier"]');
+  tierRadios.forEach(radio => {
+    radio.addEventListener('change', function() {
+      updateMetricsForTier(this.value);
+    });
+  });
+  
+  // Set up apply button
+  const applyButton = document.getElementById('applyTierButton');
+  if (applyButton) {
+    applyButton.addEventListener('click', applySelectedTier);
+  }
+}
+
+/**
+ * Set up event listeners for UI components
  */
 function setupEventListeners() {
-  // Rotate circuit button
-  rotateCircuitButton.addEventListener('click', handleRotateCircuit);
+  // Set up feature toggles
+  setupFeatureToggles();
   
-  // Stealth mode checkbox
-  stealthModeCheckbox.addEventListener('change', handleStealthModeChange);
+  // Set up Tor controls
+  setupTorControls();
   
-  // Transport select
-  transportSelect.addEventListener('change', handleTransportChange);
+  // Set up self-destruct messages
+  setupSelfDestructControls();
   
-  // Use bridges checkbox
-  useBridgesCheckbox.addEventListener('change', handleUseBridgesChange);
-  
-  // Bridge inputs
-  bridgeAddressInput.addEventListener('change', handleBridgeAddressChange);
-  bridgePortInput.addEventListener('change', handleBridgePortChange);
-  bridgeTypeSelect.addEventListener('change', handleBridgeTypeChange);
-  bridgeFingerprintInput.addEventListener('change', handleBridgeFingerprintChange);
+  // Set up metadata protection
+  setupMetadataProtectionControls();
 }
 
 /**
- * Updates the Tor status
+ * Load the current security tier from storage
  */
-function updateTorStatus() {
-  chrome.runtime.sendMessage({ action: 'getConnectionStatus' }, (response) => {
-    if (response) {
-      // Update connection status
-      torStatus.textContent = response.connected ? 'Connected' : 'Disconnected';
-      torStatus.className = response.connected ? 'status-connected' : 'status-disconnected';
-      
-      // Update message count
-      messageCount.textContent = response.messageCount;
-      
-      // Update last rotation
-      if (response.lastRotation) {
-        const date = new Date(response.lastRotation);
-        lastRotation.textContent = date.toLocaleString();
-      } else {
-        lastRotation.textContent = 'Never';
-      }
-      
-      // Update stealth mode checkbox
-      stealthModeCheckbox.checked = response.stealthMode;
-      
-      // Update transport select
-      transportSelect.value = response.transport;
-      
-      // Update bridge info
-      if (response.bridges && response.bridges.length > 0) {
-        useBridgesCheckbox.checked = true;
-        bridgeAddressInput.value = response.bridges[0].address;
-        bridgePortInput.value = response.bridges[0].port;
-        bridgeTypeSelect.value = response.bridges[0].type;
-        bridgeFingerprintInput.value = response.bridges[0].fingerprint || '';
-      }
-    }
-  });
-}
-
-/**
- * Updates the circuit info
- */
-function updateCircuitInfo() {
-  chrome.runtime.sendMessage({ action: 'getConnectionStatus' }, (response) => {
-    if (response && response.currentCircuit) {
-      const circuit = response.currentCircuit;
-      
-      // Create circuit info HTML
-      circuitInfo.innerHTML = `
-        <div class="info-item">
-          <span class="info-label">Circuit ID:</span>
-          <span class="info-value">${circuit.id}</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Status:</span>
-          <span class="info-value">${circuit.status}</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Created:</span>
-          <span class="info-value">${new Date(circuit.createdAt).toLocaleString()}</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Messages:</span>
-          <span class="info-value">${circuit.messageCount}</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Transport:</span>
-          <span class="info-value">${circuit.transport}</span>
-        </div>
-      `;
-    } else {
-      circuitInfo.innerHTML = '<div class="info-item">No active circuit</div>';
-    }
-  });
-}
-
-/**
- * Updates the bridge info
- */
-function updateBridgeInfo() {
-  chrome.runtime.sendMessage({ action: 'getConnectionStatus' }, (response) => {
-    if (response && response.bridges && response.bridges.length > 0) {
-      const bridge = response.bridges[0];
-      
-      // Create bridge info HTML
-      bridgeInfo.innerHTML = `
-        <div class="info-item">
-          <span class="info-label">Address:</span>
-          <span class="info-value">${bridge.address}</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Port:</span>
-          <span class="info-value">${bridge.port}</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Type:</span>
-          <span class="info-value">${bridge.type}</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Fingerprint:</span>
-          <span class="info-value">${bridge.fingerprint || 'None'}</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Success Count:</span>
-          <span class="info-value">${bridge.successCount}</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Failure Count:</span>
-          <span class="info-value">${bridge.failureCount}</span>
-        </div>
-      `;
-    } else {
-      bridgeInfo.innerHTML = '<div class="info-item">No bridge information</div>';
-    }
-  });
-}
-
-/**
- * Updates the error list
- */
-function updateErrorList() {
-  chrome.runtime.sendMessage({ action: 'getErrors' }, (response) => {
-    if (response && response.length > 0) {
-      // Create error list HTML
-      torErrors.innerHTML = response.map(error => `
-        <div class="error-item">
-          <div class="error-header">
-            <span class="error-type">${error.type}</span>
-            <span class="error-time">${new Date(error.timestamp).toLocaleString()}</span>
-          </div>
-          <div class="error-message">${error.message}</div>
-          ${error.circuitId ? `<div class="error-detail">Circuit: ${error.circuitId}</div>` : ''}
-          ${error.bridgeAddress ? `<div class="error-detail">Bridge: ${error.bridgeAddress}</div>` : ''}
-          ${error.transport ? `<div class="error-detail">Transport: ${error.transport}</div>` : ''}
-        </div>
-      `).join('');
-    } else {
-      torErrors.innerHTML = '<div class="error-item">No errors</div>';
-    }
-  });
-}
-
-/**
- * Handles circuit rotation
- */
-function handleRotateCircuit() {
-  // Disable button
-  rotateCircuitButton.disabled = true;
-  
-  // Send rotate circuit request
-  chrome.runtime.sendMessage({ action: 'rotateCircuit' }, (response) => {
-    if (response.success) {
-      // Update circuit info
-      updateCircuitInfo();
-      
-      // Update last rotation
-      lastRotation.textContent = new Date().toLocaleString();
-    } else {
-      console.error('Error rotating circuit:', response.error);
-    }
-    
-    // Enable button
-    rotateCircuitButton.disabled = false;
-  });
-}
-
-/**
- * Handles stealth mode change
- */
-function handleStealthModeChange() {
-  // Send stealth mode change request
-  chrome.runtime.sendMessage({
-    action: 'updateStealthMode',
-    data: {
-      enabled: stealthModeCheckbox.checked
-    }
-  });
-}
-
-/**
- * Handles transport change
- */
-function handleTransportChange() {
-  // Send transport change request
-  chrome.runtime.sendMessage({
-    action: 'updateTransport',
-    data: {
-      transport: transportSelect.value
-    }
-  });
-}
-
-/**
- * Handles use bridges change
- */
-function handleUseBridgesChange() {
-  // Update bridge inputs
-  bridgeAddressInput.disabled = !useBridgesCheckbox.checked;
-  bridgePortInput.disabled = !useBridgesCheckbox.checked;
-  bridgeTypeSelect.disabled = !useBridgesCheckbox.checked;
-  bridgeFingerprintInput.disabled = !useBridgesCheckbox.checked;
-  
-  // Send use bridges change request
-  chrome.runtime.sendMessage({
-    action: 'updateUseBridges',
-    data: {
-      useBridges: useBridgesCheckbox.checked
-    }
-  });
-}
-
-/**
- * Handles bridge address change
- */
-function handleBridgeAddressChange() {
-  // Send bridge address change request
-  chrome.runtime.sendMessage({
-    action: 'updateBridgeAddress',
-    data: {
-      address: bridgeAddressInput.value
-    }
-  });
-}
-
-/**
- * Handles bridge port change
- */
-function handleBridgePortChange() {
-  // Send bridge port change request
-  chrome.runtime.sendMessage({
-    action: 'updateBridgePort',
-    data: {
-      port: parseInt(bridgePortInput.value)
-    }
-  });
-}
-
-/**
- * Handles bridge type change
- */
-function handleBridgeTypeChange() {
-  // Send bridge type change request
-  chrome.runtime.sendMessage({
-    action: 'updateBridgeType',
-    data: {
-      type: bridgeTypeSelect.value
-    }
-  });
-}
-
-/**
- * Handles bridge fingerprint change
- */
-function handleBridgeFingerprintChange() {
-  // Send bridge fingerprint change request
-  chrome.runtime.sendMessage({
-    action: 'updateBridgeFingerprint',
-    data: {
-      fingerprint: bridgeFingerprintInput.value
-    }
-  });
-}
-
-// Set up periodic updates
-setInterval(() => {
-  updateTorStatus();
-  updateCircuitInfo();
-  updateBridgeInfo();
-  updateErrorList();
-}, 5000);
-
-// Helper function to copy text to clipboard
-async function copyToClipboard(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    return navigator.clipboard.writeText(text);
-  } else {
-    // Fallback for browsers that don't support the Clipboard API
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.style.position = 'fixed';
-    document.body.appendChild(textarea);
-    textarea.focus();
-    textarea.select();
-    
-    try {
-      const success = document.execCommand('copy');
-      if (!success) throw new Error('Unable to copy');
-    } catch (err) {
-      console.error('Failed to copy text: ', err);
-      throw err;
-    } finally {
-      document.body.removeChild(textarea);
-    }
-  }
-}
-
-// Helper functions
-function showStatus(message, type = 'info') {
-  statusMessage.textContent = message;
-  statusMessage.className = `status ${type}`;
-  
-  // Auto-hide success and info messages after 5 seconds
-  if (type === 'success' || type === 'info') {
-    setTimeout(() => {
-      statusMessage.textContent = '';
-      statusMessage.className = 'status';
-    }, 5000);
-  }
-}
-
-function showLoading(message) {
-  loadingSpinner.classList.remove('hidden');
-  if (message) {
-    showStatus(message, 'info');
-  }
-}
-
-function hideLoading() {
-  loadingSpinner.classList.add('hidden');
-}
-
-function isValidEmail(email) {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-}
-
-function generateMessageId() {
-  return `msg_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
-}
-
-// Toggle dead man's switch options
-function toggleDeadMansSwitchOptions() {
-  deadMansSwitchOptions.classList.toggle('hidden', !deadMansSwitchCheckbox.checked);
-}
-
-// Create a self-destruct message
-async function createSelfDestructMessage() {
+async function loadCurrentSecurityTier() {
   try {
-    // Validate input
-    const message = messageTextarea.value.trim();
-    if (!message) {
-      showStatus('Please enter a message', 'error');
+    const response = await chrome.runtime.sendMessage({ action: 'getSecurityTier' });
+        
+        if (response && response.success) {
+      currentTier = response.tier;
+      
+      // Update radio button selection
+      const radioButton = document.querySelector(`input[name="securityTier"][value="${currentTier}"]`);
+      if (radioButton) {
+        radioButton.checked = true;
+      }
+      
+      // Update UI based on current tier
+      updateUIForTier(currentTier);
+      
+      // Load feature information
+      await loadFeatureInformation();
+      
+      showStatus(`Security tier: ${currentTier}`, 'info');
+        } else {
+      showStatus('Failed to get security tier', 'error');
+    }
+  } catch (error) {
+    console.error('Error loading security tier:', error);
+    showStatus('Error loading security tier', 'error');
+  }
+}
+
+/**
+ * Apply the selected security tier
+ */
+async function applySelectedTier() {
+  const selectedTier = document.querySelector('input[name="securityTier"]:checked').value;
+  
+  if (selectedTier === currentTier) {
+    showStatus(`Already using ${selectedTier} tier`, 'info');
       return;
     }
     
-    // Show loading
-    showLoading(true);
-    
-    // Create the message
-    const response = await chrome.runtime.sendMessage({
-      action: 'createSelfDestructMessage',
-      data: {
-        message,
-        duration: messageDurationSelect.value,
-        readOnce: readOnceCheckbox.checked,
-        deadMansSwitch: deadMansSwitchCheckbox.checked,
-        deadMansSwitchDuration: deadMansSwitchCheckbox.checked ? 
-          deadMansSwitchDurationSelect.value : null
-      }
+  showStatus(`Applying ${selectedTier} security tier...`, 'info');
+  
+  try {
+    const result = await chrome.runtime.sendMessage({ 
+      action: 'setSecurityTier', 
+      tier: selectedTier 
     });
     
-    if (response.success) {
-      // Show the message info
-      showSelfDestructInfo(response.data);
-      showStatus('Message created successfully', 'success');
+    if (result && result.success) {
+      currentTier = selectedTier;
+      
+      // Update UI for the new tier
+      updateUIForTier(currentTier);
+      
+      // Reload feature information
+      await loadFeatureInformation();
+      
+      showStatus(`Security tier switched to ${selectedTier}`, 'success');
     } else {
-      showStatus(response.error, 'error');
+      showStatus(`Failed to switch security tier: ${result?.error || 'Unknown error'}`, 'error');
+    }
+  } catch (error) {
+    console.error('Error switching security tier:', error);
+    showStatus(`Error switching security tier: ${error.message}`, 'error');
+  }
+}
+
+/**
+ * Update the UI based on the security tier
+ */
+function updateUIForTier(tier) {
+  // Update metrics visualization
+  updateMetricsForTier(tier);
+  
+  // Show/hide appropriate feature sections
+  const advancedFeatures = document.querySelector('.advanced-features');
+  
+  if (advancedFeatures) {
+    if (tier === 'essential') {
+      advancedFeatures.style.display = 'none';
+    } else {
+      advancedFeatures.style.display = 'block';
+      
+      // Show/hide specific feature details
+      const selfDestructFeature = document.getElementById('selfDestructFeature');
+      const metadataFeature = document.getElementById('metadataFeature');
+      const torFeature = document.getElementById('torFeature');
+      
+      if (selfDestructFeature) {
+        selfDestructFeature.style.display = 'block';
+        selfDestructFeature.setAttribute('open', '');
+      }
+      
+      if (metadataFeature) {
+        if (tier === 'enhanced' || tier === 'maximum') {
+          metadataFeature.style.display = 'block';
+          metadataFeature.setAttribute('open', '');
+              } else {
+          metadataFeature.style.display = 'none';
+        }
+      }
+      
+      if (torFeature) {
+        if (tier === 'maximum') {
+          torFeature.style.display = 'block';
+          torFeature.setAttribute('open', '');
+        } else {
+          torFeature.style.display = 'none';
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Update the performance metrics visualization for a security tier
+ */
+function updateMetricsForTier(tier) {
+  // Set performance metrics for different tiers
+  switch(tier) {
+    case 'essential':
+      performanceMetrics = {
+        memory: 10,
+        battery: 10,
+        loading: 10
+      };
+      break;
+    case 'enhanced':
+      performanceMetrics = {
+        memory: 40,
+        battery: 30,
+        loading: 35
+      };
+      break;
+    case 'maximum':
+      performanceMetrics = {
+        memory: 70,
+        battery: 65,
+        loading: 80
+      };
+      break;
+  }
+  
+  // Update UI
+  updatePerformanceMetricsUI();
+}
+
+/**
+ * Update the performance metrics UI elements
+ */
+function updatePerformanceMetricsUI() {
+  // Update memory gauge
+  const memoryGauge = document.getElementById('memoryGauge');
+  const memoryValue = document.getElementById('memoryValue');
+  
+  if (memoryGauge && memoryValue) {
+    memoryGauge.querySelector('.gauge-fill').style.width = `${performanceMetrics.memory}%`;
+    
+    if (performanceMetrics.memory < 30) {
+      memoryValue.textContent = 'Low';
+    } else if (performanceMetrics.memory < 60) {
+      memoryValue.textContent = 'Medium';
+      } else {
+      memoryValue.textContent = 'High';
+    }
+  }
+  
+  // Update battery gauge
+  const batteryGauge = document.getElementById('batteryGauge');
+  const batteryValue = document.getElementById('batteryValue');
+  
+  if (batteryGauge && batteryValue) {
+    batteryGauge.querySelector('.gauge-fill').style.width = `${performanceMetrics.battery}%`;
+    
+    if (performanceMetrics.battery < 30) {
+      batteryValue.textContent = 'Minimal';
+    } else if (performanceMetrics.battery < 60) {
+      batteryValue.textContent = 'Moderate';
+      } else {
+      batteryValue.textContent = 'Significant';
+    }
+  }
+  
+  // Update loading gauge
+  const loadingGauge = document.getElementById('loadingGauge');
+  const loadingValue = document.getElementById('loadingValue');
+  
+  if (loadingGauge && loadingValue) {
+    loadingGauge.querySelector('.gauge-fill').style.width = `${performanceMetrics.loading}%`;
+    
+    if (performanceMetrics.loading < 30) {
+      loadingValue.textContent = 'Fast';
+    } else if (performanceMetrics.loading < 60) {
+      loadingValue.textContent = 'Medium';
+    } else {
+      loadingValue.textContent = 'Slow';
+    }
+  }
+}
+
+/**
+ * Load information about available and loaded features
+ */
+async function loadFeatureInformation() {
+  try {
+    // Get loaded features
+    const loadedResult = await chrome.runtime.sendMessage({
+      action: 'getLoadedFeatures'
+    });
+    
+    if (loadedResult && loadedResult.success) {
+      loadedFeatures = loadedResult.features;
+    }
+    
+    // Get available features for current tier
+    const availableResult = await chrome.runtime.sendMessage({
+      action: 'getAvailableFeaturesForTier',
+      tier: currentTier
+    });
+    
+    if (availableResult && availableResult.success) {
+      availableFeatures = availableResult.features;
+    }
+    
+    // Update feature status indicators
+    updateFeatureStatusIndicators();
+  } catch (error) {
+    console.error('Error loading feature information:', error);
+  }
+}
+
+/**
+ * Update the feature status indicators in the UI
+ */
+function updateFeatureStatusIndicators() {
+  // Get all feature cards
+  const featureCards = document.querySelectorAll('.feature-card');
+  
+  featureCards.forEach(card => {
+    const featureId = card.dataset.feature;
+    const indicator = card.querySelector('.status-indicator');
+    
+    if (indicator) {
+      // Check if feature is loaded
+      const isLoaded = loadedFeatures.includes(featureId);
+      const isAvailable = availableFeatures.includes(featureId);
+      
+      // Update indicator
+      if (isLoaded) {
+        indicator.classList.add('active');
+        } else {
+        indicator.classList.remove('active');
+      }
+      
+      // Update card style
+      if (isAvailable) {
+        card.style.opacity = '1';
+      } else {
+        card.style.opacity = '0.5';
+      }
+    }
+  });
+}
+
+/**
+ * Set up feature toggles
+ */
+function setupFeatureToggles() {
+  // Set up handlers for toggling individual features
+  document.querySelectorAll('.feature-card').forEach(card => {
+    card.addEventListener('click', async function() {
+      const featureId = this.dataset.feature;
+      
+      // Skip if feature is not available in current tier
+      if (!availableFeatures.includes(featureId)) {
+        showStatus(`Feature ${featureId} not available in ${currentTier} tier`, 'warning');
+        return;
+      }
+      
+      const isLoaded = loadedFeatures.includes(featureId);
+      
+      try {
+        let result;
+        if (isLoaded) {
+          // Unload the feature
+          result = await chrome.runtime.sendMessage({
+            action: 'unloadFeature',
+            featureId
+          });
+        } else {
+          // Load the feature
+          result = await chrome.runtime.sendMessage({
+            action: 'loadFeature',
+            featureId
+          });
+        }
+        
+        if (result && result.success) {
+          // Reload feature information
+          await loadFeatureInformation();
+          
+          showStatus(`Feature ${isLoaded ? 'unloaded' : 'loaded'}: ${featureId}`, 'success');
+        } else {
+          showStatus(`Failed to ${isLoaded ? 'unload' : 'load'} feature: ${featureId}`, 'error');
+        }
+      } catch (error) {
+        console.error(`Error toggling feature ${featureId}:`, error);
+        showStatus(`Error toggling feature: ${error.message}`, 'error');
+      }
+    });
+  });
+}
+
+/**
+ * Set up Tor controls
+ */
+function setupTorControls() {
+  // Connect button
+  const connectButton = document.getElementById('connectTorButton');
+  if (connectButton) {
+    connectButton.addEventListener('click', async function() {
+      try {
+        showStatus('Connecting to Tor...', 'info');
+        
+        const result = await chrome.runtime.sendMessage({
+          action: 'connectTor'
+        });
+        
+        if (result && result.success) {
+          showStatus('Connected to Tor', 'success');
+          updateTorStatus('connected');
+      } else {
+          showStatus(`Failed to connect to Tor: ${result?.error || 'Unknown error'}`, 'error');
+        }
+      } catch (error) {
+        console.error('Error connecting to Tor:', error);
+        showStatus(`Error connecting to Tor: ${error.message}`, 'error');
+      }
+    });
+  }
+  
+  // Disconnect button
+  const disconnectButton = document.getElementById('disconnectTorButton');
+  if (disconnectButton) {
+    disconnectButton.addEventListener('click', async function() {
+      try {
+        showStatus('Disconnecting from Tor...', 'info');
+        
+        const result = await chrome.runtime.sendMessage({
+          action: 'disconnectTor'
+        });
+        
+        if (result && result.success) {
+          showStatus('Disconnected from Tor', 'success');
+          updateTorStatus('disconnected');
+        } else {
+          showStatus(`Failed to disconnect from Tor: ${result?.error || 'Unknown error'}`, 'error');
+        }
+      } catch (error) {
+        console.error('Error disconnecting from Tor:', error);
+        showStatus(`Error disconnecting from Tor: ${error.message}`, 'error');
+    }
+  });
+}
+
+  // Rotate circuit button
+  const rotateButton = document.getElementById('rotateCircuitButton');
+  if (rotateButton) {
+    rotateButton.addEventListener('click', async function() {
+      try {
+        showStatus('Rotating Tor circuit...', 'info');
+        
+        const result = await chrome.runtime.sendMessage({
+          action: 'rotateCircuit'
+        });
+        
+        if (result && result.success) {
+          showStatus('Tor circuit rotated', 'success');
+          updateCircuitInfo(result.circuit);
+    } else {
+          showStatus(`Failed to rotate Tor circuit: ${result?.error || 'Unknown error'}`, 'error');
+        }
+      } catch (error) {
+        console.error('Error rotating Tor circuit:', error);
+        showStatus(`Error rotating Tor circuit: ${error.message}`, 'error');
+    }
+  });
+}
+
+  // Transport type selector
+  const transportSelect = document.getElementById('transportType');
+  if (transportSelect) {
+    transportSelect.addEventListener('change', async function() {
+      try {
+        const transportType = this.value;
+        
+        showStatus(`Setting transport type to ${transportType}...`, 'info');
+        
+        const result = await chrome.runtime.sendMessage({
+          action: 'setTransportType',
+          transportType
+        });
+        
+        if (result && result.success) {
+          showStatus(`Transport type set to ${transportType}`, 'success');
+    } else {
+          showStatus(`Failed to set transport type: ${result?.error || 'Unknown error'}`, 'error');
+        }
+      } catch (error) {
+        console.error('Error setting transport type:', error);
+        showStatus(`Error setting transport type: ${error.message}`, 'error');
+    }
+  });
+}
+
+  // Stealth mode toggle
+  const stealthToggle = document.getElementById('stealthMode');
+  if (stealthToggle) {
+    stealthToggle.addEventListener('change', async function() {
+      try {
+        const enabled = this.checked;
+        
+        showStatus(`${enabled ? 'Enabling' : 'Disabling'} stealth mode...`, 'info');
+        
+        const result = await chrome.runtime.sendMessage({
+          action: 'setStealthMode',
+          enabled
+        });
+        
+        if (result && result.success) {
+          showStatus(`Stealth mode ${enabled ? 'enabled' : 'disabled'}`, 'success');
+    } else {
+          showStatus(`Failed to set stealth mode: ${result?.error || 'Unknown error'}`, 'error');
+        }
+      } catch (error) {
+        console.error('Error setting stealth mode:', error);
+        showStatus(`Error setting stealth mode: ${error.message}`, 'error');
+      }
+    });
+  }
+  
+  // Add bridge button
+  const addBridgeButton = document.getElementById('addBridgeButton');
+  if (addBridgeButton) {
+    addBridgeButton.addEventListener('click', async function() {
+      try {
+        const bridgeInput = document.getElementById('bridgeInput');
+        const bridgeAddress = bridgeInput.value.trim();
+        
+        if (!bridgeAddress) {
+          showStatus('Please enter a bridge address', 'warning');
+          return;
+        }
+        
+        showStatus('Adding bridge...', 'info');
+        
+        const result = await chrome.runtime.sendMessage({
+          action: 'addBridge',
+          bridge: { address: bridgeAddress }
+        });
+        
+        if (result && result.success) {
+          showStatus('Bridge added', 'success');
+          bridgeInput.value = '';
+          updateBridgeList();
+        } else {
+          showStatus(`Failed to add bridge: ${result?.error || 'Unknown error'}`, 'error');
+        }
+      } catch (error) {
+        console.error('Error adding bridge:', error);
+        showStatus(`Error adding bridge: ${error.message}`, 'error');
+    }
+  });
+}
+
+  // Fetch and display Tor status on load
+  if (currentTier === 'maximum') {
+    fetchTorStatus();
+  }
+}
+
+/**
+ * Update the Tor status display
+ */
+function updateTorStatus(status) {
+  const torStatus = document.getElementById('torStatus');
+  if (torStatus) {
+    torStatus.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+    torStatus.className = 'tor-status ' + status;
+  }
+}
+
+/**
+ * Update the circuit information display
+ */
+function updateCircuitInfo(circuit) {
+  const circuitInfo = document.getElementById('circuitInfo');
+  if (circuitInfo && circuit) {
+    const createdAt = new Date(circuit.createdAt).toLocaleTimeString();
+    
+    let html = `
+      <div>Circuit ID: ${circuit.id}</div>
+      <div>Created: ${createdAt}</div>
+      <div>Messages: ${circuit.messageCount}</div>
+    `;
+    
+    if (circuit.nodes && circuit.nodes.length > 0) {
+      html += '<div>Nodes: ';
+      circuit.nodes.forEach((node, index) => {
+        html += `${index > 0 ? ' → ' : ''}${node.role}`;
+      });
+      html += '</div>';
+    }
+    
+    circuitInfo.innerHTML = html;
+  } else if (circuitInfo) {
+    circuitInfo.innerHTML = 'No active circuit';
+  }
+}
+
+/**
+ * Update the bridge list display
+ */
+async function updateBridgeList() {
+  try {
+    const result = await chrome.runtime.sendMessage({
+      action: 'getConnectionStatus'
+    });
+    
+    if (result && result.bridges) {
+      const bridgeList = document.getElementById('bridgeList');
+      if (bridgeList) {
+        bridgeList.innerHTML = '';
+        
+        if (result.bridges.length === 0) {
+          bridgeList.innerHTML = '<div>No bridges configured</div>';
+  } else {
+          result.bridges.forEach(bridge => {
+            const bridgeItem = document.createElement('div');
+            bridgeItem.className = 'bridge-item';
+            
+            const bridgeAddress = document.createElement('span');
+            bridgeAddress.textContent = bridge.address;
+            
+            const removeButton = document.createElement('button');
+            removeButton.className = 'secondary-button';
+            removeButton.textContent = 'Remove';
+            removeButton.addEventListener('click', () => removeBridge(bridge.address));
+            
+            bridgeItem.appendChild(bridgeAddress);
+            bridgeItem.appendChild(removeButton);
+            bridgeList.appendChild(bridgeItem);
+          });
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Error updating bridge list:', error);
+  }
+}
+
+/**
+ * Remove a bridge
+ */
+async function removeBridge(bridgeAddress) {
+  try {
+    showStatus('Removing bridge...', 'info');
+    
+    const result = await chrome.runtime.sendMessage({
+      action: 'removeBridge',
+      bridgeAddress
+    });
+    
+    if (result && result.success) {
+      showStatus('Bridge removed', 'success');
+      updateBridgeList();
+    } else {
+      showStatus(`Failed to remove bridge: ${result?.error || 'Unknown error'}`, 'error');
+    }
+  } catch (error) {
+    console.error('Error removing bridge:', error);
+    showStatus(`Error removing bridge: ${error.message}`, 'error');
+  }
+}
+
+/**
+ * Fetch and display the current Tor status
+ */
+async function fetchTorStatus() {
+  try {
+    const result = await chrome.runtime.sendMessage({
+      action: 'getConnectionStatus'
+    });
+    
+    if (result) {
+      // Update status
+      updateTorStatus(result.connected ? 'connected' : 'disconnected');
+      
+      // Update circuit info
+      if (result.currentCircuit) {
+        updateCircuitInfo(result.currentCircuit);
+      }
+      
+      // Update bridges list
+      updateBridgeList();
+      
+      // Update transport type
+      const transportSelect = document.getElementById('transportType');
+      if (transportSelect && result.transportType) {
+        transportSelect.value = result.transportType;
+      }
+      
+      // Update stealth mode
+      const stealthToggle = document.getElementById('stealthMode');
+      if (stealthToggle) {
+        stealthToggle.checked = result.stealthMode;
+      }
+    }
+  } catch (error) {
+    console.error('Error fetching Tor status:', error);
+  }
+}
+
+/**
+ * Set up self-destruct message controls
+ */
+function setupSelfDestructControls() {
+  const createButton = document.getElementById('createSelfDestructButton');
+  if (createButton) {
+    createButton.addEventListener('click', async function() {
+      try {
+        const messageInput = document.getElementById('selfDestructMessage');
+        const durationSelect = document.getElementById('selfDestructDuration');
+        
+        const message = messageInput.value.trim();
+        const duration = durationSelect.value;
+        
+    if (!message) {
+          showStatus('Please enter a message', 'warning');
+      return;
+    }
+    
+        showStatus('Creating self-destruct message...', 'info');
+    
+        const result = await chrome.runtime.sendMessage({
+          action: 'createSelfDestruct',
+      data: {
+        message,
+            duration,
+            readOnce: true
+          }
+        });
+        
+        if (result && result.success) {
+          showStatus('Self-destruct message created', 'success');
+          messageInput.value = '';
+          
+          // Add link to the list
+          addSelfDestructLink(result.data);
+    } else {
+          showStatus(`Failed to create self-destruct message: ${result?.error || 'Unknown error'}`, 'error');
     }
   } catch (error) {
     console.error('Error creating self-destruct message:', error);
-    showStatus('Error creating message', 'error');
-  } finally {
-    showLoading(false);
+        showStatus(`Error creating self-destruct message: ${error.message}`, 'error');
+      }
+    });
   }
 }
 
-// Show self-destruct message info
-function showSelfDestructInfo(data) {
-  // Update the UI
-  messageIdSpan.textContent = data.messageId;
-  messageExpiresSpan.textContent = formatExpirationTime(data.expiresAt);
-  messageQrImg.src = data.qrCode;
-  
-  // Show the info section
-  selfDestructInfo.classList.remove('hidden');
-}
-
-// Copy message link
-async function copyMessageLink() {
-  try {
-    const messageId = messageIdSpan.textContent;
-    const link = `https://self-destruct.example.com/view?messageId=${messageId}`;
+/**
+ * Add a self-destruct message link to the UI
+ */
+function addSelfDestructLink(messageData) {
+  const linksList = document.getElementById('selfDestructLinks');
+  if (linksList) {
+    const linkItem = document.createElement('div');
+    linkItem.className = 'self-destruct-link';
     
-    await copyToClipboard(link);
+    const expiryTime = new Date(messageData.expiresAt).toLocaleString();
+    
+    const linkInfo = document.createElement('span');
+    linkInfo.textContent = `Message expires: ${expiryTime}`;
+    
+    const copyButton = document.createElement('button');
+    copyButton.className = 'secondary-button';
+    copyButton.textContent = 'Copy Link';
+    copyButton.addEventListener('click', () => {
+      const messageUrl = `${window.location.origin}/view-message.html?id=${messageData.messageId}`;
+      navigator.clipboard.writeText(messageUrl);
     showStatus('Link copied to clipboard', 'success');
-  } catch (error) {
-    console.error('Error copying message link:', error);
-    showStatus('Error copying link', 'error');
-  }
-}
-
-// Destroy message
-async function destroyMessage() {
-  try {
-    const messageId = messageIdSpan.textContent;
-    
-    // Show loading
-    showLoading(true);
-    
-    // Destroy the message
-    const response = await chrome.runtime.sendMessage({
-      action: 'destroySelfDestructMessage',
-      messageId
     });
     
-    if (response.success) {
-      // Hide the info section
-      selfDestructInfo.classList.add('hidden');
-      showStatus('Message destroyed successfully', 'success');
-    } else {
-      showStatus(response.error, 'error');
-    }
-  } catch (error) {
-    console.error('Error destroying message:', error);
-    showStatus('Error destroying message', 'error');
-  } finally {
-    showLoading(false);
+    linkItem.appendChild(linkInfo);
+    linkItem.appendChild(copyButton);
+    linksList.appendChild(linkItem);
   }
 }
 
-// Format expiration time
-function formatExpirationTime(expiresAt) {
-  const now = Date.now();
-  const timeLeft = expiresAt - now;
-  
-  if (timeLeft <= 0) {
-    return 'Expired';
+/**
+ * Set up metadata protection controls
+ */
+function setupMetadataProtectionControls() {
+  // Subject line protection toggle
+  const subjectToggle = document.getElementById('subjectProtection');
+  if (subjectToggle) {
+    subjectToggle.addEventListener('change', async function() {
+      await toggleProtectionFeature('subjectProtection', this.checked);
+    });
   }
   
-  const hours = Math.floor(timeLeft / (60 * 60 * 1000));
-  const minutes = Math.floor((timeLeft % (60 * 60 * 1000)) / (60 * 1000));
+  // Header scrubbing toggle
+  const headerToggle = document.getElementById('headerScrubbing');
+  if (headerToggle) {
+    headerToggle.addEventListener('change', async function() {
+      await toggleProtectionFeature('headerScrubbing', this.checked);
+    });
+  }
   
-  if (hours > 0) {
-    return `${hours}h ${minutes}m`;
-  } else {
-    return `${minutes}m`;
+  // Dummy traffic toggle
+  const dummyToggle = document.getElementById('dummyTraffic');
+  if (dummyToggle) {
+    dummyToggle.addEventListener('change', async function() {
+      await toggleProtectionFeature('dummyTraffic', this.checked);
+    });
+  }
+  
+  // Get current protection status
+  if (currentTier === 'enhanced' || currentTier === 'maximum') {
+    fetchProtectionStatus();
   }
 }
 
-// Handle dummy traffic toggle
-async function handleDummyTrafficToggle() {
+/**
+ * Toggle a protection feature
+ */
+async function toggleProtectionFeature(feature, enabled) {
   try {
-    showLoading(true);
+    showStatus(`${enabled ? 'Enabling' : 'Disabling'} ${feature}...`, 'info');
     
-    const enabled = dummyTrafficCheckbox.checked;
-    dummyTrafficOptions.classList.toggle('hidden', !enabled);
-    
-    const response = await chrome.runtime.sendMessage({
-      action: 'toggleDummyTraffic',
-      enabled: enabled
+    const result = await chrome.runtime.sendMessage({
+      action: 'toggleProtectionFeature',
+      feature,
+      enabled
     });
     
-    if (response.success) {
-      showStatus(`Dummy traffic mode ${enabled ? 'enabled' : 'disabled'}`, 'success');
+    if (result && result.success) {
+      showStatus(`${feature} ${enabled ? 'enabled' : 'disabled'}`, 'success');
+      fetchProtectionStatus();
     } else {
-      showStatus(`Failed to ${enabled ? 'enable' : 'disable'} dummy traffic mode: ${response.error}`, 'error');
-      dummyTrafficCheckbox.checked = !enabled;
-      dummyTrafficOptions.classList.toggle('hidden', enabled);
+      showStatus(`Failed to toggle ${feature}: ${result?.error || 'Unknown error'}`, 'error');
     }
   } catch (error) {
-    console.error('Error toggling dummy traffic:', error);
-    showStatus('An error occurred while toggling dummy traffic mode', 'error');
-    dummyTrafficCheckbox.checked = !dummyTrafficCheckbox.checked;
-    dummyTrafficOptions.classList.toggle('hidden', dummyTrafficCheckbox.checked);
-  } finally {
-    showLoading(false);
+    console.error(`Error toggling ${feature}:`, error);
+    showStatus(`Error toggling ${feature}: ${error.message}`, 'error');
   }
 }
 
-// Handle dummy traffic interval change
-async function handleDummyTrafficIntervalChange() {
+/**
+ * Fetch and display the current protection status
+ */
+async function fetchProtectionStatus() {
   try {
-    showLoading(true);
-    
-    const intervalMinutes = parseInt(dummyTrafficInterval.value);
-    
-    const response = await chrome.runtime.sendMessage({
-      action: 'updateDummyTrafficConfig',
-      intervalMinutes: intervalMinutes
-    });
-    
-    if (response.success) {
-      showStatus(`Dummy traffic interval updated to ${intervalMinutes} minutes`, 'success');
-    } else {
-      showStatus(`Failed to update dummy traffic interval: ${response.error}`, 'error');
-    }
-  } catch (error) {
-    console.error('Error updating dummy traffic interval:', error);
-    showStatus('An error occurred while updating dummy traffic interval', 'error');
-  } finally {
-    showLoading(false);
-  }
-}
-
-// Handle max dummy emails change
-async function handleMaxDummyEmailsChange() {
-  try {
-    showLoading(true);
-    
-    const maxEmails = parseInt(maxDummyEmails.value);
-    
-    const response = await chrome.runtime.sendMessage({
-      action: 'updateDummyTrafficConfig',
-      maxEmailsPerInterval: maxEmails
-    });
-    
-    if (response.success) {
-      showStatus(`Maximum dummy emails updated to ${maxEmails}`, 'success');
-    } else {
-      showStatus(`Failed to update maximum dummy emails: ${response.error}`, 'error');
-    }
-  } catch (error) {
-    console.error('Error updating maximum dummy emails:', error);
-    showStatus('An error occurred while updating maximum dummy emails', 'error');
-  } finally {
-    showLoading(false);
-  }
-}
-
-// Handle panic mode activation
-async function handlePanicModeActivation() {
-  try {
-    // Confirm with the user
-    if (!confirm('Are you sure you want to activate panic mode? This will permanently delete all extension data and cannot be undone.')) {
-      return;
-    }
-    
-    showLoading(true);
-    
-    const response = await chrome.runtime.sendMessage({
-      action: 'activatePanicMode'
-    });
-    
-    if (response.success) {
-      showStatus(response.data.message, 'warning');
-      
-      // Disable all UI elements
-      disableAllUIElements();
-      
-      // Show countdown
-      let secondsRemaining = 5;
-      const countdownInterval = setInterval(() => {
-        secondsRemaining--;
-        showStatus(`Data will be wiped in ${secondsRemaining} seconds...`, 'warning');
-        
-        if (secondsRemaining <= 0) {
-          clearInterval(countdownInterval);
-          showStatus('All data has been wiped. The extension will now close.', 'warning');
-          
-          // Close the popup after a short delay
-          setTimeout(() => {
-            window.close();
-          }, 2000);
-        }
-      }, 1000);
-    } else {
-      showStatus(`Failed to activate panic mode: ${response.error}`, 'error');
-    }
-  } catch (error) {
-    console.error('Error activating panic mode:', error);
-    showStatus('An error occurred while activating panic mode', 'error');
-  } finally {
-    showLoading(false);
-  }
-}
-
-// Disable all UI elements
-function disableAllUIElements() {
-  const elements = document.querySelectorAll('input, select, button, textarea');
-  elements.forEach(element => {
-    element.disabled = true;
-  });
-}
-
-// Update protection status
-async function updateProtectionStatus() {
-  try {
-    const response = await chrome.runtime.sendMessage({
+    const result = await chrome.runtime.sendMessage({
       action: 'getProtectionStatus'
     });
     
-    if (response.success) {
-      const status = response.data;
+    if (result && result.success) {
+      const status = result.data;
       
-      // Update dummy traffic status
-      dummyTrafficCheckbox.checked = status.dummyTraffic.active;
-      dummyTrafficOptions.classList.toggle('hidden', !status.dummyTraffic.active);
-      dummyTrafficInterval.value = status.dummyTraffic.intervalMinutes;
-      maxDummyEmails.value = status.dummyTraffic.maxEmailsPerInterval;
+      // Update toggles
+      const subjectToggle = document.getElementById('subjectProtection');
+      const headerToggle = document.getElementById('headerScrubbing');
+      const dummyToggle = document.getElementById('dummyTraffic');
       
-      // Update metadata protection status
-      subjectObfuscationStatus.textContent = status.metadataProtection.subjectLineObfuscation ? 'Active' : 'Inactive';
-      headerObfuscationStatus.textContent = status.metadataProtection.headerObfuscation ? 'Active' : 'Inactive';
-      timeVarianceStatus.textContent = `±${status.metadataProtection.timeVarianceMinutes} minutes`;
-      
-      // Update panic mode status
-      panicModeButton.disabled = status.panicMode.active;
-      if (status.panicMode.active) {
-        panicModeButton.textContent = 'Panic Mode Active';
-        showStatus('Panic mode is active. Data will be wiped soon.', 'warning');
+      if (subjectToggle) {
+        subjectToggle.checked = status.subjectProtection;
       }
+      
+      if (headerToggle) {
+        headerToggle.checked = status.headerScrubbing;
+      }
+      
+      if (dummyToggle) {
+        dummyToggle.checked = status.dummyTraffic;
+      }
+      
+      // Update status display
+      const statusContainer = document.getElementById('protectionStatus');
+      if (statusContainer) {
+        const activeFeatures = [];
+        
+        if (status.subjectProtection) activeFeatures.push('Subject line protection');
+        if (status.headerScrubbing) activeFeatures.push('Header scrubbing');
+        if (status.dummyTraffic) activeFeatures.push('Dummy traffic');
+        
+        if (activeFeatures.length > 0) {
+          statusContainer.innerHTML = `
+            <strong>Active protections:</strong>
+            <ul>
+              ${activeFeatures.map(feature => `<li>${feature}</li>`).join('')}
+            </ul>
+          `;
     } else {
-      console.error('Failed to get protection status:', response.error);
+          statusContainer.innerHTML = 'No active protections';
+        }
+      }
     }
   } catch (error) {
-    console.error('Error getting protection status:', error);
+    console.error('Error fetching protection status:', error);
   }
+}
+
+/**
+ * Show a status message to the user
+ */
+function showStatus(message, type = 'info') {
+  const statusElement = document.getElementById('statusMessage');
+  if (statusElement) {
+    statusElement.textContent = message;
+    statusElement.className = 'status-message ' + type;
+    statusElement.style.display = 'block';
+    
+    // Hide after 5 seconds if not an error
+    if (type !== 'error') {
+          setTimeout(() => {
+        statusElement.style.display = 'none';
+      }, 5000);
+    }
+  }
+}
+
+// Keep the existing code below this point
+
+// ... existing code ... 
 } 

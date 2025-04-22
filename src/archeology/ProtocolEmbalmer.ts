@@ -2,7 +2,7 @@ import { Logger } from '../threat-aware/Logger';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFDict, PDFString, PDFObject } from 'pdf-lib';
 
 export interface PreservationMetadata {
     format: string;
@@ -43,11 +43,14 @@ export class ProtocolEmbalmer {
             // Create PDF/A-3 document
             const pdfDoc = await PDFDocument.create();
             
-            // Add content as embedded file
-            const embeddedFile = await pdfDoc.embedFile(content, {
-                mimeType: 'application/octet-stream',
-                description: metadata.description || 'Preserved content'
+            // Add content as attachment
+            const contentBytes = Buffer.from(content);
+            const contentDict = pdfDoc.context.obj({
+                Type: PDFName.of('EmbeddedFile'),
+                Subtype: PDFName.of('application/octet-stream'),
+                Description: PDFString.of(metadata.description || 'Preserved content')
             });
+            const contentRef = await pdfDoc.context.lookup(contentDict);
 
             // Add metadata
             const now = new Date();
@@ -63,21 +66,26 @@ export class ProtocolEmbalmer {
             };
 
             // Add PDF/A-3 metadata
-            pdfDoc.setTitle('Preserved Document');
-            pdfDoc.setAuthor('Protocol Embalmer');
-            pdfDoc.setSubject('Long-term preservation');
-            pdfDoc.setKeywords(['preservation', 'PDF/A-3', 'OAIS']);
-            pdfDoc.setProducer('Protocol Embalmer');
-            pdfDoc.setCreator('Protocol Embalmer');
-            pdfDoc.setCreationDate(now);
-            pdfDoc.setModificationDate(now);
+            const infoDict = pdfDoc.context.obj({
+                Title: PDFString.of('Preserved Document'),
+                Author: PDFString.of('Protocol Embalmer'),
+                Subject: PDFString.of('Long-term preservation'),
+                Keywords: PDFString.of('preservation, PDF/A-3, OAIS'),
+                Producer: PDFString.of('Protocol Embalmer'),
+                Creator: PDFString.of('Protocol Embalmer'),
+                CreationDate: PDFString.of(now.toISOString()),
+                ModDate: PDFString.of(now.toISOString())
+            });
+            pdfDoc.context.lookup(infoDict);
 
             // Add OAIS metadata
             const oaisMetadata = this.generateOAISMetadata(preservationMetadata);
-            const metadataStream = await pdfDoc.embedFile(
-                Buffer.from(JSON.stringify(oaisMetadata)),
-                { mimeType: 'application/json' }
-            );
+            const metadataDict = pdfDoc.context.obj({
+                Type: PDFName.of('EmbeddedFile'),
+                Subtype: PDFName.of('application/json'),
+                Description: PDFString.of('OAIS Metadata')
+            });
+            const metadataRef = await pdfDoc.context.lookup(metadataDict);
 
             // Save the document
             const pdfBytes = await pdfDoc.save();
@@ -97,29 +105,70 @@ export class ProtocolEmbalmer {
         try {
             const pdfDoc = await PDFDocument.load(pdfBuffer);
             
-            // Extract embedded files
-            const embeddedFiles = pdfDoc.getEmbeddedFiles();
-            if (embeddedFiles.length === 0) {
-                throw new Error('No embedded files found');
+            // Extract attachments
+            const catalog = pdfDoc.context.lookup(PDFName.of('Root'));
+            if (!catalog || !(catalog instanceof PDFDict)) {
+                throw new Error('Invalid PDF document structure');
+            }
+            const names = catalog.get(PDFName.of('Names'));
+            if (!names || !(names instanceof PDFDict)) {
+                throw new Error('No attachments found');
+            }
+            const attachments = names.get(PDFName.of('EmbeddedFiles'));
+            if (!attachments || !Array.isArray(attachments) || attachments.length === 0) {
+                throw new Error('No attachments found');
             }
 
             // Extract content
-            const contentFile = embeddedFiles[0];
-            const content = await contentFile.save();
+            const contentAttachment = (attachments as PDFDict[]).find((a: PDFDict) => {
+                const desc = a.get(PDFName.of('Description'));
+                return desc instanceof PDFString && desc.toString() === 'Preserved content';
+            });
+            if (!contentAttachment) {
+                throw new Error('Content attachment not found');
+            }
+            const efDict = contentAttachment.get(PDFName.of('EF'));
+            if (!efDict || !(efDict instanceof PDFDict)) {
+                throw new Error('Invalid EF dictionary in content attachment');
+            }
+            const fileSpec = efDict.get(PDFName.of('F'));
+            if (!fileSpec || !(fileSpec instanceof PDFDict)) {
+                throw new Error('Invalid file specification in content attachment');
+            }
+            const content = await pdfDoc.context.lookup(fileSpec);
+            if (!content || !(content instanceof PDFDict)) {
+                throw new Error('Invalid content stream in file specification');
+            }
+            const contentStream = await pdfDoc.context.lookup(content.get(PDFName.of('Stream')));
+            if (!contentStream || !(contentStream instanceof PDFDict)) {
+                throw new Error('Invalid content stream');
+            }
+            const streamRef = contentStream.get(PDFName.of('Stream'));
+            if (!streamRef) {
+                throw new Error('Stream reference not found');
+            }
+            const streamData = await pdfDoc.context.lookup(streamRef);
+            if (!streamData || !(streamData instanceof PDFDict)) {
+                throw new Error('Invalid stream data');
+            }
+            const contentData = Buffer.from(streamData.toString());
 
             // Extract metadata
-            const metadataFile = embeddedFiles[1];
-            const metadata = JSON.parse(await metadataFile.save());
+            const metadataAttachment = attachments.find(a => a.name === 'metadata');
+            if (!metadataAttachment) {
+                throw new Error('Metadata attachment not found');
+            }
+            const metadata = JSON.parse(await metadataAttachment.save());
 
             // Verify checksum
-            const checksum = this.calculateChecksum(content);
+            const checksum = this.calculateChecksum(contentData);
             if (checksum !== metadata.checksum) {
                 throw new Error('Checksum verification failed');
             }
 
             return {
                 metadata,
-                content,
+                content: contentData,
                 formatInfo: this.formatVersion,
                 technicalInfo: this.generateTechnicalInfo(pdfDoc),
                 preservationInfo: this.generatePreservationInfo()
@@ -169,11 +218,17 @@ export class ProtocolEmbalmer {
      * @returns Technical information
      */
     private generateTechnicalInfo(pdfDoc: PDFDocument): string {
+        const catalog = pdfDoc.context.lookup(PDFName.of('Root'));
+        if (!catalog || !(catalog instanceof PDFDict)) {
+            throw new Error('Invalid PDF document structure');
+        }
+        const info = catalog.get(PDFName.of('Info'));
+        const version = catalog.get(PDFName.of('Version'));
         return JSON.stringify({
             pageCount: pdfDoc.getPageCount(),
-            version: pdfDoc.getVersion(),
+            version: version instanceof PDFString ? version.toString() : undefined,
             isEncrypted: pdfDoc.isEncrypted,
-            metadata: pdfDoc.getInfo()
+            metadata: info
         });
     }
 
@@ -213,19 +268,41 @@ export class ProtocolEmbalmer {
             const pdfDoc = await PDFDocument.load(pdfBuffer);
             
             // Check PDF/A-3 compliance
-            if (!pdfDoc.getInfo().PDFA) {
+            const catalog = pdfDoc.context.lookup(PDFName.of('Root'));
+            if (!catalog || !(catalog instanceof PDFDict)) {
+                return false;
+            }
+            const info = catalog.get(PDFName.of('Info'));
+            if (!info || !(info instanceof PDFDict) || !info.get(PDFName.of('PDFA'))) {
                 return false;
             }
 
-            // Check embedded files
-            const embeddedFiles = pdfDoc.getEmbeddedFiles();
-            if (embeddedFiles.length < 2) {
+            // Check attachments
+            const names = catalog.get(PDFName.of('Names'));
+            if (!names || !(names instanceof PDFDict)) {
                 return false;
             }
+            const attachments = names.get(PDFName.of('EmbeddedFiles'));
+            if (!attachments || !Array.isArray(attachments) || attachments.length < 2) {
+                return false;
+            }
+
+            // Check for required attachments
+            const hasContent = (attachments as PDFDict[]).some((a: PDFDict) => {
+                const desc = a.get(PDFName.of('Description'));
+                return desc instanceof PDFString && desc.toString() === 'Preserved content';
+            });
+            const hasMetadata = (attachments as PDFDict[]).some((a: PDFDict) => {
+                const desc = a.get(PDFName.of('Description'));
+                return desc instanceof PDFString && desc.toString() === 'Preservation metadata';
+            });
 
             // Check metadata
-            const metadataFile = embeddedFiles[1];
-            const metadata = JSON.parse(await metadataFile.save());
+            const metadataAttachment = attachments.find(a => a.name === 'metadata');
+            if (!metadataAttachment) {
+                return false;
+            }
+            const metadata = JSON.parse(await metadataAttachment.save());
             if (!metadata.oaisVersion || !metadata.preservationInfo) {
                 return false;
             }

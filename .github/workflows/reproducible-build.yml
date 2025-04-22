@@ -1,0 +1,48 @@
+name: Reproducible Build Verification
+on: [push, pull_request]
+
+jobs:
+  verify-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          
+      - name: Install dependencies with lockfile
+        run: npm ci
+        
+      - name: Build first artifact
+        run: npm run build
+        
+      - name: Move first build
+        run: mv dist dist-first
+        
+      - name: Clean and rebuild
+        run: |
+          rm -rf node_modules
+          npm ci
+          npm run build
+          
+      - name: Compare builds
+        run: |
+          HASH1=$(find dist-first -type f -exec sha256sum {} \; | sort | sha256sum | cut -d' ' -f1)
+          HASH2=$(find dist -type f -exec sha256sum {} \; | sort | sha256sum | cut -d' ' -f1)
+          if [ "$HASH1" != "$HASH2" ]; then
+            echo "Build is not reproducible!"
+            exit 1
+          else
+            echo "Build is reproducible: $HASH1"
+          fi
+          
+      - name: Generate SBOM for transparency
+        run: npx @cyclonedx/cyclonedx-npm --output-file sbom.json
+        
+      - name: Archive SBOM
+        uses: actions/upload-artifact@v3
+        with:
+          name: sbom
+          path: sbom.json 
