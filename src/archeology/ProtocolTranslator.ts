@@ -38,7 +38,7 @@ export class ProtocolTranslator {
     private initializeProtocols(): void {
         // Add common protocol definitions
         this.addProtocolDefinition({
-            name: 'HTTP/1.1',
+            name: 'HTTP',
             version: '1.1',
             format: 'text',
             encoding: 'ASCII',
@@ -67,7 +67,7 @@ export class ProtocolTranslator {
 
         this.addProtocolDefinition({
             name: 'FTP',
-            version: 'RFC 959',
+            version: '1.0',
             format: 'binary',
             encoding: 'ASCII',
             structure: {
@@ -81,15 +81,15 @@ export class ProtocolTranslator {
                 }
             },
             validation: {
-                allowedCommands: ['USER', 'PASS', 'LIST', 'RETR', 'STOR'],
+                allowedCommands: ['USER', 'PASS', 'LIST', 'RETR', 'STOR', 'QUIT'],
                 maxCommandLength: 255
             }
         });
 
         this.addProtocolDefinition({
-            name: 'SMTP',
-            version: 'RFC 5321',
-            format: 'text',
+            name: 'SSH',
+            version: '2.0',
+            format: 'binary',
             encoding: 'ASCII',
             structure: {
                 command: {
@@ -102,8 +102,8 @@ export class ProtocolTranslator {
                 }
             },
             validation: {
-                allowedCommands: ['HELO', 'MAIL', 'RCPT', 'DATA', 'QUIT'],
-                maxLineLength: 512
+                allowedCommands: ['AUTH', 'KEXINIT', 'NEWKEYS', 'USERAUTH'],
+                maxCommandLength: 255
             }
         });
     }
@@ -174,12 +174,12 @@ export class ProtocolTranslator {
     private async parseContent(content: Buffer, protocol: ProtocolDefinition): Promise<any> {
         // Implement protocol-specific parsing
         switch (protocol.name) {
-            case 'HTTP/1.1':
+            case 'HTTP':
                 return this.parseHTTP(content);
             case 'FTP':
                 return this.parseFTP(content);
-            case 'SMTP':
-                return this.parseSMTP(content);
+            case 'SSH':
+                return this.parseSSH(content);
             default:
                 throw new Error(`Unsupported protocol: ${protocol.name}`);
         }
@@ -195,12 +195,12 @@ export class ProtocolTranslator {
     private async transformContent(content: any, sourceProtocol: ProtocolDefinition, targetProtocol: ProtocolDefinition): Promise<Buffer> {
         // Implement protocol-specific transformation
         switch (targetProtocol.name) {
-            case 'HTTP/1.1':
+            case 'HTTP':
                 return this.transformToHTTP(content, sourceProtocol);
             case 'FTP':
                 return this.transformToFTP(content, sourceProtocol);
-            case 'SMTP':
-                return this.transformToSMTP(content, sourceProtocol);
+            case 'SSH':
+                return this.transformToSSH(content, sourceProtocol);
             default:
                 throw new Error(`Unsupported target protocol: ${targetProtocol.name}`);
         }
@@ -290,8 +290,8 @@ export class ProtocolTranslator {
         return {};
     }
 
-    private async parseSMTP(content: Buffer): Promise<any> {
-        // Implement SMTP parsing
+    private async parseSSH(content: Buffer): Promise<any> {
+        // Implement SSH parsing
         return {};
     }
 
@@ -306,8 +306,8 @@ export class ProtocolTranslator {
         return Buffer.alloc(0);
     }
 
-    private async transformToSMTP(content: any, sourceProtocol: ProtocolDefinition): Promise<Buffer> {
-        // Implement SMTP transformation
+    private async transformToSSH(content: any, sourceProtocol: ProtocolDefinition): Promise<Buffer> {
+        // Implement SSH transformation
         return Buffer.alloc(0);
     }
 } 

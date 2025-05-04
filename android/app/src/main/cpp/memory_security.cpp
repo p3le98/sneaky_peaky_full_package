@@ -23,10 +23,21 @@ static bool hasAESNI() {
     return false;
 }
 
-// CLFLUSH monitoring
-static volatile bool monitoringActive = false;
-static void* monitoredAddresses[1024];
-static size_t monitoredCount = 0;
+// Secure memory operations only
+static void* secureMemoryAlloc(size_t size) {
+    void* ptr = mmap(NULL, size, PROT_READ | PROT_WRITE,
+                    MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (ptr == MAP_FAILED) {
+        return nullptr;
+    }
+    return ptr;
+}
+
+static void secureMemoryFree(void* ptr, size_t size) {
+    if (ptr) {
+        munmap(ptr, size);
+    }
+}
 
 extern "C" {
 
@@ -74,6 +85,24 @@ Java_com_example_app_security_MemorySecurityManager_disableAESNIRegisters(JNIEnv
             ::: "xmm0", "xmm1", "xmm2", "xmm3", "memory"
         );
     }
+}
+
+JNIEXPORT void JNICALL
+Java_com_example_app_security_MemorySecurityManager_secureZeroize(JNIEnv* env, jobject thiz, jbyteArray array) {
+    jbyte* elements = env->GetByteArrayElements(array, nullptr);
+    jsize length = env->GetArrayLength(array);
+    
+    // Use optimized memory zeroization
+    __asm__ volatile(
+        "xor %%eax, %%eax\n"
+        "mov %0, %%rdi\n"
+        "mov %1, %%rcx\n"
+        "rep stosb\n"
+        :: "r"(elements), "r"(length)
+        : "eax", "rdi", "rcx", "memory"
+    );
+    
+    env->ReleaseByteArrayElements(array, elements, 0);
 }
 
 JNIEXPORT void JNICALL

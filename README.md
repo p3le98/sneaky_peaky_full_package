@@ -1,107 +1,68 @@
-# Sneaky Peaky - Secure Email Extension
+# Sneaky Peaky Chat - Secure Messaging Extension
 
-Sneaky Peaky is a browser extension that provides end-to-end encrypted email with advanced privacy features, including metadata protection and Tor routing.
-
-## Tiered Security Approach
-
-Sneaky Peaky now implements a tiered loading strategy to optimize performance while maintaining security. Choose your security level based on your needs:
-
-### Essential Tier (~50MB)
-- Core PGP encryption
-- Key management
-- Secure messaging
-- Self-destructing messages
-- Small footprint, minimal resource usage
-
-### Enhanced Tier (~200MB)
-- All Essential tier features
-- Metadata protection (subject line obfuscation, headers)
-- Time variance for sending
-- Dummy traffic generation
-
-### Maximum Tier (~500MB)
-- All Enhanced tier features
-- Tor network integration
-- Circuit management
-- Multiple transport methods
-- Bridge support
-- Advanced cryptographic algorithms
-
-You can switch between tiers at any time from the extension popup.
-
-## Installation
-
-1. Download the extension from the Chrome Web Store or Firefox Add-ons
-2. Open the extension popup by clicking the Sneaky Peaky icon in your toolbar
-3. Select your desired security tier
-4. Generate your encryption keys
-5. Start sending secure emails!
+Sneaky Peaky Chat is a browser extension that provides end-to-end encrypted messaging with advanced privacy features, including perfect forward secrecy and metadata protection.
 
 ## Features
 
-### End-to-End Encryption
-All messages are encrypted using OpenPGP encryption, ensuring that only the intended recipient can read your message.
+- End-to-end encryption for all messages
+- Perfect forward secrecy with X25519 key exchange
+- Self-destructing messages
+- Metadata protection
+- Tor routing (Maximum tier)
+- Multiple security tiers:
+  - Essential: Basic encryption
+  - Enhanced: Perfect forward secrecy
+  - Maximum: Tor routing and advanced protection
 
-### Metadata Protection
-Enhanced and Maximum tiers protect your email metadata by obfuscating subject lines, headers, and adding time variance to message sending patterns.
+## Installation
 
-### Tor Integration
-The Maximum tier routes your emails through the Tor network, providing anonymity and protection against surveillance.
+1. Clone this repository
+2. Install dependencies: `npm install`
+3. Build the extension: `npm run build`
+4. Load the extension in your browser
 
-### Self-Destructing Messages
-Create messages with an expiration time. After the time passes, the message is permanently destroyed.
+## Security Tiers
 
-## Compliance & Security Standards
+### Essential
+- Basic end-to-end encryption
+- Message encryption
+- Key management
 
-### BSI TR-03150 Compliance
-Sneaky Peaky implements the BSI TR-03150 standard for quantum-resistant cryptography:
+### Enhanced
+- Perfect forward secrecy
+- Self-destructing messages
+- Metadata protection
 
-- Hybrid encryption using both classical (X448) and post-quantum (CRYSTALS-Kyber) algorithms
-- Quantum Key Distribution (QKD) readiness
-- Fallback mechanisms for seamless transitions
+### Maximum
+- All Enhanced features
+- Tor routing
+- Advanced metadata protection
+- Dummy traffic generation
 
-See our [BSI TR-03150 compliance documentation](docs/security/BSI_TR-03150_Compliance.md) for details.
+## Development
 
-### Privacy & Security
+```bash
+# Install dependencies
+npm install
 
-- All encryption happens locally in your browser
-- No data is sent to our servers
-- Open source and auditable
-- Regular security updates
+# Run tests
+npm test
 
-## Open Source Licensing
+# Build extension
+npm run build
 
-Sneaky Peaky is proudly open source software, released under the MIT License. This means you can:
-
-- **Use** the software for any purpose
-- **Study** how the software works and adapt it to your needs
-- **Distribute** copies of the software
-- **Modify** the software and distribute your modifications
-
-### Core Components Licensing
-
-| Component | License | Repository |
-|-----------|---------|------------|
-| Core Extension | [MIT](LICENSE) | This repository |
-| Crypto Modules | [MIT](LICENSE) | This repository |
-| UI Components | [MIT](LICENSE) | This repository |
-
-### Third-Party Dependencies
-
-Our dependencies include various open source projects licensed under MIT, Apache 2.0, and other compatible licenses. See `package.json` for a complete list of dependencies and their licenses.
-
-### Contributing to Sneaky Peaky
-
-As an open source project, we welcome contributions from the community. By contributing to Sneaky Peaky, you agree that your contributions will be licensed under the same [MIT License](LICENSE).
-
-## Support
-
-If you need help or have questions, please visit our support page or email support@sneakypeaky.io.
+# Development mode
+npm run dev
+```
 
 ## Contributing
 
-We welcome contributions! Please see our [contributing guidelines](CONTRIBUTING.md) for more information.
+Please read our [Contributing Guidelines](CONTRIBUTING.md) before submitting pull requests.
+
+## Security
+
+For security-related concerns, please see our [Security Policy](SECURITY.md).
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE) - see the LICENSE file for details. 
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details. 

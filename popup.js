@@ -1,23 +1,9 @@
 /**
  * Popup Script
  * 
- * This script handles the popup UI, including Tor connection status,
- * circuit management, and email sending through Tor.
+ * This script handles the popup UI functionality, including chat management,
+ * security tier selection, and feature management.
  */
-
-document.addEventListener('DOMContentLoaded', function() {
-  // Initialize the UI
-  initializeUI();
-  
-  // Set up event listeners
-  setupEventListeners();
-  
-  // Load current security tier
-  loadCurrentSecurityTier();
-  
-  // Initialize feature status indicators
-  updateFeatureStatusIndicators();
-});
 
 // Current security tier and features state
 let currentTier = 'essential';
@@ -28,6 +14,10 @@ let performanceMetrics = {
   battery: 10,
   loading: 10
 };
+
+// Onboarding Flow
+let currentStep = 1;
+const totalSteps = 3;
 
 /**
  * Initialize the UI components
@@ -66,6 +56,37 @@ function setupEventListeners() {
   
   // Set up metadata protection
   setupMetadataProtectionControls();
+
+  // Set up key generation
+  const generateKeysButton = document.getElementById('generateKeysButton');
+  if (generateKeysButton) {
+    generateKeysButton.addEventListener('click', async () => {
+      const userParameter = document.getElementById('userParameter').value;
+      
+      if (!userParameter) {
+        showError('Please enter a parameter');
+        return;
+      }
+      
+      try {
+        const response = await chrome.runtime.sendMessage({
+          action: 'generateKeys',
+          userParameter
+        });
+        
+        if (response.success) {
+          updateKeyInfo(response.keys);
+          showSuccess('Keys generated successfully');
+        } else {
+          showError(response.error || 'Failed to generate keys');
+        }
+      } catch (error) {
+        showError('Failed to generate keys: ' + error.message);
+      }
+    });
+  } else {
+    console.error('Generate keys button not found in the DOM');
+  }
 }
 
 /**
@@ -774,14 +795,6 @@ function addSelfDestructLink(messageData) {
  * Set up metadata protection controls
  */
 function setupMetadataProtectionControls() {
-  // Subject line protection toggle
-  const subjectToggle = document.getElementById('subjectProtection');
-  if (subjectToggle) {
-    subjectToggle.addEventListener('change', async function() {
-      await toggleProtectionFeature('subjectProtection', this.checked);
-    });
-  }
-  
   // Header scrubbing toggle
   const headerToggle = document.getElementById('headerScrubbing');
   if (headerToggle) {
@@ -842,13 +855,8 @@ async function fetchProtectionStatus() {
       const status = result.data;
       
       // Update toggles
-      const subjectToggle = document.getElementById('subjectProtection');
       const headerToggle = document.getElementById('headerScrubbing');
       const dummyToggle = document.getElementById('dummyTraffic');
-      
-      if (subjectToggle) {
-        subjectToggle.checked = status.subjectProtection;
-      }
       
       if (headerToggle) {
         headerToggle.checked = status.headerScrubbing;
@@ -863,7 +871,6 @@ async function fetchProtectionStatus() {
       if (statusContainer) {
         const activeFeatures = [];
         
-        if (status.subjectProtection) activeFeatures.push('Subject line protection');
         if (status.headerScrubbing) activeFeatures.push('Header scrubbing');
         if (status.dummyTraffic) activeFeatures.push('Dummy traffic');
         
@@ -896,14 +903,600 @@ function showStatus(message, type = 'info') {
     
     // Hide after 5 seconds if not an error
     if (type !== 'error') {
-          setTimeout(() => {
+      setTimeout(() => {
         statusElement.style.display = 'none';
       }, 5000);
     }
   }
 }
 
-// Keep the existing code below this point
+// Parameter validation and strength calculation
+function calculateParameterStrength(parameter) {
+  let strength = 0;
+  
+  // Length check
+  if (parameter.length >= 12) strength += 2;
+  else if (parameter.length >= 8) strength += 1;
+  
+  // Character variety
+  if (/[A-Z]/.test(parameter)) strength += 1;
+  if (/[a-z]/.test(parameter)) strength += 1;
+  if (/[0-9]/.test(parameter)) strength += 1;
+  if (/[_-]/.test(parameter)) strength += 1;
+  
+  return Math.min(strength, 5); // Max strength of 5
+}
 
-// ... existing code ... 
+function updateParameterStrength(parameter) {
+  const strength = calculateParameterStrength(parameter);
+  const strengthBar = document.querySelector('.strength-bar');
+  const strengthText = document.querySelector('.strength-text');
+  
+  // Update strength bar
+  strengthBar.style.width = `${(strength / 5) * 100}%`;
+  
+  // Update strength text
+  const strengthLabels = ['Very Weak', 'Weak', 'Medium', 'Strong', 'Very Strong'];
+  strengthText.textContent = strengthLabels[strength - 1];
+  
+  // Update colors
+  const colors = ['#ff4444', '#ffbb33', '#ffeb3b', '#00C851', '#007E33'];
+  strengthBar.style.backgroundColor = colors[strength - 1];
+}
+
+// Event listeners for parameter input
+document.getElementById('userParameter').addEventListener('input', (e) => {
+  updateParameterStrength(e.target.value);
+});
+
+// Key verification
+document.getElementById('verifyKeysButton').addEventListener('click', async () => {
+  const userParameter = document.getElementById('userParameter').value;
+  
+  if (!userParameter) {
+    showError('Please enter your parameter');
+    return;
+  }
+  
+  try {
+    const response = await chrome.runtime.sendMessage({
+      action: 'verifyKeys',
+      userParameter
+    });
+    
+    if (response.success) {
+      updateKeyInfo(response.keys);
+      showSuccess('Keys verified successfully');
+    } else {
+      showError(response.error || 'Invalid parameter or no keys found');
+    }
+  } catch (error) {
+    showError('Failed to verify keys: ' + error.message);
+  }
+});
+
+// Key recovery functionality
+document.getElementById('recoverKeysButton').addEventListener('click', async () => {
+  const recoveryToken = document.getElementById('recoveryToken').value;
+  
+  if (!recoveryToken) {
+    showError('Please enter a recovery token');
+    return;
+  }
+  
+  try {
+    const response = await chrome.runtime.sendMessage({
+      action: 'recoverKeys',
+      recoveryToken
+    });
+    
+    if (response.success) {
+      // Update key info
+      updateKeyInfo(response);
+      
+      // Show new recovery token
+      document.getElementById('newRecoveryToken').textContent = response.newRecoveryToken;
+      
+      // Clear input
+      document.getElementById('recoveryToken').value = '';
+      
+      showSuccess('Keys recovered successfully');
+    } else {
+      showError(response.error || 'Failed to recover keys');
+    }
+  } catch (error) {
+    showError('Failed to recover keys: ' + error.message);
+  }
+});
+
+// Update key information display
+function updateKeyInfo(keys) {
+  document.getElementById('deviceId').textContent = keys.deviceId || 'Not available';
+  document.getElementById('keyStatus').textContent = 'Active';
+  
+  // Update last accessed time
+  if (keys.metadata) {
+    const lastAccessed = new Date(keys.metadata.lastAccessed).toLocaleString();
+    document.getElementById('lastAccessed').textContent = lastAccessed;
+  }
+  
+  // Update UI to show keys are present
+  document.getElementById('keyManagement').classList.add('has-keys');
+}
+
+// Show success message
+function showSuccess(message) {
+  const status = document.getElementById('keyStatus');
+  status.textContent = message;
+  status.classList.add('success');
+  setTimeout(() => {
+    status.classList.remove('success');
+    status.textContent = 'Active';
+  }, 3000);
+}
+
+// Show error message
+function showError(error) {
+  const statusMessage = document.getElementById('statusMessage');
+  if (!statusMessage) return;
+
+  // Clear any existing messages
+  statusMessage.className = 'status-message error';
+  statusMessage.style.display = 'block';
+
+  // Format error message
+  let errorMessage = error.message || 'An unexpected error occurred.';
+  if (error.details) {
+    errorMessage += `\nDetails: ${error.details}`;
+  }
+
+  statusMessage.textContent = errorMessage;
+
+  // Auto-hide after 5 seconds
+  setTimeout(() => {
+    statusMessage.style.display = 'none';
+  }, 5000);
+}
+
+// Initialize the popup
+document.addEventListener('DOMContentLoaded', async () => {
+  // Check if keys exist
+  try {
+    const response = await chrome.runtime.sendMessage({
+      action: 'checkKeys'
+    });
+    
+    if (response.hasKeys) {
+      updateKeyInfo(response.keys);
+    }
+  } catch (error) {
+    console.error('Failed to check keys:', error);
+  }
+});
+
+// Initialize the popup when it loads
+document.addEventListener('DOMContentLoaded', async () => {
+  console.log('Popup loaded, initializing...');
+  
+  try {
+    // Initialize UI components
+    initializeUI();
+    
+    // Set up event listeners
+    setupEventListeners();
+    
+    // Load current security tier
+    await loadCurrentSecurityTier();
+    
+    // Security options toggle button
+    const securityOptionsToggle = document.getElementById('securityOptionsToggle');
+    const securityOptions = document.getElementById('securityOptions');
+
+    if (securityOptionsToggle && securityOptions) {
+      securityOptionsToggle.addEventListener('click', function() {
+        securityOptions.open = !securityOptions.open;
+      });
+    }
+
+    // Remove subject line protection toggle
+    if (securityOptions) {
+      const featuresList = securityOptions.querySelector('.features-list');
+      if (featuresList) {
+        // Remove subject line protection from active features
+        const activeFeatures = Array.from(featuresList.children)
+          .filter(feature => feature.textContent !== 'Subject line protection');
+        featuresList.innerHTML = '';
+        activeFeatures.forEach(feature => featuresList.appendChild(feature));
+      }
+    }
+
+    console.log('Popup initialization completed');
+  } catch (error) {
+    console.error('Error initializing popup:', error);
+    showStatus('Error initializing extension', 'error');
+  }
+});
+
+// Add debug logging to message passing
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  console.log('Received message in popup:', message);
+  return true;
+});
+
+// Security tier management
+async function initializeSecurityTier() {
+  try {
+    const response = await chrome.runtime.sendMessage({
+      action: 'getSecurityTier'
+    });
+    
+    if (response.success) {
+      updateSecurityTierUI(response.tier);
+    } else {
+      showError('Failed to load security tier');
+    }
+  } catch (error) {
+    console.error('Error initializing security tier:', error);
+    showError('Error loading security tier');
+  }
+}
+
+function updateSecurityTierUI(tier) {
+  // Update radio button selection
+  const radioButton = document.querySelector(`input[name="securityTier"][value="${tier.name.toLowerCase()}"]`);
+  if (radioButton) {
+    radioButton.checked = true;
+  }
+  
+  // Update tier info display
+  const tierInfo = document.getElementById('tierInfo');
+  if (tierInfo) {
+    tierInfo.innerHTML = `
+      <h3>${tier.name}</h3>
+      <p>${tier.description}</p>
+      <div class="tier-details">
+        <div class="detail-item">
+          <span class="detail-label">Storage Size:</span>
+          <span class="detail-value">${tier.storageSize}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Key Size:</span>
+          <span class="detail-value">${tier.keySize} bits</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Key Rotation:</span>
+          <span class="detail-value">${Math.floor(tier.keyRotationInterval / (24 * 60 * 60 * 1000))} days</span>
+        </div>
+      </div>
+    `;
+  }
+}
+
+// Set up security tier radio buttons
+document.querySelectorAll('input[name="securityTier"]').forEach(radio => {
+  radio.addEventListener('change', async function() {
+    try {
+      const response = await chrome.runtime.sendMessage({
+        action: 'setSecurityTier',
+        tier: this.value
+      });
+      
+      if (response.success) {
+        updateSecurityTierUI(response.tier);
+        showSuccess(`Security tier updated to ${response.tier.name}`);
+      } else {
+        showError(response.error || 'Failed to update security tier');
+      }
+    } catch (error) {
+      console.error('Error setting security tier:', error);
+      showError('Failed to update security tier');
+    }
+  });
+});
+
+// Initialize security tier when popup loads
+document.addEventListener('DOMContentLoaded', async () => {
+  await initializeSecurityTier();
+});
+
+// Check if onboarding is needed
+async function checkOnboardingStatus() {
+  try {
+    const response = await chrome.runtime.sendMessage({ action: 'checkOnboardingStatus' });
+    if (!response.isOnboarded) {
+      document.getElementById('onboardingFlow').style.display = 'block';
+      document.getElementById('mainInterface').style.display = 'none';
+    } else {
+      document.getElementById('onboardingFlow').style.display = 'none';
+      document.getElementById('mainInterface').style.display = 'block';
+    }
+  } catch (error) {
+    console.error('Error checking onboarding status:', error);
+  }
+}
+
+function showStep(step) {
+  document.querySelectorAll('.onboarding-step').forEach(s => {
+    s.classList.remove('active');
+  });
+  document.querySelector(`.onboarding-step[data-step="${step}"]`).classList.add('active');
+  currentStep = step;
+}
+
+async function nextStep() {
+  if (currentStep === 1) {
+    const parameter = document.getElementById('onboardingParameter').value;
+    if (!parameter || !validateParameter(parameter)) {
+      showError('Please enter a valid parameter');
+      return;
+    }
+  } else if (currentStep === 2) {
+    const selectedTier = document.querySelector('input[name="onboardingTier"]:checked').value;
+    try {
+      const response = await chrome.runtime.sendMessage({
+        action: 'setSecurityTier',
+        tier: selectedTier
+      });
+      if (!response.success) {
+        showError('Failed to set security tier');
+        return;
+      }
+    } catch (error) {
+      console.error('Error setting security tier:', error);
+      showError('Failed to set security tier');
+      return;
+    }
+  }
+
+  if (currentStep < totalSteps) {
+    showStep(currentStep + 1);
+  }
+}
+
+function prevStep() {
+  if (currentStep > 1) {
+    showStep(currentStep - 1);
+  }
+}
+
+async function completeOnboarding() {
+  const parameter = document.getElementById('onboardingParameter').value;
+  try {
+    const response = await chrome.runtime.sendMessage({
+      action: 'generateKeys',
+      userParameter: parameter
+    });
+
+    if (response.success) {
+      // Update completion screen with device info
+      document.getElementById('onboardingDeviceId').textContent = response.keys.deviceId;
+      document.getElementById('onboardingTierName').textContent = 
+        document.querySelector('input[name="onboardingTier"]:checked').value.toUpperCase();
+
+      // Mark as onboarded
+      await chrome.runtime.sendMessage({ action: 'completeOnboarding' });
+
+      // Show main interface
+      document.getElementById('onboardingFlow').style.display = 'none';
+      document.getElementById('mainInterface').style.display = 'block';
+    } else {
+      showError('Failed to generate keys');
+    }
+  } catch (error) {
+    console.error('Error completing onboarding:', error);
+    showError('Failed to complete setup');
+  }
+}
+
+// Initialize onboarding when popup loads
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkOnboardingStatus();
+  
+  // Set up parameter strength indicator
+  const parameterInput = document.getElementById('onboardingParameter');
+  if (parameterInput) {
+    parameterInput.addEventListener('input', (e) => {
+      updateParameterStrength(e.target.value);
+    });
+  }
+});
+
+// Enhanced parameter validation
+function validateParameter(parameter) {
+  if (!parameter) return false;
+  
+  // Check length
+  if (parameter.length < 8 || parameter.length > 32) {
+    showWarning('Parameter must be between 8 and 32 characters long');
+    return false;
+  }
+  
+  // Check character types
+  const hasUpperCase = /[A-Z]/.test(parameter);
+  const hasLowerCase = /[a-z]/.test(parameter);
+  const hasNumbers = /[0-9]/.test(parameter);
+  const hasSpecialChars = /[_-]/.test(parameter);
+  
+  if (!hasUpperCase || !hasLowerCase || !hasNumbers || !hasSpecialChars) {
+    showWarning('Parameter must include uppercase, lowercase, numbers, and special characters (_, -)');
+    return false;
+  }
+  
+  return true;
+}
+
+// Enhanced key generation with feedback
+async function generateKeys() {
+  const parameter = document.getElementById('userParameter').value;
+  
+  if (!validateParameter(parameter)) {
+    return;
+  }
+  
+  try {
+    showStatus('Generating keys...', 'info');
+    const response = await chrome.runtime.sendMessage({
+      action: 'generateKeys',
+      userParameter: parameter
+    });
+    
+    if (response.success) {
+      updateKeyInfo(response.keys);
+      showSuccess('Keys generated successfully');
+    } else {
+      showError(response.error);
+    }
+  } catch (error) {
+    showError({
+      message: 'Failed to generate keys',
+      details: error.message
+    });
+  }
+}
+
+// Enhanced key verification with feedback
+async function verifyKeys() {
+  const parameter = document.getElementById('userParameter').value;
+  
+  if (!validateParameter(parameter)) {
+    return;
+  }
+  
+  try {
+    showStatus('Verifying keys...', 'info');
+    const response = await chrome.runtime.sendMessage({
+      action: 'verifyKeys',
+      userParameter: parameter
+    });
+    
+    if (response.success) {
+      updateKeyInfo(response.keys);
+      showSuccess('Keys verified successfully');
+    } else {
+      showError(response.error);
+    }
+  } catch (error) {
+    showError({
+      message: 'Failed to verify keys',
+      details: error.message
+    });
+  }
+}
+
+// Enhanced key recovery with feedback
+async function recoverKeys() {
+  const recoveryToken = document.getElementById('recoveryToken').value;
+  
+  if (!recoveryToken) {
+    showWarning('Please enter a recovery token');
+    return;
+  }
+  
+  try {
+    showStatus('Recovering keys...', 'info');
+    const response = await chrome.runtime.sendMessage({
+      action: 'recoverKeys',
+      recoveryToken
+    });
+    
+    if (response.success) {
+      updateKeyInfo(response.keys);
+      document.getElementById('newRecoveryToken').textContent = response.keys.newRecoveryToken;
+      showSuccess('Keys recovered successfully');
+    } else {
+      showError(response.error);
+    }
+  } catch (error) {
+    showError({
+      message: 'Failed to recover keys',
+      details: error.message
+    });
+  }
+}
+
+// Enhanced security tier management with feedback
+async function setSecurityTier(tier) {
+  try {
+    showStatus(`Switching to ${tier} security tier...`, 'info');
+    const response = await chrome.runtime.sendMessage({
+      action: 'setSecurityTier',
+      tier
+    });
+    
+    if (response.success) {
+      updateSecurityTierUI(response.tier);
+      showSuccess(`Security tier updated to ${tier}`);
+    } else {
+      showError(response.error);
+    }
+  } catch (error) {
+    showError({
+      message: 'Failed to update security tier',
+      details: error.message
+    });
+  }
+}
+
+// Enhanced onboarding flow with feedback
+async function nextStep() {
+  if (currentStep === 1) {
+    const parameter = document.getElementById('onboardingParameter').value;
+    if (!validateParameter(parameter)) {
+      return;
+    }
+  } else if (currentStep === 2) {
+    const selectedTier = document.querySelector('input[name="onboardingTier"]:checked').value;
+    try {
+      showStatus('Setting security tier...', 'info');
+      const response = await chrome.runtime.sendMessage({
+        action: 'setSecurityTier',
+        tier: selectedTier
+      });
+      
+      if (!response.success) {
+        showError(response.error);
+        return;
+      }
+    } catch (error) {
+      showError({
+        message: 'Failed to set security tier',
+        details: error.message
+      });
+      return;
+    }
+  }
+
+  if (currentStep < totalSteps) {
+    showStep(currentStep + 1);
+  }
+}
+
+// Enhanced onboarding completion with feedback
+async function completeOnboarding() {
+  const parameter = document.getElementById('onboardingParameter').value;
+  try {
+    showStatus('Completing setup...', 'info');
+    const response = await chrome.runtime.sendMessage({
+      action: 'generateKeys',
+      userParameter: parameter
+    });
+
+    if (response.success) {
+      document.getElementById('onboardingDeviceId').textContent = response.keys.deviceId;
+      document.getElementById('onboardingTierName').textContent = 
+        document.querySelector('input[name="onboardingTier"]:checked').value.toUpperCase();
+
+      await chrome.runtime.sendMessage({ action: 'completeOnboarding' });
+      document.getElementById('onboardingFlow').style.display = 'none';
+      document.getElementById('mainInterface').style.display = 'block';
+      showSuccess('Setup completed successfully');
+    } else {
+      showError(response.error);
+    }
+  } catch (error) {
+    showError({
+      message: 'Failed to complete setup',
+      details: error.message
+    });
+  }
 } 

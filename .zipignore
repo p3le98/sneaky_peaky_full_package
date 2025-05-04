@@ -55,5 +55,5 @@ Dockerfile
 # Large reports
 *.report.html
 
-# Large dependencies that can be loaded on demand
-dist/chunks/tensorflow*.js 
+# Don't exclude these large dependencies - they're essential
+# dist/chunks/tensorflow*.js 

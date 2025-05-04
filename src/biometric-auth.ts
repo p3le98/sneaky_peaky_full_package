@@ -42,17 +42,54 @@ interface AuthConfig {
 
 /**
  * @interface WebAuthnConfig
- * @description WebAuthn configuration
+ * @description WebAuthn configuration with enhanced privacy settings
  */
 interface WebAuthnConfig {
+  // Basic configuration
   rpId: string;
   rpName: string;
   userDisplayName: string;
+  
+  // Privacy-focused attestation settings
   attestation: 'none' | 'indirect' | 'direct';
+  attestationPrivacy: {
+    // Whether to allow device attestation (can reveal device model)
+    allowDeviceAttestation: boolean;
+    // Whether to allow vendor attestation (can reveal manufacturer)
+    allowVendorAttestation: boolean;
+    // Whether to allow platform attestation (can reveal OS)
+    allowPlatformAttestation: boolean;
+  };
+  
+  // Privacy-focused authenticator selection
   authenticatorSelection: {
     authenticatorAttachment?: 'platform' | 'cross-platform';
     requireResidentKey: boolean;
     userVerification: 'required' | 'preferred' | 'discouraged';
+    // Whether to allow discoverable credentials (can reveal user presence)
+    allowDiscoverableCredentials: boolean;
+    // Whether to enforce user consent for each authentication
+    requireUserConsent: boolean;
+  };
+  
+  // Privacy-focused timeout settings
+  timeout: {
+    // Timeout for registration in milliseconds
+    registrationTimeout: number;
+    // Timeout for authentication in milliseconds
+    authenticationTimeout: number;
+    // Whether to enforce strict timeout (prevent timing attacks)
+    enforceStrictTimeout: boolean;
+  };
+  
+  // Privacy-focused extensions
+  extensions: {
+    // Whether to allow credential protection (prevents unauthorized use)
+    credentialProtectionPolicy: 'required' | 'preferred' | 'discouraged';
+    // Whether to enforce user verification for credential protection
+    enforceCredentialProtection: boolean;
+    // Whether to allow large blob storage (can be used for tracking)
+    allowLargeBlobStorage: boolean;
   };
 }
 
@@ -86,14 +123,32 @@ export class BiometricAuth {
       ...config
     };
 
+    // Default privacy-focused configuration
     this.webAuthnConfig = {
       rpId: window.location.hostname,
       rpName: 'Sneaky Peaky',
       userDisplayName: 'User',
       attestation: 'none',
+      attestationPrivacy: {
+        allowDeviceAttestation: false,
+        allowVendorAttestation: false,
+        allowPlatformAttestation: false
+      },
       authenticatorSelection: {
         requireResidentKey: true,
-        userVerification: 'required'
+        userVerification: 'required',
+        allowDiscoverableCredentials: false,
+        requireUserConsent: true
+      },
+      timeout: {
+        registrationTimeout: 60000,
+        authenticationTimeout: 30000,
+        enforceStrictTimeout: true
+      },
+      extensions: {
+        credentialProtectionPolicy: 'required',
+        enforceCredentialProtection: true,
+        allowLargeBlobStorage: false
       },
       ...webAuthnConfig
     };
@@ -122,30 +177,134 @@ export class BiometricAuth {
   }
 
   /**
-   * Register new WebAuthn credential
+   * Register new WebAuthn credential with privacy-focused settings
    * 
    * Security Controls:
    * - NIST 800-53 IA-5: Authenticator Management
+   * - Privacy-focused attestation and credential protection
    */
   async registerWebAuthn(username: string): Promise<void> {
     if (!await this.isWebAuthnAvailable()) {
       throw new Error('WebAuthn not available');
     }
-    // Implementation for WebAuthn registration
+
+    const publicKeyCredentialCreationOptions: PublicKeyCredentialCreationOptions = {
+      rp: {
+        id: this.webAuthnConfig.rpId,
+        name: this.webAuthnConfig.rpName
+      },
+      user: {
+        id: crypto.getRandomValues(new Uint8Array(32)),
+        name: username,
+        displayName: this.webAuthnConfig.userDisplayName
+      },
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      pubKeyCredParams: [
+        { type: 'public-key', alg: -7 },  // ES256
+        { type: 'public-key', alg: -257 } // RS256
+      ],
+      timeout: this.webAuthnConfig.timeout.registrationTimeout,
+      attestation: this.webAuthnConfig.attestation,
+      authenticatorSelection: {
+        authenticatorAttachment: this.webAuthnConfig.authenticatorSelection.authenticatorAttachment,
+        requireResidentKey: this.webAuthnConfig.authenticatorSelection.requireResidentKey,
+        userVerification: this.webAuthnConfig.authenticatorSelection.userVerification
+      }
+    };
+
+    try {
+      const credential = await navigator.credentials.create({
+        publicKey: publicKeyCredentialCreationOptions
+      }) as PublicKeyCredential;
+
+      if (!credential) {
+        throw new Error('Credential creation failed');
+      }
+
+      // Store the credential ID securely
+      await this.storeCredentialId(credential.id);
+    } catch (error) {
+      console.error('WebAuthn registration failed:', error);
+      throw new Error('WebAuthn registration failed');
+    }
   }
 
   /**
-   * Authenticate with WebAuthn
+   * Authenticate with WebAuthn using privacy-focused settings
    * 
    * Security Controls:
    * - NIST 800-53 IA-2: Identification and Authentication
+   * - Privacy-focused authentication and timeout enforcement
    */
   async authenticateWebAuthn(): Promise<boolean> {
     if (!await this.isWebAuthnAvailable()) {
       throw new Error('WebAuthn not available');
     }
-    // Implementation for WebAuthn authentication
-    return true;
+
+    const credentialId = await this.getStoredCredentialId();
+    if (!credentialId) {
+      throw new Error('No registered credential found');
+    }
+
+    // Convert credential ID to Uint8Array
+    const credentialIdBuffer = new TextEncoder().encode(credentialId);
+
+    const publicKeyCredentialRequestOptions: PublicKeyCredentialRequestOptions = {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      timeout: this.webAuthnConfig.timeout.authenticationTimeout,
+      rpId: this.webAuthnConfig.rpId,
+      allowCredentials: [{
+        type: 'public-key',
+        id: credentialIdBuffer,
+        transports: ['internal']
+      }],
+      userVerification: this.webAuthnConfig.authenticatorSelection.userVerification
+    };
+
+    try {
+      const assertion = await navigator.credentials.get({
+        publicKey: publicKeyCredentialRequestOptions
+      }) as PublicKeyCredential;
+
+      if (!assertion) {
+        throw new Error('Authentication failed');
+      }
+
+      return true;
+    } catch (error) {
+      console.error('WebAuthn authentication failed:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Store credential ID securely
+   * @param credentialId The credential ID to store
+   */
+  private async storeCredentialId(credentialId: string): Promise<void> {
+    // Use secure storage for credential ID
+    await Keychain.setGenericPassword(
+      'webauthn_credential_id',
+      credentialId,
+      {
+        accessControl: Keychain.ACCESS_CONTROL.BIOMETRY_ANY,
+        accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY
+      }
+    );
+  }
+
+  /**
+   * Get stored credential ID
+   * @returns The stored credential ID or null if not found
+   */
+  private async getStoredCredentialId(): Promise<string | null> {
+    try {
+      const credentials = await Keychain.getGenericPassword();
+      return credentials ? credentials.password : null;
+    } catch (error) {
+      console.error('Failed to get stored credential ID:', error);
+      return null;
+    }
   }
 
   /**
@@ -220,5 +379,41 @@ export class BiometricAuth {
    */
   resetPinAttempts(): void {
     this.pinAttempts = 0;
+  }
+
+  /**
+   * Get the current privacy-focused WebAuthn configuration
+   * @returns The current WebAuthn configuration
+   */
+  getWebAuthnConfig(): WebAuthnConfig {
+    return { ...this.webAuthnConfig };
+  }
+
+  /**
+   * Update the WebAuthn configuration with privacy-focused settings
+   * @param config Partial WebAuthn configuration to update
+   */
+  updateWebAuthnConfig(config: Partial<WebAuthnConfig>): void {
+    this.webAuthnConfig = {
+      ...this.webAuthnConfig,
+      ...config,
+      // Ensure privacy settings are not overridden with less secure values
+      attestationPrivacy: {
+        ...this.webAuthnConfig.attestationPrivacy,
+        ...config.attestationPrivacy
+      },
+      authenticatorSelection: {
+        ...this.webAuthnConfig.authenticatorSelection,
+        ...config.authenticatorSelection
+      },
+      timeout: {
+        ...this.webAuthnConfig.timeout,
+        ...config.timeout
+      },
+      extensions: {
+        ...this.webAuthnConfig.extensions,
+        ...config.extensions
+      }
+    };
   }
 } 

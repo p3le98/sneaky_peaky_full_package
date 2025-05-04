@@ -28,8 +28,9 @@ export enum TorCircuitStatus {
  * Tor connection configuration
  */
 export interface TorConfig {
-  transport: TorTransportType;
+  circuitId: string;
   bridgeAddress?: string;
+  transport?: string;
   bridgePort?: number;
   bridgeType?: string;
   bridgeFingerprint?: string;
@@ -103,21 +104,6 @@ export interface TorConnectionStatus {
 }
 
 /**
- * Tor SMTP configuration
- */
-export interface TorSmtpConfig {
-  host: string;
-  port: number;
-  secure: boolean;
-  auth: {
-    user: string;
-    pass: string;
-  };
-  useTor: boolean;
-  circuitId?: string;
-}
-
-/**
  * Tor onion service discovery result
  */
 export interface OnionServiceDiscovery {
@@ -129,17 +115,6 @@ export interface OnionServiceDiscovery {
 }
 
 /**
- * Tor stealth mode configuration
- */
-export interface StealthModeConfig {
-  enabled: boolean;
-  mimicGmail: boolean;
-  randomizeHeaders: boolean;
-  timeVariance: number;
-  userAgent: string;
-}
-
-/**
  * Tor error types
  */
 export enum TorErrorType {
@@ -147,7 +122,6 @@ export enum TorErrorType {
   CIRCUIT_FAILED = 'circuit_failed',
   BRIDGE_FAILED = 'bridge_failed',
   TRANSPORT_FAILED = 'transport_failed',
-  SMTP_FAILED = 'smtp_failed',
   ONION_DISCOVERY_FAILED = 'onion_discovery_failed',
   STEALTH_MODE_FAILED = 'stealth_mode_failed'
 }
@@ -162,4 +136,14 @@ export interface TorError {
   circuitId?: string;
   bridgeAddress?: string;
   transport?: TorTransportType;
+}
+
+/**
+ * Tor stealth mode configuration
+ */
+export interface StealthModeConfig {
+  enabled: boolean;
+  randomizeHeaders: boolean;
+  timeVariance: number;
+  userAgent: string;
 } 

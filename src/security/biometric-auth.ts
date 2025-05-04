@@ -1,12 +1,14 @@
 import { SecureStorage } from './secure-storage';
-import { MemoryProtection } from '../memory_protection';
+import { MemoryProtection } from '../memory-protection/index';
 
 export class BiometricAuth {
     private secureStorage: SecureStorage;
+    private memoryProtection: MemoryProtection;
     private isAuthenticating: boolean = false;
 
     constructor() {
         this.secureStorage = new SecureStorage();
+        this.memoryProtection = new MemoryProtection();
     }
 
     public async initialize(): Promise<void> {
@@ -27,9 +29,6 @@ export class BiometricAuth {
             }
 
             // Lock memory during authentication
-            const memoryProtection = MemoryProtection.getInstance();
-            await memoryProtection.initialize();
-
             // Perform platform-specific biometric authentication
             const success = await this.performBiometricAuth();
 

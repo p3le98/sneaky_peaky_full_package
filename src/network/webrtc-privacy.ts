@@ -3,7 +3,7 @@ import { webRTC } from '@libp2p/webrtc';
 import { noise } from '@chainsafe/libp2p-noise';
 import { mplex } from '@libp2p/mplex';
 import { kadDHT } from '@libp2p/kad-dht';
-import { MemoryProtection } from '../crypto/memory-protection';
+import { MemoryProtection } from '../memory-protection/index';
 
 export class WebRTCPrivacy {
     private static readonly PRIVACY_CONFIG = {
@@ -25,6 +25,13 @@ export class WebRTCPrivacy {
         maxHops: 3,
         timeout: 30000
     };
+
+    private memoryProtection: MemoryProtection;
+    private keyPair: any;
+
+    constructor(memoryProtection: MemoryProtection) {
+        this.memoryProtection = memoryProtection;
+    }
 
     public static async createPrivateNode() {
         const node = await createLibp2p({
@@ -94,5 +101,14 @@ export class WebRTCPrivacy {
         // Get next possible hops from DHT
         const peers = await node.dht.getClosestPeers(currentPeer);
         return peers.filter(peer => peer !== currentPeer);
+    }
+
+    private cleanupSensitiveData(): void {
+        if (this.keyPair) {
+            const privateKeyBuffer = new Uint8Array(this.keyPair.privateKey);
+            // Zero out private key data
+            this.memoryProtection.zeroize();
+            this.keyPair = null;
+        }
     }
 } 

@@ -24,22 +24,24 @@ The application offers three security tiers:
 - Compatible with all supported devices
 - Implemented in `js/self-destruct.js`, `js/key-discovery.js`, and core encryption modules
 
-### 2. Enhanced Tier (~200MB)
+### 2. Enhanced Tier (~35MB)
 
 **Additional Features:**
 - All Essential tier features
+- ChaCha20 stream cipher encryption
+- X25519 key exchange
+- Poly1305 message authentication
 - Subject line and header obfuscation
 - Time variance for sending
 - Dummy traffic generation
 - Enhanced metadata protection
 - Traffic morphing and timing randomization
-- Shamir's Secret Sharing for key recovery (3-of-5 threshold)
 
 **Implementation Details:**
 - Dynamically loaded when selected via the feature-loader's `loadTierFeatures('enhanced')`
-- Implemented in `js/metadata-protection.js`, `js/secrets.js`, and other enhanced modules
+- Implemented in `js/crypto/enhanced/chacha20.ts`, `js/crypto/enhanced/x25519.ts`, `js/crypto/enhanced/poly1305.ts`, and other enhanced modules
 - Requires moderate system resources
-- May increase battery usage on mobile devices
+- Optimized for modern browsers with WebCrypto API support
 
 ### 3. Maximum Tier (~500MB)
 
@@ -73,11 +75,13 @@ Essential Tier
 
 Enhanced Tier
 ├── All Essential tier features
+├── ChaCha20 encryption
+├── X25519 key exchange
+├── Poly1305 MAC
 ├── Metadata protection
 ├── Dummy traffic generation
 ├── Traffic morphing
-├── Timing randomization
-└── Shamir's Secret Sharing
+└── Timing randomization
 
 Maximum Tier
 ├── All Enhanced tier features
@@ -142,15 +146,15 @@ The security tier implementation follows these principles:
 | Memory Usage | Low | Medium | High |
 | CPU Usage | Low | Medium | High |
 | Battery Impact | Minimal | Moderate | Significant |
-| Storage | ~50MB | ~200MB | ~500MB |
+| Storage | ~50MB | ~35MB | ~100MB |
 
 ## Packaging Strategy
 
 For optimized distribution, the extension is available in three separate packages:
 
-1. **Essential Package:** Contains only the essential features (~50MB)
-2. **Enhanced Package:** Contains essential and enhanced features (~200MB)
-3. **Maximum Package:** Contains all features (~500MB but optimized to ~300MB)
+1. **Essential Package:** Contains only the essential features (~20MB)
+2. **Enhanced Package:** Contains essential and enhanced features (~35MB)
+3. **Maximum Package:** Contains all features (~100MB)
 
 Users should download the package that matches their security needs.
 

@@ -2,317 +2,184 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Sneaky Peaky - Secure Email</title>
+  <title>Sneaky Peaky Chat</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="container">
-    <h1>Sneaky Peaky</h1>
-    
-    <!-- Enhanced Security Tier Selector -->
-    <div class="security-tier-container">
-      <h2>Security Tier</h2>
-      <div class="tier-selector">
-        <input type="radio" id="essential" name="securityTier" value="essential" checked>
-        <label for="essential" class="tier-option tier-essential">
-          <div class="tier-icon">🔒</div>
-          <div class="tier-info">
-            <h3>Essential</h3>
-            <p>Basic encryption with self-destructing messages</p>
-            <span class="tier-size">~50MB</span>
-          </div>
-        </label>
-        
-        <input type="radio" id="enhanced" name="securityTier" value="enhanced">
-        <label for="enhanced" class="tier-option tier-enhanced">
-          <div class="tier-icon">🔐</div>
-          <div class="tier-info">
-            <h3>Enhanced</h3>
-            <p>Metadata protection and time variance</p>
-            <span class="tier-size">~200MB</span>
-          </div>
-        </label>
-        
-        <input type="radio" id="maximum" name="securityTier" value="maximum">
-        <label for="maximum" class="tier-option tier-maximum">
-          <div class="tier-icon">🛡️</div>
-          <div class="tier-info">
-            <h3>Maximum</h3>
-            <p>Tor integration and advanced protections</p>
-            <span class="tier-size">~500MB</span>
-          </div>
-        </label>
-      </div>
-    </div>
-    
-    <!-- Feature Visualization -->
-    <div class="feature-visualization">
-      <h2>Security Features</h2>
-      <div class="features-grid">
-        <!-- Essential Tier Features -->
-        <div class="feature-card essential-feature" data-feature="core-encryption">
-          <div class="feature-icon">🔒</div>
-          <div class="feature-info">
-            <h3>Core Encryption</h3>
-            <p>Standard PGP encryption for emails</p>
-          </div>
-          <div class="feature-status">
-            <span class="status-indicator active"></span>
-          </div>
-        </div>
-        
-        <div class="feature-card essential-feature" data-feature="key-management">
-          <div class="feature-icon">🔑</div>
-          <div class="feature-info">
-            <h3>Key Management</h3>
-            <p>Generate and manage encryption keys</p>
-          </div>
-          <div class="feature-status">
-            <span class="status-indicator active"></span>
-          </div>
-        </div>
-        
-        <div class="feature-card essential-feature" data-feature="self-destruct">
-          <div class="feature-icon">⏱️</div>
-          <div class="feature-info">
-            <h3>Self-Destruct Messages</h3>
-            <p>Messages that disappear after reading</p>
-          </div>
-          <div class="feature-status">
-            <span class="status-indicator active"></span>
-          </div>
-        </div>
-        
-        <!-- Enhanced Tier Features -->
-        <div class="feature-card enhanced-feature" data-feature="metadata-protection">
-          <div class="feature-icon">🔍</div>
-          <div class="feature-info">
-            <h3>Metadata Protection</h3>
-            <p>Hide subject lines and headers</p>
-          </div>
-          <div class="feature-status">
-            <span class="status-indicator"></span>
-          </div>
-        </div>
-        
-        <div class="feature-card enhanced-feature" data-feature="time-variance">
-          <div class="feature-icon">⏰</div>
-          <div class="feature-info">
-            <h3>Time Variance</h3>
-            <p>Random delays for sending messages</p>
-          </div>
-          <div class="feature-status">
-            <span class="status-indicator"></span>
-          </div>
-        </div>
-        
-        <div class="feature-card enhanced-feature" data-feature="dummy-traffic">
-          <div class="feature-icon">🔄</div>
-          <div class="feature-info">
-            <h3>Dummy Traffic</h3>
-            <p>Generate fake traffic to mask real messages</p>
-          </div>
-          <div class="feature-status">
-            <span class="status-indicator"></span>
-          </div>
-        </div>
-        
-        <!-- Maximum Tier Features -->
-        <div class="feature-card maximum-feature" data-feature="tor-integration">
-          <div class="feature-icon">🌐</div>
-          <div class="feature-info">
-            <h3>Tor Integration</h3>
-            <p>Route messages through the Tor network</p>
-          </div>
-          <div class="feature-status">
-            <span class="status-indicator"></span>
-          </div>
-        </div>
-        
-        <div class="feature-card maximum-feature" data-feature="circuit-management">
-          <div class="feature-icon">🔄</div>
-          <div class="feature-info">
-            <h3>Circuit Management</h3>
-            <p>Control and rotate Tor circuits</p>
-          </div>
-          <div class="feature-status">
-            <span class="status-indicator"></span>
-          </div>
-        </div>
-        
-        <div class="feature-card maximum-feature" data-feature="bridge-support">
-          <div class="feature-icon">🌉</div>
-          <div class="feature-info">
-            <h3>Bridge Support</h3>
-            <p>Use Tor bridges in restrictive networks</p>
-          </div>
-          <div class="feature-status">
-            <span class="status-indicator"></span>
-          </div>
-        </div>
-      </div>
-    </div>
-    
-    <!-- Performance Metrics -->
-    <div class="performance-metrics">
-      <h2>Performance Impact</h2>
-      <div class="metrics-container">
-        <div class="metric-card">
-          <h3>Memory Usage</h3>
-          <div class="metric-gauge" id="memoryGauge">
-            <div class="gauge-fill" style="width: 10%"></div>
-          </div>
-          <span class="metric-value" id="memoryValue">Low</span>
-        </div>
-        
-        <div class="metric-card">
-          <h3>Battery Impact</h3>
-          <div class="metric-gauge" id="batteryGauge">
-            <div class="gauge-fill" style="width: 10%"></div>
-          </div>
-          <span class="metric-value" id="batteryValue">Minimal</span>
-        </div>
-        
-        <div class="metric-card">
-          <h3>Loading Time</h3>
-          <div class="metric-gauge" id="loadingGauge">
-            <div class="gauge-fill" style="width: 10%"></div>
-          </div>
-          <span class="metric-value" id="loadingValue">Fast</span>
-        </div>
-      </div>
-    </div>
-    
-    <!-- Status and Actions -->
-    <div class="status-container">
-      <div id="statusMessage" class="status-message"></div>
-      <button id="applyTierButton" class="primary-button">Apply Security Tier</button>
-    </div>
-    
-    <!-- Essential Features Section -->
-    <div class="essential-features">
-      <!-- Key Management Section -->
-      <section class="section">
-        <h2>Key Management</h2>
-        <div class="input-group">
-          <input type="email" id="userEmail" placeholder="Your Email">
-          <input type="email" id="recipientEmail" placeholder="Recipient Email">
-          <button id="generateKeysButton" class="primary-button">Generate Keys</button>
-          <button id="deleteKeysButton" class="danger-button">Delete Keys</button>
-        </div>
-        <div id="keyInfo" class="key-info">
-          <div class="info-item">
-            <span class="info-label">Public Key:</span>
-            <span id="publicKey" class="info-value"></span>
-            <button id="copyPublicKeyButton" class="secondary-button">Copy</button>
-          </div>
-        </div>
-      </section>
-      
-      <!-- Message Section -->
-      <section class="section">
-        <h2>Message</h2>
-        <div class="input-group">
-          <textarea id="messageInput" placeholder="Enter your message"></textarea>
-          <button id="encryptAndSendButton" class="primary-button">Encrypt & Send</button>
-        </div>
-      </section>
-    </div>
-    
-    <!-- Advanced Features Section - Hidden in Essential Tier -->
-    <div class="advanced-features">
-      <!-- Self-Destruct Messages Section -->
-      <details id="selfDestructFeature">
-        <summary>Self-Destruct Messages</summary>
-        <div class="feature-content">
-          <p>Create messages that automatically self-destruct after being read or after a specific time period.</p>
+    <!-- Onboarding Flow - Initially visible -->
+    <div id="onboardingFlow" class="onboarding-flow">
+      <div class="onboarding-step active" data-step="1">
+        <h2>Welcome to Sneaky Peaky Chat</h2>
+        <p>Let's set up your secure chat system in three simple steps.</p>
+        <div class="step-content">
+          <h3>Step 1: Create Your Secure Parameter</h3>
           <div class="input-group">
-            <textarea id="selfDestructMessage" placeholder="Enter message to self-destruct"></textarea>
-            <select id="selfDestructDuration">
-              <option value="5min">5 minutes</option>
-              <option value="1hr" selected>1 hour</option>
-              <option value="1day">1 day</option>
-            </select>
-            <button id="createSelfDestructButton" class="primary-button">Create</button>
+            <input type="text" id="onboardingParameter" placeholder="Create a unique parameter (8-32 characters)" 
+                   pattern="[a-zA-Z0-9_-]{8,32}" 
+                   title="Must be 8-32 characters, letters, numbers, underscores, or hyphens">
+            <div class="parameter-strength">
+              <div class="strength-bar"></div>
+              <span class="strength-text">Weak</span>
+            </div>
+            <div class="parameter-tips">
+              <p>Tips for a strong parameter:</p>
+              <ul>
+                <li>Use a mix of uppercase and lowercase letters</li>
+                <li>Include numbers and special characters (_, -)</li>
+                <li>Make it at least 12 characters long</li>
+                <li>Avoid common words or patterns</li>
+              </ul>
+            </div>
           </div>
-          <div id="selfDestructLinks" class="self-destruct-links"></div>
         </div>
-      </details>
-      
-      <!-- Metadata Protection Section -->
-      <details id="metadataFeature">
-        <summary>Metadata Protection</summary>
-        <div class="feature-content">
-          <p>Protect your message metadata including subject lines, headers, and sending patterns.</p>
-          <div class="toggle-group">
-            <div class="toggle-item">
-              <label for="subjectProtection">Subject Line Protection</label>
-              <label class="switch">
-                <input type="checkbox" id="subjectProtection">
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="toggle-item">
-              <label for="headerScrubbing">Header Scrubbing</label>
-              <label class="switch">
-                <input type="checkbox" id="headerScrubbing">
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="toggle-item">
-              <label for="dummyTraffic">Dummy Traffic</label>
-              <label class="switch">
-                <input type="checkbox" id="dummyTraffic">
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-          <div id="protectionStatus" class="protection-status"></div>
+        <div class="step-actions">
+          <button class="primary-button" onclick="nextStep()">Next</button>
         </div>
-      </details>
-      
-      <!-- Tor Connection Section -->
-      <details id="torFeature">
-        <summary>Tor Connection</summary>
-        <div class="feature-content">
-          <p>Route your communications through the Tor network for enhanced privacy and anonymity.</p>
-          <div class="tor-controls">
-            <button id="connectTorButton" class="primary-button">Connect to Tor</button>
-            <button id="disconnectTorButton" class="secondary-button">Disconnect</button>
-            <button id="rotateCircuitButton" class="secondary-button">Rotate Circuit</button>
-          </div>
-          <div class="tor-status-container">
-            <div id="torStatus" class="tor-status">Disconnected</div>
-            <div id="circuitInfo" class="circuit-info"></div>
-          </div>
-          <div class="tor-options">
-            <h4>Transport Options</h4>
-            <select id="transportType">
-              <option value="direct">Direct</option>
-              <option value="meek">Meek (Domain Fronting)</option>
-              <option value="snowflake">Snowflake</option>
-              <option value="bridge">Bridge</option>
-            </select>
-            <div class="toggle-item">
-              <label for="stealthMode">Stealth Mode</label>
-              <label class="switch">
-                <input type="checkbox" id="stealthMode">
-                <span class="slider"></span>
-              </label>
+      </div>
+
+      <div class="onboarding-step" data-step="2">
+        <h2>Security Tier Selection</h2>
+        <p>Choose the level of security that best fits your needs.</p>
+        <div class="step-content">
+          <div class="tier-selection">
+            <div class="tier-option">
+              <input type="radio" id="onboardingEssential" name="onboardingTier" value="essential" checked>
+              <label for="onboardingEssential">Essential</label>
+              <p class="tier-description">Basic encryption with self-destructing messages</p>
+            </div>
+            
+            <div class="tier-option">
+              <input type="radio" id="onboardingEnhanced" name="onboardingTier" value="enhanced">
+              <label for="onboardingEnhanced">Enhanced</label>
+              <p class="tier-description">Perfect forward secrecy and metadata protection</p>
+            </div>
+            
+            <div class="tier-option">
+              <input type="radio" id="onboardingMaximum" name="onboardingTier" value="maximum">
+              <label for="onboardingMaximum">Maximum</label>
+              <p class="tier-description">Tor integration and advanced protections</p>
             </div>
           </div>
-          <div id="bridgeContainer" class="bridge-container">
-            <h4>Bridges</h4>
-            <textarea id="bridgeInput" placeholder="Enter bridge address"></textarea>
-            <button id="addBridgeButton" class="secondary-button">Add Bridge</button>
-            <div id="bridgeList" class="bridge-list"></div>
+          <div id="onboardingTierInfo" class="tier-info">
+            <!-- Tier information will be dynamically populated -->
           </div>
-          <div id="torErrorList" class="error-list"></div>
         </div>
-      </details>
+        <div class="step-actions">
+          <button class="secondary-button" onclick="prevStep()">Back</button>
+          <button class="primary-button" onclick="nextStep()">Next</button>
+        </div>
+      </div>
+
+      <div class="onboarding-step" data-step="3">
+        <h2>Ready to Chat!</h2>
+        <p>Your secure chat system is ready to use.</p>
+        <div class="step-content">
+          <div class="completion-message">
+            <div class="completion-icon">✓</div>
+            <h3>Setup Complete</h3>
+            <p>Your keys have been generated and your security tier is set.</p>
+            <div class="key-info">
+              <div class="info-item">
+                <span class="info-label">Device ID:</span>
+                <span id="onboardingDeviceId" class="info-value"></span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Security Tier:</span>
+                <span id="onboardingTierName" class="info-value"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="step-actions">
+          <button class="secondary-button" onclick="prevStep()">Back</button>
+          <button class="primary-button" onclick="completeOnboarding()">Start Chatting</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Chat Interface - Initially hidden -->
+    <div id="mainInterface" class="main-interface" style="display: none;">
+      <div class="chat-container">
+        <!-- Sidebar -->
+        <div class="chat-sidebar">
+          <div class="sidebar-header">
+            <h2>Chats</h2>
+            <button id="newChatButton" class="icon-button">+</button>
+          </div>
+          <div class="chat-list">
+            <!-- Chat list will be populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="chat-main">
+          <div class="chat-header">
+            <div class="chat-info">
+              <h3 id="currentChatName">Select a chat</h3>
+              <span id="chatStatus" class="status-indicator"></span>
+            </div>
+            <div class="chat-actions">
+              <button id="securityOptionsToggle" class="icon-button">🔒</button>
+              <button id="moreOptionsToggle" class="icon-button">⋮</button>
+            </div>
+          </div>
+
+          <div class="messages-container">
+            <!-- Messages will be populated dynamically -->
+          </div>
+
+          <div class="message-input-container">
+            <div class="message-actions">
+              <button id="attachFileButton" class="icon-button">📎</button>
+              <button id="selfDestructToggle" class="icon-button">⏱️</button>
+            </div>
+            <textarea id="messageInput" placeholder="Type a message..."></textarea>
+            <button id="sendMessageButton" class="primary-button">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Options Panel -->
+      <div id="securityOptions" class="security-panel" style="display: none;">
+        <div class="panel-header">
+          <h3>Security Settings</h3>
+          <button class="close-button">×</button>
+        </div>
+        <div class="panel-content">
+          <div class="security-tier">
+            <h4>Security Tier</h4>
+            <div class="tier-selection">
+              <div class="tier-option">
+                <input type="radio" id="essential" name="securityTier" value="essential" checked>
+                <label for="essential">Essential</label>
+                <p class="tier-description">Basic encryption with self-destructing messages</p>
+              </div>
+              
+              <div class="tier-option">
+                <input type="radio" id="enhanced" name="securityTier" value="enhanced">
+                <label for="enhanced">Enhanced</label>
+                <p class="tier-description">Perfect forward secrecy and metadata protection</p>
+              </div>
+              
+              <div class="tier-option">
+                <input type="radio" id="maximum" name="securityTier" value="maximum">
+                <label for="maximum">Maximum</label>
+                <p class="tier-description">Tor integration and advanced protections</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="security-features">
+            <h4>Active Features</h4>
+            <div class="features-list">
+              <!-- Features will be populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-  
   <script src="popup.js"></script>
 </body>
 </html> 

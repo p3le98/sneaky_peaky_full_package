@@ -39,6 +39,16 @@ export function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
 }
 
 /**
+ * Alias for constantTimeEqual to maintain compatibility with tests
+ * @param a First buffer to compare
+ * @param b Second buffer to compare
+ * @returns true if buffers are equal, false otherwise
+ */
+export function compareBuffers(a: Uint8Array, b: Uint8Array): boolean {
+  return constantTimeEqual(a, b);
+}
+
+/**
  * Constant-time MAC verification
  * Use this instead of direct comparisons when verifying HMACs or other authentication codes
  * 
@@ -48,6 +58,43 @@ export function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
  */
 export function verifyMAC(expectedMAC: Uint8Array, computedMAC: Uint8Array): boolean {
   return constantTimeEqual(expectedMAC, computedMAC);
+}
+
+/**
+ * Constant-time HMAC verification
+ * Computes an HMAC for the message and compares it with the provided HMAC in constant time
+ * 
+ * @param key The key to use for HMAC computation
+ * @param message The message to verify
+ * @param expectedHmac The expected HMAC value
+ * @returns Promise resolving to true if HMACs match, false otherwise
+ */
+export async function hmacVerify(
+  key: Uint8Array, 
+  message: Uint8Array, 
+  expectedHmac: Uint8Array
+): Promise<boolean> {
+  // Create a key for HMAC
+  const cryptoKey = await crypto.subtle.importKey(
+    'raw',
+    key,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+
+  // Calculate HMAC
+  const computedHmacBuffer = await crypto.subtle.sign(
+    'HMAC',
+    cryptoKey,
+    message
+  );
+
+  // Convert ArrayBuffer to Uint8Array
+  const computedHmac = new Uint8Array(computedHmacBuffer);
+
+  // Use constant-time comparison
+  return constantTimeEqual(expectedHmac, computedHmac);
 }
 
 /**
@@ -99,4 +146,59 @@ export function constantTimeStringEqual(a: string, b: string): boolean {
   const bufferB = encoder.encode(b);
   
   return constantTimeEqual(bufferA, bufferB);
+}
+
+/**
+ * Constant-time conditional selection between two buffers
+ * Selects between two buffers without branching to prevent timing attacks
+ * 
+ * @param condition Boolean condition (true selects a, false selects b)
+ * @param a First buffer
+ * @param b Second buffer
+ * @returns A new buffer with values selected from a or b based on condition
+ */
+export function selectConstantTime(
+  condition: boolean, 
+  a: Uint8Array, 
+  b: Uint8Array
+): Uint8Array {
+  const mask = condition ? 0xFF : 0x00;
+  const notMask = condition ? 0x00 : 0xFF;
+  
+  // Ensure buffers are the same length
+  if (a.length !== b.length) {
+    throw new Error('Buffers must be the same length');
+  }
+  
+  const result = new Uint8Array(a.length);
+  
+  for (let i = 0; i < a.length; i++) {
+    // Use bitwise operations for constant-time selection
+    // (mask & a[i]) | (notMask & b[i]) selects a[i] when mask is 0xFF, b[i] when mask is 0x00
+    result[i] = (mask & a[i]) | (notMask & b[i]);
+  }
+  
+  return result;
+}
+
+/**
+ * Constant-time XOR operation between two buffers
+ * Performs bitwise XOR in a timing-resistant manner
+ * 
+ * @param a First buffer
+ * @param b Second buffer
+ * @returns A new buffer with XOR result
+ */
+export function constantTimeXOR(a: Uint8Array, b: Uint8Array): Uint8Array {
+  if (a.length !== b.length) {
+    throw new Error('Buffer lengths must match');
+  }
+  
+  const result = new Uint8Array(a.length);
+  
+  for (let i = 0; i < a.length; i++) {
+    result[i] = a[i] ^ b[i];
+  }
+  
+  return result;
 } 

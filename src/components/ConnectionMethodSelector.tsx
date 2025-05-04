@@ -108,7 +108,7 @@ const ConnectionMethodSelector: React.FC<ConnectionMethodSelectorProps> = ({
               <p>To use manual exchange:</p>
               <ol>
                 <li>Generate your connection code</li>
-                <li>Share it through a secure channel (e.g., encrypted email)</li>
+                <li>Share it through a secure channel (e.g., encrypted messaging)</li>
                 <li>Ask the other person to share their code</li>
                 <li>Enter their code to establish connection</li>
               </ol>

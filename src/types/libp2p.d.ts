@@ -67,8 +67,16 @@ declare module 'libp2p' {
   export function createLibp2p(options?: Partial<Libp2pOptions>): Promise<Libp2p>;
 }
 
+declare module '@chainsafe/libp2p-noise' {
+  export function noise(): any;
+}
+
 declare module '@libp2p/mplex' {
   export function mplex(): any;
+}
+
+declare module '@libp2p/kad-dht' {
+  export function kadDHT(options: any): any;
 }
 
 declare module 'it-pipe' {

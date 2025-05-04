@@ -9,6 +9,12 @@ export class Kyber {
     KYBER_1024: 1024
   };
 
+  // Kyber-1024 sizes in bytes
+  static readonly PUBLIC_KEY_SIZE = 1568;
+  static readonly PRIVATE_KEY_SIZE = 3168;
+  static readonly CIPHERTEXT_SIZE = 1568;
+  static readonly SHARED_SECRET_SIZE = 32;
+
   private keySize: number;
 
   constructor(keySize: number = Kyber.KEY_SIZES.KYBER_768) {
@@ -17,11 +23,8 @@ export class Kyber {
 
   generateKeyPair(): { publicKey: Uint8Array; privateKey: Uint8Array } {
     // Mock implementation - in a real scenario, these would be properly generated
-    const publicKeySize = this.keySize / 8;
-    const privateKeySize = this.keySize / 4;
-    
-    const publicKey = new Uint8Array(publicKeySize);
-    const privateKey = new Uint8Array(privateKeySize);
+    const publicKey = new Uint8Array(Kyber.PUBLIC_KEY_SIZE);
+    const privateKey = new Uint8Array(Kyber.PRIVATE_KEY_SIZE);
     
     // Fill with random data for mock purposes
     crypto.getRandomValues(publicKey);
@@ -32,11 +35,8 @@ export class Kyber {
 
   encapsulate(publicKey: Uint8Array): { ciphertext: Uint8Array; sharedSecret: Uint8Array } {
     // Mock implementation
-    const ciphertextSize = this.keySize / 4;
-    const sharedSecretSize = 32; // Typically 256 bits
-    
-    const ciphertext = new Uint8Array(ciphertextSize);
-    const sharedSecret = new Uint8Array(sharedSecretSize);
+    const ciphertext = new Uint8Array(Kyber.CIPHERTEXT_SIZE);
+    const sharedSecret = new Uint8Array(Kyber.SHARED_SECRET_SIZE);
     
     // Fill with random data for mock purposes
     crypto.getRandomValues(ciphertext);
@@ -47,8 +47,7 @@ export class Kyber {
 
   decapsulate(ciphertext: Uint8Array, privateKey: Uint8Array): Uint8Array {
     // Mock implementation
-    const sharedSecretSize = 32; // Typically 256 bits
-    const sharedSecret = new Uint8Array(sharedSecretSize);
+    const sharedSecret = new Uint8Array(Kyber.SHARED_SECRET_SIZE);
     
     // Fill with random data for mock purposes
     crypto.getRandomValues(sharedSecret);

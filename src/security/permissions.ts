@@ -50,6 +50,66 @@ export interface PermissionChangeEvent {
 }
 
 /**
+ * Permission types
+ */
+export type Permission =
+  | 'STORAGE'
+  | 'NOTIFICATIONS'
+  | 'BACKGROUND'
+  | 'NETWORK'
+  | 'SECURE_CHAT'
+  | 'FILE_SHARING'
+  | 'VOICE_CALL'
+  | 'VIDEO_CALL'
+  | 'TOR_NETWORK'
+  | 'PROXY';
+
+/**
+ * Permission definitions
+ */
+export const PERMISSIONS: Record<Permission, {
+  permissions?: string[];
+  origins?: string[];
+}> = {
+  STORAGE: {
+    permissions: ['storage']
+  },
+  NOTIFICATIONS: {
+    permissions: ['notifications']
+  },
+  BACKGROUND: {
+    permissions: ['background']
+  },
+  NETWORK: {
+    permissions: ['webRequest', 'webRequestBlocking']
+  },
+  SECURE_CHAT: {
+    permissions: ['chat'],
+    origins: ['*://*.sneaky-peaky.com/*']
+  },
+  FILE_SHARING: {
+    permissions: ['fileSystem'],
+    origins: ['*://*.sneaky-peaky.com/*']
+  },
+  VOICE_CALL: {
+    permissions: ['microphone'],
+    origins: ['*://*.sneaky-peaky.com/*']
+  },
+  VIDEO_CALL: {
+    permissions: ['camera', 'microphone'],
+    origins: ['*://*.sneaky-peaky.com/*']
+  },
+  TOR_NETWORK: {
+    permissions: ['proxy'],
+    origins: ['*://*.onion/*']
+  },
+  PROXY: {
+    permissions: ['proxy'],
+    origins: ['<all_urls>']
+  }
+};
+
+/**
  * High-level operation types that map to specific permissions
  */
 export type OperationType = 

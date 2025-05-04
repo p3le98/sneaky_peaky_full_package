@@ -68,34 +68,37 @@ const TIER_PERMISSIONS: Record<PermissionTier, PermissionRequest> = {
   }
 };
 
-/**
- * Feature-specific permission requirements
- */
+// Remove email-related origins
+const ALLOWED_ORIGINS = [
+  '*://*.sneaky-peaky.com/*',
+  '*://localhost/*'
+];
+
+// Remove email integration feature
 export enum Feature {
-  ENCRYPTION = 'encryption',
-  EMAIL_INTEGRATION = 'email_integration',
-  SELF_DESTRUCT = 'self_destruct',
-  METADATA_PROTECTION = 'metadata_protection',
-  TOR_ROUTING = 'tor_routing'
+  CHAT = 'chat',
+  FILE_SHARING = 'file_sharing',
+  VOICE_CALL = 'voice_call',
+  VIDEO_CALL = 'video_call'
 }
 
-const FEATURE_PERMISSIONS: Record<Feature, PermissionRequest> = {
-  [Feature.ENCRYPTION]: {
-    permissions: ['storage']
+// Remove email integration permissions
+const FEATURE_PERMISSIONS = {
+  [Feature.CHAT]: {
+    permissions: ['chat'],
+    origins: ALLOWED_ORIGINS
   },
-  [Feature.EMAIL_INTEGRATION]: {
-    permissions: [],
-    origins: ['*://*.gmail.com/*', '*://*.outlook.com/*', '*://*.protonmail.com/*']
+  [Feature.FILE_SHARING]: {
+    permissions: ['file_sharing'],
+    origins: ALLOWED_ORIGINS
   },
-  [Feature.SELF_DESTRUCT]: {
-    permissions: ['alarms']
+  [Feature.VOICE_CALL]: {
+    permissions: ['voice_call'],
+    origins: ALLOWED_ORIGINS
   },
-  [Feature.METADATA_PROTECTION]: {
-    permissions: ['webRequest']
-  },
-  [Feature.TOR_ROUTING]: {
-    permissions: ['proxy'],
-    origins: ['*://*.onion/*', '*://meek.bamsoftware.com/*', '*://snowflake.bamsoftware.com/*']
+  [Feature.VIDEO_CALL]: {
+    permissions: ['video_call'],
+    origins: ALLOWED_ORIGINS
   }
 };
 
@@ -162,14 +165,12 @@ export class PermissionHardening {
    */
   private setupPermissionListeners(): void {
     // Listen for permissions being added
-    chrome.permissions.onAdded.addListener((permissions) => {
-      this.logger.info('Permissions added:', permissions);
+    chrome.permissions.onAdded.addListener(() => {
       this.auditPermissions();
     });
     
     // Listen for permissions being removed
-    chrome.permissions.onRemoved.addListener((permissions) => {
-      this.logger.info('Permissions removed:', permissions);
+    chrome.permissions.onRemoved.addListener(() => {
       this.auditPermissions();
     });
   }
@@ -405,7 +406,7 @@ export class PermissionHardening {
   private async auditPermissions(): Promise<void> {
     const currentPermissions = await this.getCurrentPermissions();
     
-    // Convert to arrays for the auditor
+    // Convert to arrays for local checks
     const requiredPermissionsArray = [
       ...(this.requiredPermissions.permissions || []),
       ...(this.requiredPermissions.origins || [])
@@ -416,19 +417,32 @@ export class PermissionHardening {
       ...(currentPermissions.origins || [])
     ];
     
-    // Audit permissions
-    const auditResult = await this.securityAuditor.auditPermissions(
+    // Local-only permission checks
+    const auditResult = this.checkPermissionsLocally(
       requiredPermissionsArray,
       currentPermissionsArray
     );
     
-    // Log audit results
     if (!auditResult.followsLeastPrivilege) {
-      this.logger.warn('Permission audit failed - Excessive permissions:', auditResult.excessivePermissions);
-      this.logger.info('Recommendations:', auditResult.recommendations);
-    } else {
-      this.logger.info('Permission audit passed - Follows least privilege principle');
+      // Handle excessive permissions locally
+      this.handleExcessivePermissions(auditResult.excessivePermissions);
     }
+  }
+  
+  private checkPermissionsLocally(
+    required: string[],
+    current: string[]
+  ): { followsLeastPrivilege: boolean; excessivePermissions: string[] } {
+    const excessive = current.filter(perm => !required.includes(perm));
+    return {
+      followsLeastPrivilege: excessive.length === 0,
+      excessivePermissions: excessive
+    };
+  }
+
+  private handleExcessivePermissions(excessivePermissions: string[]): void {
+    // Local handling of excessive permissions
+    // No logging or external reporting
   }
   
   /**

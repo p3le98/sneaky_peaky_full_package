@@ -8,8 +8,8 @@
 body {
   background-color: #f5f5f5;
   color: #333;
-  width: 400px;
-  min-height: 500px;
+  width: 550px;
+  min-height: 450px;
 }
 
 .container {
@@ -64,11 +64,11 @@ h3 {
   font-weight: 500;
 }
 
-input[type="email"],
 input[type="text"],
+input[type="password"],
 input[type="number"],
-textarea,
-select {
+input[type="search"],
+textarea {
   padding: 8px 12px;
   border: 1px solid #ddd;
   border-radius: 4px;
@@ -232,30 +232,36 @@ textarea {
 }
 
 .status-message {
-  margin-top: 20px;
-  padding: 10px;
+  margin: 10px 0;
+  padding: 12px 15px;
   border-radius: 4px;
   font-size: 14px;
-  text-align: center;
   display: none;
-}
-
-.status-message.success {
-  background-color: #2ecc71;
-  color: white;
-  display: block;
+  animation: fadeIn 0.3s ease;
 }
 
 .status-message.error {
-  background-color: #e74c3c;
-  color: white;
-  display: block;
+  background-color: #ffebee;
+  color: #c62828;
+  border-left: 4px solid #c62828;
+}
+
+.status-message.success {
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  border-left: 4px solid #2e7d32;
 }
 
 .status-message.warning {
-  background-color: #f1c40f;
-  color: white;
-  display: block;
+  background-color: #fff8e1;
+  color: #ff8f00;
+  border-left: 4px solid #ff8f00;
+}
+
+.status-message.info {
+  background-color: #e3f2fd;
+  color: #1565c0;
+  border-left: 4px solid #1565c0;
 }
 
 .loading-indicator {
@@ -579,30 +585,6 @@ textarea {
   margin-bottom: 20px;
 }
 
-.status-message {
-  background: #e8f5e9;
-  color: #2e7d32;
-  padding: 10px 15px;
-  border-radius: 4px;
-  font-size: 14px;
-  display: none;
-}
-
-.status-message.error {
-  background: #ffebee;
-  color: #c62828;
-}
-
-.status-message.warning {
-  background: #fff8e1;
-  color: #ff8f00;
-}
-
-.status-message.info {
-  background: #e3f2fd;
-  color: #1565c0;
-}
-
 /* Advanced Features UI */
 details {
   margin-bottom: 15px;
@@ -821,4 +803,458 @@ input:checked + .slider:before {
 
 .danger-button:hover {
   background-color: #d32f2f;
+}
+
+.message-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.message-actions button {
+  flex: 1;
+  margin-right: 10px;
+}
+
+.message-actions button:last-child {
+  margin-right: 0;
+}
+
+/* Parameter Strength Indicator */
+.parameter-strength {
+  margin-top: 5px;
+  height: 4px;
+  background-color: #e0e0e0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.strength-bar {
+  height: 100%;
+  width: 0;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.strength-bar.weak {
+  background-color: #c62828;
+  width: 33%;
+}
+
+.strength-bar.medium {
+  background-color: #ff8f00;
+  width: 66%;
+}
+
+.strength-bar.strong {
+  background-color: #2e7d32;
+  width: 100%;
+}
+
+.strength-text {
+  font-size: 12px;
+  margin-top: 5px;
+  color: #666;
+}
+
+/* Key Management Styles */
+.key-management-panel {
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.key-status {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.status-icon {
+  font-size: 24px;
+  margin-right: 10px;
+}
+
+.status-info {
+  flex: 1;
+}
+
+.status-info h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.status-info p {
+  margin: 5px 0 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.key-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+/* Key Status Indicators */
+#keyStatus {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+#keyStatus.success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+#keyStatus.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+/* Input Validation */
+input:invalid {
+  border-color: #c62828;
+  background-color: #ffebee;
+}
+
+input:valid {
+  border-color: #2e7d32;
+  background-color: #e8f5e9;
+}
+
+/* Parameter Tips */
+.parameter-tips {
+  margin-top: 15px;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.parameter-tips p {
+  margin: 0 0 10px;
+  font-weight: 500;
+}
+
+.parameter-tips ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.parameter-tips li {
+  margin: 5px 0;
+}
+
+/* Key Recovery Section */
+.recovery-section {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.recovery-section h3 {
+  margin: 0 0 15px 0;
+  color: #2c3e50;
+  font-size: 16px;
+}
+
+.recovery-info {
+  margin-top: 15px;
+  padding: 10px;
+  background-color: #fff;
+  border-radius: 4px;
+  border: 1px solid #e9ecef;
+}
+
+.recovery-info .info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.recovery-info .info-label {
+  font-weight: 500;
+  color: #495057;
+}
+
+.recovery-info .info-value {
+  font-family: monospace;
+  color: #2c3e50;
+  word-break: break-all;
+  text-align: right;
+}
+
+/* Key Info Updates */
+.key-info .info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.key-info .info-label {
+  font-weight: 500;
+  color: #495057;
+}
+
+.key-info .info-value {
+  color: #2c3e50;
+  word-break: break-all;
+  text-align: right;
+}
+
+/* Security Tier Styles */
+.tier-details {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: var(--background-color);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.detail-label {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.detail-value {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* Security Tier Radio Buttons */
+input[type="radio"][name="securityTier"] {
+  margin-right: 0.5rem;
+}
+
+input[type="radio"][name="securityTier"]:checked + label {
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+/* Tier Info Display */
+#tierInfo {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: var(--background-color);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+#tierInfo h3 {
+  margin: 0 0 0.5rem 0;
+  color: var(--text-primary);
+  font-size: 1.1rem;
+}
+
+#tierInfo p {
+  margin: 0 0 1rem 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+/* Success/Error Messages */
+.success-message {
+  color: var(--success-color);
+  background-color: var(--success-bg);
+  padding: 0.5rem;
+  border-radius: 4px;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.error-message {
+  color: var(--error-color);
+  background-color: var(--error-bg);
+  padding: 0.5rem;
+  border-radius: 4px;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+/* Security Tier Options */
+.security-options {
+  margin: 1rem 0;
+}
+
+.tier-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tier-option {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background-color: var(--background-color);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tier-option:hover {
+  border-color: var(--primary-color);
+  background-color: var(--hover-color);
+}
+
+.tier-option input[type="radio"] {
+  margin-bottom: 0.5rem;
+}
+
+.tier-option label {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+}
+
+.tier-description {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Selected Tier Option */
+.tier-option input[type="radio"]:checked + label {
+  color: var(--primary-color);
+}
+
+.tier-option input[type="radio"]:checked ~ .tier-description {
+  color: var(--text-primary);
+}
+
+/* Onboarding Flow Styles */
+.onboarding-flow {
+  padding: 20px;
+}
+
+.onboarding-step {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.onboarding-step.active {
+  display: block;
+}
+
+.step-content {
+  margin: 20px 0;
+  padding: 20px;
+  background-color: var(--background-color);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.completion-message {
+  text-align: center;
+  padding: 20px;
+}
+
+.completion-icon {
+  font-size: 48px;
+  color: var(--success-color);
+  margin-bottom: 20px;
+}
+
+.parameter-tips {
+  margin-top: 15px;
+  padding: 15px;
+  background-color: var(--background-color);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.parameter-tips p {
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.parameter-tips ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.parameter-tips li {
+  margin: 5px 0;
+  color: var(--text-secondary);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Enhanced Loading States */
+.loading {
+  position: relative;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px -10px;
+  border: 2px solid #1565c0;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Enhanced Error States */
+.error-state {
+  border-color: #c62828;
+  background-color: #ffebee;
+}
+
+.error-state::placeholder {
+  color: #c62828;
+}
+
+/* Enhanced Success States */
+.success-state {
+  border-color: #2e7d32;
+  background-color: #e8f5e9;
+}
+
+/* Enhanced Warning States */
+.warning-state {
+  border-color: #ff8f00;
+  background-color: #fff8e1;
+}
+
+/* Enhanced Info States */
+.info-state {
+  border-color: #1565c0;
+  background-color: #e3f2fd;
 } 

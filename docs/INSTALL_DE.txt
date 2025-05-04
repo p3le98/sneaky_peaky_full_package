@@ -1,0 +1,72 @@
+# Sneaky Peaky - Installationsanleitung für die Web-Erweiterung
+
+## Installationsanweisungen
+
+### Google Chrome / Chromium-basierte Browser (Brave, Opera, Vivaldi)
+1. Laden Sie die entsprechende Tier-ZIP-Datei (Essential, Enhanced oder Maximum) entsprechend Ihren Anforderungen herunter
+2. Entpacken Sie die Erweiterungsdatei in einen Ordner auf Ihrem Computer
+3. Öffnen Sie Chrome und navigieren Sie zu `chrome://extensions/`
+4. Aktivieren Sie den "Entwicklermodus" in der oberen rechten Ecke
+5. Klicken Sie auf "Entpackte Erweiterung laden" und wählen Sie den Ordner mit den entpackten Erweiterungsdateien aus
+6. Die Erweiterung sollte nun in Ihrer Browser-Symbolleiste erscheinen
+
+### Mozilla Firefox
+1. Laden Sie die entsprechende Tier-ZIP-Datei (Essential, Enhanced oder Maximum) entsprechend Ihren Anforderungen herunter
+2. Entpacken Sie die Erweiterungsdatei in einen Ordner auf Ihrem Computer
+3. Öffnen Sie Firefox und navigieren Sie zu `about:debugging#/runtime/this-firefox`
+4. Klicken Sie auf "Temporäres Add-on laden"
+5. Wählen Sie eine beliebige Datei im entpackten Erweiterungsordner aus (z.B. manifest.json)
+6. Die Erweiterung wird temporär installiert (bis Firefox neu gestartet wird)
+
+### Microsoft Edge
+1. Laden Sie die entsprechende Tier-ZIP-Datei (Essential, Enhanced oder Maximum) entsprechend Ihren Anforderungen herunter
+2. Entpacken Sie die Erweiterungsdatei in einen Ordner auf Ihrem Computer
+3. Öffnen Sie Edge und navigieren Sie zu `edge://extensions/`
+4. Aktivieren Sie den "Entwicklermodus" über den Schalter in der linken Seitenleiste
+5. Klicken Sie auf "Entpackte Erweiterung laden" und wählen Sie den Ordner mit den entpackten Erweiterungsdateien aus
+6. Die Erweiterung sollte nun in Ihrer Browser-Symbolleiste erscheinen
+
+## Auswahl der richtigen Stufe
+
+### Essential Tier (~15-20MB)
+- PGP-Kernverschlüsselung
+- Schlüsselverwaltung
+- Sichere Nachrichten
+- Selbstzerstörende Nachrichten
+
+### Enhanced Tier (~25-35MB)
+- Alle Essential-Tier-Funktionen
+- Metadatenschutz
+- Zeitliche Varianz beim Senden
+- Offline-Nachrichtenfunktion
+
+### Maximum Tier (~80-100MB)
+- Alle Enhanced-Tier-Funktionen
+- Tor-Netzwerkintegration
+- TensorFlow-basierte Verkehrsanalyse
+- Post-Quantum-Kryptographie
+- Fortschrittliche kryptographische Algorithmen
+
+## Fehlerbehebung
+- Wenn die Erweiterung nicht angezeigt wird, versuchen Sie, Ihren Browser neu zu starten
+- Stellen Sie sicher, dass alle erforderlichen Dateien in der ZIP-Datei enthalten sind
+- Wenn die Erweiterung kleiner als erwartet ist (<1MB), fehlen möglicherweise wesentliche Komponenten
+- Überprüfen Sie die Entwicklerkonsole des Browsers auf Fehlermeldungen
+
+## Erforderliche Dateien
+Das Erweiterungspaket sollte Folgendes enthalten:
+- manifest.json
+- popup.html und popup.js
+- background.js und background-core.js
+- icons/ Ordner mit erforderlichen Icons
+- content-scripts/ Ordner
+- js/ Ordner mit Funktionsmodulen
+- wasm/ Ordner mit WebAssembly-Modulen
+- workers/ Ordner mit Worker-Skripten
+- lib/ Ordner mit Bibliotheken (einschließlich openpgp.min.js)
+- styles.css
+
+## Hinweise zum Beta-Test
+- Dies ist eine Beta-Version für Testzwecke
+- Bitte melden Sie alle Fehler oder Probleme an das Entwicklungsteam
+- Geben Sie Feedback zu Funktionalität, Leistung und Benutzererfahrung 

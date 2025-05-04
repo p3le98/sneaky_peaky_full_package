@@ -10,7 +10,7 @@ import {
   TorTransportType,
   TorCircuitStatus,
   TorErrorType
-} from './types/tor-types.js';
+} from '@types/tor-types';
 // Import the OpenPGP.js library
 importScripts('lib/openpgp.min.js');
 
@@ -164,7 +164,209 @@ const METADATA_PROTECTION_CONFIG = {
 };
 
 // Initialize secure key storage
-const secureKeyStorage = new SecureKeyStorage();
+class SecureKeyStorage {
+  constructor() {
+    this.keys = new Map();
+    this.keyMetadata = new Map();
+    this.recoveryTokens = new Map();
+    this.memoryProtection = true;
+    this.secureWipeBuffer = new Uint8Array(1024 * 1024); // 1MB buffer for secure wiping
+    this.wipePatterns = [
+      new Uint8Array([0x00]), // zeros
+      new Uint8Array([0xFF]), // ones
+      new Uint8Array([0x55]), // alternating 01
+      new Uint8Array([0xAA]), // alternating 10
+      new Uint8Array([0xF0]), // high/low nibbles
+      new Uint8Array([0x0F])  // low/high nibbles
+    ];
+  }
+
+  // ... existing code ...
+
+  /**
+   * Securely wipe memory using multiple patterns
+   * @param {Uint8Array} data - Data to wipe
+   */
+  secureWipeMemory(data) {
+    if (!this.memoryProtection) return;
+    
+    // Use multiple wipe patterns for better security
+    for (const pattern of this.wipePatterns) {
+      for (let i = 0; i < data.length; i++) {
+        data[i] = pattern[0];
+      }
+    }
+    
+    // Final wipe with random data
+    crypto.getRandomValues(data);
+  }
+
+  /**
+   * Store a key with enhanced security
+   * @param {string} id - Key ID
+   * @param {Object} keyPair - Key pair to store
+   * @param {Object} metadata - Key metadata
+   */
+  async storeKey(id, keyPair, metadata = {}) {
+    try {
+      // Validate key material
+      if (!keyPair || !keyPair.privateKey || !keyPair.publicKey) {
+        throw new Error('Invalid key pair');
+      }
+
+      // Create a copy of the key material to prevent modification
+      const privateKeyCopy = new Uint8Array(keyPair.privateKey);
+      const publicKeyCopy = new Uint8Array(keyPair.publicKey);
+
+      // Encrypt the private key before storage
+      const encryptedPrivateKey = await this.encryptKey(privateKeyCopy);
+      
+      // Store the encrypted key pair
+      this.keys.set(id, {
+        privateKey: encryptedPrivateKey,
+        publicKey: publicKeyCopy
+      });
+
+      // Store metadata
+      this.keyMetadata.set(id, {
+        ...metadata,
+        createdAt: Date.now(),
+        lastAccessed: Date.now()
+      });
+
+      // Generate recovery token
+      const recoveryToken = await this.generateRecoveryToken(id);
+      this.recoveryTokens.set(id, recoveryToken);
+
+      // Securely wipe the original key material
+      this.secureWipeMemory(keyPair.privateKey);
+      this.secureWipeMemory(keyPair.publicKey);
+
+      return { success: true, recoveryToken };
+    } catch (error) {
+      return handleError(error, ERROR_CODES.STORAGE_ERROR);
+    }
+  }
+
+  /**
+   * Retrieve a key with enhanced security
+   * @param {string} id - Key ID
+   */
+  async getKey(id) {
+    try {
+      const keyPair = this.keys.get(id);
+      if (!keyPair) {
+        return null;
+      }
+
+      // Update last accessed time
+      const metadata = this.keyMetadata.get(id);
+      if (metadata) {
+        metadata.lastAccessed = Date.now();
+        this.keyMetadata.set(id, metadata);
+      }
+
+      // Decrypt the private key
+      const decryptedPrivateKey = await this.decryptKey(keyPair.privateKey);
+
+      // Create a copy to return
+      const result = {
+        privateKey: new Uint8Array(decryptedPrivateKey),
+        publicKey: new Uint8Array(keyPair.publicKey)
+      };
+
+      // Securely wipe the decrypted key after copying
+      this.secureWipeMemory(decryptedPrivateKey);
+
+      return result;
+    } catch (error) {
+      return handleError(error, ERROR_CODES.STORAGE_ERROR);
+    }
+  }
+
+  /**
+   * Encrypt a key using Web Crypto API
+   * @param {Uint8Array} key - Key to encrypt
+   */
+  async encryptKey(key) {
+    const algorithm = {
+      name: 'AES-GCM',
+      length: 256
+    };
+
+    // Generate encryption key
+    const encryptionKey = await crypto.subtle.generateKey(
+      algorithm,
+      true,
+      ['encrypt']
+    );
+
+    // Generate random IV
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+
+    // Encrypt the key
+    const encrypted = await crypto.subtle.encrypt(
+      {
+        name: 'AES-GCM',
+        iv
+      },
+      encryptionKey,
+      key
+    );
+
+    // Combine IV and encrypted data
+    const result = new Uint8Array(iv.length + encrypted.byteLength);
+    result.set(iv);
+    result.set(new Uint8Array(encrypted), iv.length);
+
+    return result;
+  }
+
+  /**
+   * Decrypt a key using Web Crypto API
+   * @param {Uint8Array} encryptedKey - Encrypted key
+   */
+  async decryptKey(encryptedKey) {
+    const algorithm = {
+      name: 'AES-GCM',
+      length: 256
+    };
+
+    // Extract IV and encrypted data
+    const iv = encryptedKey.slice(0, 12);
+    const encryptedData = encryptedKey.slice(12);
+
+    // Generate decryption key
+    const decryptionKey = await crypto.subtle.generateKey(
+      algorithm,
+      true,
+      ['decrypt']
+    );
+
+    // Decrypt the key
+    const decrypted = await crypto.subtle.decrypt(
+      {
+        name: 'AES-GCM',
+        iv
+      },
+      decryptionKey,
+      encryptedData
+    );
+
+    return new Uint8Array(decrypted);
+  }
+
+  /**
+   * Generate a recovery token for a key
+   * @param {string} id - Key ID
+   */
+  async generateRecoveryToken(id) {
+    const token = crypto.getRandomValues(new Uint8Array(32));
+    return Buffer.from(token).toString('base64');
+  }
+
+  // ... existing code ...
+}
 
 // Initialize IndexedDB
 const dbPromise = (() => {
@@ -855,14 +1057,40 @@ async function sendViaRegularSMTP(recipient, subject, message, publicKey) {
 
 async function sendViaTor(recipient, subject, message, publicKey) {
   // Implementation for Tor-routed sending
-  // This would use a Tor proxy and SMTP over Tor
-  // For now, we'll just simulate the sending
-  await new Promise(resolve => setTimeout(resolve, 2000));
-  return {
-    status: 'sent',
-    method: 'tor',
-    timestamp: new Date().toISOString()
-  };
+  // This uses a Tor proxy and SMTP over Tor
+  try {
+    // Check if connected to Tor
+    if (!torService || !currentCircuit) {
+      throw new Error('Not connected to Tor');
+    }
+
+    // Create SMTP configuration
+    const smtpConfig = {
+      host: 'smtp.tor.onion',
+      port: 587,
+      secure: true,
+      auth: {
+        user: 'dummy_user',
+        pass: 'dummy_password'
+      }
+    };
+
+    // Send email through Tor
+    const result = await torService.sendEmail(smtpConfig, {
+      to: recipient,
+      subject: subject,
+      text: message
+    });
+
+    return {
+      status: 'sent',
+      method: 'tor',
+      timestamp: new Date().toISOString()
+    };
+  } catch (error) {
+    console.error('Error sending email through Tor:', error);
+    throw error;
+  }
 }
 
 async function sendViaDecentralized(recipient, subject, message, publicKey) {
@@ -1840,7 +2068,7 @@ async function secureWipe(options = {}) {
     // Import the constant-time library functions
     // In a real implementation, these would be properly imported
     // For this example, we're simulating these functions
-    const { secureZeroMemory } = await import('./crypto/constant-time.js');
+    const { secureZeroMemory } = await import('@crypto/constant-time');
     
     // Wipe cryptographic keys if specified
     if (options.wipeKeys !== false) {
@@ -2059,4 +2287,204 @@ async function sendPanicNotifications(event, recipients) {
   });
   
   return Promise.all(sendPromises);
-} 
+}
+
+class KeyRecoverySystem {
+  constructor(secureStorage) {
+    this.secureStorage = secureStorage;
+    this.recoveryAttempts = new Map();
+    this.maxRecoveryAttempts = 3;
+    this.recoveryTimeout = 24 * 60 * 60 * 1000; // 24 hours
+  }
+
+  async recover(recoveryToken) {
+    try {
+      // Check recovery attempts
+      const attempts = this.recoveryAttempts.get(recoveryToken) || 0;
+      if (attempts >= this.maxRecoveryAttempts) {
+        throw new Error('Maximum recovery attempts exceeded');
+      }
+
+      // Verify recovery token validity
+      if (!this.isValidRecoveryToken(recoveryToken)) {
+        throw new Error('Invalid recovery token');
+      }
+
+      const result = await this.secureStorage.recoverKey(recoveryToken);
+      if (!result.success) {
+        throw new Error('Failed to recover key');
+      }
+
+      // Generate new recovery token
+      const newRecoveryToken = await this.secureStorage.generateRecoveryToken(result.key.id);
+
+      // Update recovery attempts
+      this.recoveryAttempts.set(recoveryToken, attempts + 1);
+
+      // Schedule cleanup of old recovery attempts
+      this.scheduleRecoveryCleanup(recoveryToken);
+
+      return {
+        success: true,
+        key: result.key,
+        newRecoveryToken,
+        attemptsRemaining: this.maxRecoveryAttempts - (attempts + 1)
+      };
+    } catch (error) {
+      return handleError(error, ERROR_CODES.KEY_RECOVERY_FAILED);
+    }
+  }
+
+  async generateShards(privateKey, numShards = 5, threshold = 3) {
+    try {
+      // Validate input parameters
+      if (threshold > numShards) {
+        throw new Error('Threshold cannot be greater than number of shards');
+      }
+
+      const privateKeyHex = stringToHex(privateKey);
+      const shares = secrets.share(privateKeyHex, numShards, threshold);
+      
+      // Add integrity checks to each shard
+      const shardsWithChecks = shares.map(shard => {
+        const hash = crypto.createHash('sha256').update(shard).digest('hex');
+        return {
+          shard,
+          hash,
+          timestamp: Date.now()
+        };
+      });
+      
+      return {
+        success: true,
+        shards: shardsWithChecks,
+        threshold,
+        numShards
+      };
+    } catch (error) {
+      return handleError(error, ERROR_CODES.KEY_RECOVERY_FAILED);
+    }
+  }
+
+  async recoverFromShards(shards) {
+    try {
+      // Validate shard integrity
+      for (const shard of shards) {
+        const hash = crypto.createHash('sha256').update(shard.shard).digest('hex');
+        if (hash !== shard.hash) {
+          throw new Error('Shard integrity check failed');
+        }
+      }
+
+      // Extract raw shards for recovery
+      const rawShards = shards.map(s => s.shard);
+      const privateKeyHex = secrets.combine(rawShards);
+      const privateKey = hexToString(privateKeyHex);
+      
+      return {
+        success: true,
+        privateKey,
+        timestamp: Date.now()
+      };
+    } catch (error) {
+      return handleError(error, ERROR_CODES.KEY_RECOVERY_FAILED);
+    }
+  }
+
+  isValidRecoveryToken(token) {
+    // Basic token format validation
+    return token && typeof token === 'string' && token.length >= 32;
+  }
+
+  scheduleRecoveryCleanup(token) {
+    setTimeout(() => {
+      this.recoveryAttempts.delete(token);
+    }, this.recoveryTimeout);
+  }
+
+  async backupKeys(keys, options = {}) {
+    try {
+      const { password, encryptionKey } = options;
+      
+      if (!password && !encryptionKey) {
+        throw new Error('Backup requires either password or encryption key');
+      }
+
+      // Generate backup encryption key
+      const backupKey = await generateBackupKey();
+      
+      // Encrypt keys
+      const encryptedKeys = await Promise.all(
+        keys.map(async key => ({
+          id: key.id,
+          data: await this.encryptKey(key, backupKey)
+        }))
+      );
+
+      // Store backup metadata
+      const backupMetadata = {
+        timestamp: Date.now(),
+        keyCount: keys.length,
+        encryptionAlgorithm: 'AES-GCM',
+        version: '1.0'
+      };
+
+      return {
+        success: true,
+        backupData: {
+          keys: encryptedKeys,
+          metadata: backupMetadata
+        },
+        backupKey
+      };
+    } catch (error) {
+      return handleError(error, ERROR_CODES.BACKUP_FAILED);
+    }
+  }
+
+  async restoreFromBackup(backupData, options = {}) {
+    try {
+      const { password, encryptionKey } = options;
+      
+      if (!password && !encryptionKey) {
+        throw new Error('Restore requires either password or encryption key');
+      }
+
+      // Verify backup integrity
+      if (!this.verifyBackupIntegrity(backupData)) {
+        throw new Error('Backup integrity check failed');
+      }
+
+      // Decrypt and restore keys
+      const restoredKeys = await Promise.all(
+        backupData.keys.map(async encryptedKey => {
+          const key = await this.decryptKey(encryptedKey.data, options);
+          return {
+            id: encryptedKey.id,
+            ...key
+          };
+        })
+      );
+
+      return {
+        success: true,
+        restoredKeys,
+        metadata: backupData.metadata
+      };
+    } catch (error) {
+      return handleError(error, ERROR_CODES.RESTORE_FAILED);
+    }
+  }
+
+  verifyBackupIntegrity(backupData) {
+    return backupData && 
+           backupData.keys && 
+           Array.isArray(backupData.keys) &&
+           backupData.metadata &&
+           typeof backupData.metadata.timestamp === 'number';
+  }
+}
+
+// ... existing code ...
+
+// ... existing code ... 

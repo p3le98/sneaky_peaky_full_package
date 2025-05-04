@@ -1,8 +1,7 @@
 /**
- * WebAuthn Manager Module
+ * WebAuthn Manager
  * 
- * This module provides WebAuthn integration for hardware-backed
- * security of encryption keys.
+ * This module handles WebAuthn authentication for the chat application.
  */
 
 // Module state
@@ -10,134 +9,46 @@ let initialized = false;
 let registeredCredentials = new Map();
 
 /**
- * Initialize the WebAuthn manager
- * @returns {Promise<boolean>} - Whether initialization was successful
+ * Initialize WebAuthn authentication
+ * @param {string} userId - The user identifier (username)
+ * @returns {Promise<Object>} - Authentication result
  */
-export async function initializeWebAuthn() {
-  if (initialized) return true;
-  
+export async function initializeWebAuthn(userId) {
   try {
-    // Check if WebAuthn is available
-    if (!window.PublicKeyCredential) {
-      console.warn('WebAuthn is not supported in this browser');
-      return false;
-    }
-    
-    // Check if platform authenticator is available
-    const available = await isWebAuthnAvailable();
-    if (!available) {
-      console.warn('No WebAuthn authenticators available');
-      return false;
-    }
-    
-    // Load saved credentials
-    await loadSavedCredentials();
-    
-    initialized = true;
-    console.log('WebAuthn manager initialized');
-    return true;
-  } catch (error) {
-    console.error('Failed to initialize WebAuthn manager:', error);
-    return false;
-  }
-}
+    const publicKeyCredentialCreationOptions = {
+      challenge: new Uint8Array(32),
+      rp: {
+        name: 'Sneaky Peaky Chat',
+        id: window.location.hostname
+      },
+      user: {
+        id: new TextEncoder().encode(userId),
+        name: userId,
+        displayName: userId
+      },
+      pubKeyCredParams: [
+        { type: 'public-key', alg: -7 },  // ES256
+        { type: 'public-key', alg: -257 } // RS256
+      ],
+      authenticatorSelection: {
+        authenticatorAttachment: 'platform',
+        userVerification: 'required',
+        requireResidentKey: false
+      },
+      timeout: 60000,
+      attestation: 'none'
+    };
 
-/**
- * Check if WebAuthn is available in this browser
- * @returns {Promise<boolean>} - Whether WebAuthn is available
- */
-export async function isWebAuthnAvailable() {
-  if (!window.PublicKeyCredential) {
-    return false;
-  }
-  
-  try {
-    // Check if platform authenticator is available
-    return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-  } catch (error) {
-    console.error('Error checking WebAuthn availability:', error);
-    return false;
-  }
-}
+    const credential = await navigator.credentials.create({
+      publicKey: publicKeyCredentialCreationOptions
+    });
 
-/**
- * Register a new WebAuthn credential for key protection
- * @param {string} userId - The user identifier (email)
- * @param {string} keyId - The key identifier
- * @returns {Promise<Object>} - Result with credential info
- */
-export async function registerCredential(userId, keyId) {
-  if (!initialized && !(await initializeWebAuthn())) {
-    return {
-      success: false,
-      error: 'WebAuthn not available'
-    };
-  }
-  
-  try {
-    // Create a user handle from the user ID
-    const userHandle = await createUserHandle(userId);
-    
-    // Generate a random challenge
-    const challenge = crypto.getRandomValues(new Uint8Array(32));
-    
-    // Prepare create options
-    const createOptions = {
-      publicKey: {
-        challenge,
-        rp: {
-          name: 'Sneaky Peaky Secure Email',
-          id: window.location.hostname
-        },
-        user: {
-          id: userHandle,
-          name: userId,
-          displayName: userId
-        },
-        pubKeyCredParams: [
-          { type: 'public-key', alg: -7 }, // ES256
-          { type: 'public-key', alg: -257 } // RS256
-        ],
-        timeout: 60000,
-        attestation: 'none',
-        authenticatorSelection: {
-          authenticatorAttachment: 'platform',
-          userVerification: 'preferred'
-        }
-      }
-    };
-    
-    // Create credential
-    const credential = await navigator.credentials.create(createOptions);
-    
-    if (!credential) {
-      throw new Error('Failed to create credential');
-    }
-    
-    // Extract credential ID
-    const credentialId = credential.id;
-    const rawId = new Uint8Array(credential.rawId);
-    
-    // Store credential information
-    const credentialInfo = {
-      id: credentialId,
-      rawId: Array.from(rawId),
-      keyId,
-      userId,
-      createdAt: Date.now()
-    };
-    
-    registeredCredentials.set(keyId, credentialInfo);
-    
-    // Persist credentials
-    await saveCredentials();
-    
     return {
       success: true,
-      credential: credentialInfo
+      credential
     };
   } catch (error) {
-    console.error('Error registering WebAuthn credential:', error);
+    console.error('WebAuthn initialization failed:', error);
     return {
       success: false,
       error: error.message
@@ -146,65 +57,35 @@ export async function registerCredential(userId, keyId) {
 }
 
 /**
- * Verify a WebAuthn credential to access a protected key
- * @param {string} keyId - The key identifier
- * @returns {Promise<Object>} - Result with verification status
+ * Verify WebAuthn authentication
+ * @param {string} userId - The user identifier (username)
+ * @param {Object} credential - The credential to verify
+ * @returns {Promise<Object>} - Verification result
  */
-export async function verifyCredential(keyId) {
-  if (!initialized && !(await initializeWebAuthn())) {
-    return {
-      success: false,
-      error: 'WebAuthn not available'
-    };
-  }
-  
+export async function verifyWebAuthn(userId, credential) {
   try {
-    // Get the credential info
-    const credentialInfo = registeredCredentials.get(keyId);
-    
-    if (!credentialInfo) {
-      return {
-        success: false,
-        error: 'Credential not found'
-      };
-    }
-    
-    // Generate a random challenge
-    const challenge = crypto.getRandomValues(new Uint8Array(32));
-    
-    // Prepare get options
-    const getOptions = {
-      publicKey: {
-        challenge,
-        timeout: 60000,
-        userVerification: 'preferred',
-        allowCredentials: [
-          {
-            id: new Uint8Array(credentialInfo.rawId),
-            type: 'public-key'
-          }
-        ]
-      }
+    const publicKeyCredentialRequestOptions = {
+      challenge: new Uint8Array(32),
+      rpId: window.location.hostname,
+      allowCredentials: [{
+        type: 'public-key',
+        id: credential.rawId,
+        transports: ['internal']
+      }],
+      userVerification: 'required',
+      timeout: 60000
     };
-    
-    // Get assertion
-    const assertion = await navigator.credentials.get(getOptions);
-    
-    if (!assertion) {
-      throw new Error('Failed to get assertion');
-    }
-    
-    // Verify the assertion
-    // In a real implementation, we would verify the signature and counter
-    // For simplicity, we just check that we got a valid assertion
-    
+
+    const assertion = await navigator.credentials.get({
+      publicKey: publicKeyCredentialRequestOptions
+    });
+
     return {
       success: true,
-      verified: true,
-      keyId
+      assertion
     };
   } catch (error) {
-    console.error('Error verifying WebAuthn credential:', error);
+    console.error('WebAuthn verification failed:', error);
     return {
       success: false,
       error: error.message
@@ -215,7 +96,7 @@ export async function verifyCredential(keyId) {
 /**
  * Protect a private key using WebAuthn
  * @param {string} privateKey - The armored PGP private key
- * @param {string} userId - The user identifier (email)
+ * @param {string} userId - The user identifier (username)
  * @returns {Promise<Object>} - Result with protected key info
  */
 export async function protectKey(privateKey, userId) {
@@ -237,12 +118,7 @@ export async function protectKey(privateKey, userId) {
       throw new Error(`Failed to register credential: ${registrationResult.error}`);
     }
     
-    // Encrypt the private key
-    // In a real implementation, we would derive a key from the credential
-    // and use it to encrypt the private key
-    // For simplicity, we're using the WebCrypto API directly
-    
-    // Generate a random encryption key
+    // Generate a secure encryption key from a CSPRNG
     const encryptionKey = await crypto.subtle.generateKey(
       {
         name: 'AES-GCM',
@@ -260,7 +136,14 @@ export async function protectKey(privateKey, userId) {
     const encryptedPrivateKey = await crypto.subtle.encrypt(
       {
         name: 'AES-GCM',
-        iv
+        iv,
+        // Add credential info to the additional authenticated data
+        additionalData: new TextEncoder().encode(JSON.stringify({
+          keyId,
+          userId,
+          webauthnCredentialId: registrationResult.credential.id,
+          timestamp: Date.now()
+        }))
       },
       encryptionKey,
       privateKeyBuffer
@@ -269,17 +152,77 @@ export async function protectKey(privateKey, userId) {
     // Export the encryption key
     const exportedKey = await crypto.subtle.exportKey('raw', encryptionKey);
     
-    // Store the encrypted key and encryption parameters
+    // Generate a unique salt for this key
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    
+    // Create PBKDF2 key from credential id to protect encryption key
+    const credentialIdBuffer = new Uint8Array(registrationResult.credential.rawId);
+    const kdKey = await crypto.subtle.importKey(
+      'raw',
+      credentialIdBuffer,
+      { name: 'PBKDF2' },
+      false,
+      ['deriveBits']
+    );
+    
+    // Derive a key encryption key using PBKDF2
+    const keyEncryptionKeyBits = await crypto.subtle.deriveBits(
+      {
+        name: 'PBKDF2',
+        salt,
+        iterations: 100000,
+        hash: 'SHA-256'
+      },
+      kdKey,
+      256
+    );
+    
+    // Import derived bits as an AES-GCM key
+    const keyEncryptionKey = await crypto.subtle.importKey(
+      'raw',
+      keyEncryptionKeyBits,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt']
+    );
+    
+    // Encrypt the encryption key with the key encryption key
+    const keyEncryptionIv = crypto.getRandomValues(new Uint8Array(12));
+    const encryptedEncryptionKey = await crypto.subtle.encrypt(
+      {
+        name: 'AES-GCM',
+        iv: keyEncryptionIv
+      },
+      keyEncryptionKey,
+      exportedKey
+    );
+    
+    // Create authentication tag for additional security
+    const authTagData = new Uint8Array([
+      ...new Uint8Array(encryptedPrivateKey),
+      ...salt,
+      ...keyEncryptionIv,
+      ...new Uint8Array(encryptedEncryptionKey)
+    ]);
+    
+    const authTag = await crypto.subtle.digest('SHA-256', authTagData);
+    
+    // Store the protected key info
     const protectedKeyInfo = {
       keyId,
       userId,
       encryptedKey: Array.from(new Uint8Array(encryptedPrivateKey)),
       iv: Array.from(iv),
-      encryptionKey: Array.from(new Uint8Array(exportedKey)),
-      protectedAt: Date.now()
+      salt: Array.from(salt),
+      keyEncryptionIv: Array.from(keyEncryptionIv),
+      encryptedEncryptionKey: Array.from(new Uint8Array(encryptedEncryptionKey)),
+      authTag: Array.from(new Uint8Array(authTag)),
+      webauthnCredentialId: registrationResult.credential.id,
+      protectedAt: Date.now(),
+      expiresAt: Date.now() + (90 * 24 * 60 * 60 * 1000) // 90 days
     };
     
-    // Save to storage
+    // Store the protected key
     await chrome.storage.local.set({
       [`protectedKey_${keyId}`]: protectedKeyInfo
     });
@@ -287,10 +230,10 @@ export async function protectKey(privateKey, userId) {
     return {
       success: true,
       keyId,
-      protectedAt: protectedKeyInfo.protectedAt
+      expiresAt: protectedKeyInfo.expiresAt
     };
   } catch (error) {
-    console.error('Error protecting key with WebAuthn:', error);
+    console.error('Error protecting key:', error);
     return {
       success: false,
       error: error.message
@@ -327,10 +270,79 @@ export async function retrieveProtectedKey(keyId) {
       throw new Error('Protected key not found');
     }
     
-    // Import the encryption key
+    // Check if the key has expired
+    if (protectedKeyInfo.expiresAt && protectedKeyInfo.expiresAt < Date.now()) {
+      throw new Error('Protected key has expired');
+    }
+    
+    // Verify authentication tag
+    const authTagData = new Uint8Array([
+      ...new Uint8Array(protectedKeyInfo.encryptedKey),
+      ...new Uint8Array(protectedKeyInfo.salt),
+      ...new Uint8Array(protectedKeyInfo.keyEncryptionIv),
+      ...new Uint8Array(protectedKeyInfo.encryptedEncryptionKey)
+    ]);
+    
+    const computedAuthTag = await crypto.subtle.digest('SHA-256', authTagData);
+    const computedAuthTagArray = Array.from(new Uint8Array(computedAuthTag));
+    
+    // Compare auth tags
+    if (!compareArrays(computedAuthTagArray, protectedKeyInfo.authTag)) {
+      throw new Error('Tampered key data detected');
+    }
+    
+    // Get credential info
+    const credentialInfo = registeredCredentials.get(keyId);
+    
+    if (!credentialInfo) {
+      throw new Error('Credential not found');
+    }
+    
+    // Create PBKDF2 key from credential id
+    const credentialIdBuffer = new Uint8Array(credentialInfo.rawId);
+    const kdKey = await crypto.subtle.importKey(
+      'raw',
+      credentialIdBuffer,
+      { name: 'PBKDF2' },
+      false,
+      ['deriveBits']
+    );
+    
+    // Derive key encryption key
+    const keyEncryptionKeyBits = await crypto.subtle.deriveBits(
+      {
+        name: 'PBKDF2',
+        salt: new Uint8Array(protectedKeyInfo.salt),
+        iterations: 100000,
+        hash: 'SHA-256'
+      },
+      kdKey,
+      256
+    );
+    
+    // Import derived bits as an AES-GCM key
+    const keyEncryptionKey = await crypto.subtle.importKey(
+      'raw',
+      keyEncryptionKeyBits,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+    
+    // Decrypt the encryption key
+    const decryptedEncryptionKey = await crypto.subtle.decrypt(
+      {
+        name: 'AES-GCM',
+        iv: new Uint8Array(protectedKeyInfo.keyEncryptionIv)
+      },
+      keyEncryptionKey,
+      new Uint8Array(protectedKeyInfo.encryptedEncryptionKey)
+    );
+    
+    // Import the decrypted encryption key
     const encryptionKey = await crypto.subtle.importKey(
       'raw',
-      new Uint8Array(protectedKeyInfo.encryptionKey),
+      decryptedEncryptionKey,
       {
         name: 'AES-GCM',
         length: 256
@@ -343,7 +355,13 @@ export async function retrieveProtectedKey(keyId) {
     const decryptedPrivateKey = await crypto.subtle.decrypt(
       {
         name: 'AES-GCM',
-        iv: new Uint8Array(protectedKeyInfo.iv)
+        iv: new Uint8Array(protectedKeyInfo.iv),
+        additionalData: new TextEncoder().encode(JSON.stringify({
+          keyId,
+          userId: protectedKeyInfo.userId,
+          webauthnCredentialId: protectedKeyInfo.webauthnCredentialId,
+          timestamp: protectedKeyInfo.protectedAt
+        }))
       },
       encryptionKey,
       new Uint8Array(protectedKeyInfo.encryptedKey)
@@ -352,9 +370,16 @@ export async function retrieveProtectedKey(keyId) {
     // Convert to string
     const privateKey = new TextDecoder().decode(decryptedPrivateKey);
     
+    // Update the expiration time
+    protectedKeyInfo.expiresAt = Date.now() + (90 * 24 * 60 * 60 * 1000); // 90 days
+    await chrome.storage.local.set({
+      [`protectedKey_${keyId}`]: protectedKeyInfo
+    });
+    
     return {
       success: true,
-      privateKey
+      privateKey,
+      expiresAt: protectedKeyInfo.expiresAt
     };
   } catch (error) {
     console.error('Error retrieving protected key:', error);
@@ -367,23 +392,17 @@ export async function retrieveProtectedKey(keyId) {
 
 /**
  * Load saved credentials from storage
- * @returns {Promise<void>}
  */
 async function loadSavedCredentials() {
   try {
-    const data = await chrome.storage.local.get('webAuthnCredentials');
+    const data = await chrome.storage.local.get('webauthn_credentials');
+    const savedCredentials = data.webauthn_credentials || {};
     
-    if (data.webAuthnCredentials) {
-      // Convert to Map
-      const credentials = data.webAuthnCredentials;
-      
-      registeredCredentials.clear();
-      for (const [keyId, credentialInfo] of Object.entries(credentials)) {
-        registeredCredentials.set(keyId, credentialInfo);
-      }
-      
-      console.log(`Loaded ${registeredCredentials.size} WebAuthn credentials`);
+    for (const keyId in savedCredentials) {
+      registeredCredentials.set(keyId, savedCredentials[keyId]);
     }
+    
+    console.log(`Loaded ${registeredCredentials.size} WebAuthn credentials`);
   } catch (error) {
     console.error('Error loading WebAuthn credentials:', error);
   }
@@ -391,51 +410,123 @@ async function loadSavedCredentials() {
 
 /**
  * Save credentials to storage
- * @returns {Promise<void>}
  */
 async function saveCredentials() {
   try {
-    // Convert Map to object for storage
-    const credentials = {};
+    const savedCredentials = {};
     
-    for (const [keyId, credentialInfo] of registeredCredentials.entries()) {
-      credentials[keyId] = credentialInfo;
+    for (const [keyId, credential] of registeredCredentials.entries()) {
+      savedCredentials[keyId] = credential;
     }
     
     await chrome.storage.local.set({
-      webAuthnCredentials: credentials
+      webauthn_credentials: savedCredentials
     });
     
     console.log(`Saved ${registeredCredentials.size} WebAuthn credentials`);
+    return true;
   } catch (error) {
     console.error('Error saving WebAuthn credentials:', error);
+    return false;
   }
 }
 
 /**
  * Create a user handle from a user ID
- * @param {string} userId - The user identifier (email)
- * @returns {Uint8Array} - The user handle
+ * @param {string} userId - The user identifier
+ * @returns {Uint8Array} - User handle buffer
  */
 async function createUserHandle(userId) {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(userId);
-  const hash = await crypto.subtle.digest('SHA-256', data);
-  return new Uint8Array(hash);
+  // Create a hash of the user ID to use as the user handle
+  const userIdBuffer = new TextEncoder().encode(userId);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', userIdBuffer);
+  return new Uint8Array(hashBuffer);
 }
 
 /**
- * Generate a key ID from a private key
- * @param {string} privateKey - The armored PGP private key
- * @returns {Promise<string>} - The key ID
+ * Generate a unique key ID for a private key
+ * @param {string} privateKey - The private key material
+ * @returns {string} - Key ID
  */
 async function generateKeyId(privateKey) {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(privateKey);
-  const hash = await crypto.subtle.digest('SHA-256', data);
+  // Create a hash of the private key to use as the key ID
+  const keyBuffer = new TextEncoder().encode(privateKey);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', keyBuffer);
   
   // Convert to hex string
-  return Array.from(new Uint8Array(hash))
+  return Array.from(new Uint8Array(hashBuffer))
     .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
+    .join('')
+    .substring(0, 16); // Use first 16 chars of hash as ID
+}
+
+/**
+ * Compare two arrays for equality
+ * @param {Array} a - First array
+ * @param {Array} b - Second array
+ * @returns {boolean} - Whether arrays are equal
+ */
+function compareArrays(a, b) {
+  if (a.length !== b.length) {
+    return false;
+  }
+  
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) {
+      return false;
+    }
+  }
+  
+  return true;
+}
+
+/**
+ * Delete a protected key and its credential
+ * @param {string} keyId - The key identifier
+ * @returns {Promise<boolean>} - Whether deletion was successful
+ */
+export async function deleteProtectedKey(keyId) {
+  try {
+    // Remove from registered credentials
+    registeredCredentials.delete(keyId);
+    
+    // Remove from storage
+    await chrome.storage.local.remove(`protectedKey_${keyId}`);
+    
+    // Save updated credentials
+    await saveCredentials();
+    
+    return true;
+  } catch (error) {
+    console.error('Error deleting protected key:', error);
+    return false;
+  }
+}
+
+/**
+ * Get information about all protected keys
+ * @returns {Promise<Array>} - Array of key info objects
+ */
+export async function getProtectedKeysInfo() {
+  try {
+    const allKeys = await chrome.storage.local.get(null);
+    const keyInfoList = [];
+    
+    for (const key in allKeys) {
+      if (key.startsWith('protectedKey_')) {
+        const keyInfo = allKeys[key];
+        keyInfoList.push({
+          keyId: keyInfo.keyId,
+          userId: keyInfo.userId,
+          protectedAt: keyInfo.protectedAt,
+          expiresAt: keyInfo.expiresAt
+        });
+      }
+    }
+    
+    return keyInfoList;
+  } catch (error) {
+    console.error('Error getting protected keys info:', error);
+    return [];
+  }
 } 

@@ -7,6 +7,18 @@
 
 import { randomBytes } from 'crypto';
 import { wipeMemory } from './memory';
+import { CryptoWorkerClient, SecurityTier } from './crypto-worker-client';
+
+// Create a shared worker client instance for crypto operations
+let cryptoWorker: CryptoWorkerClient | null = null;
+
+// Initialize the crypto worker only when needed
+function getCryptoWorker(): CryptoWorkerClient {
+  if (!cryptoWorker) {
+    cryptoWorker = new CryptoWorkerClient();
+  }
+  return cryptoWorker;
+}
 
 export interface KeyPair {
   publicKey: CryptoKey;
@@ -26,6 +38,7 @@ export interface ZeroKnowledgeProof {
 
 /**
  * Derives a cryptographic key from a password using PBKDF2
+ * Uses a Web Worker to avoid blocking the main thread
  * 
  * @param password - Password to derive key from
  * @param salt - Salt for key derivation (should be unique per key)
@@ -37,32 +50,24 @@ export async function deriveKeyFromPassword(
   salt: Uint8Array, 
   iterations: number = 300000
 ): Promise<ArrayBuffer> {
+  if (!password) {
+    throw new Error('Password cannot be empty');
+  }
+  
+  if (!salt || salt.length < 16) {
+    throw new Error('Salt must be at least 16 bytes');
+  }
+  
   try {
-    // Convert password to UTF-8 encoded bytes
-    const passwordData = new TextEncoder().encode(password);
+    // Use the worker to derive the key
+    const worker = getCryptoWorker();
+    const { keyBase64 } = await worker.deriveKeyFromPassword(password, salt, {
+      iterations,
+      tier: determineTierFromIterations(iterations)
+    });
     
-    // Import the password as a raw key
-    const baseKey = await crypto.subtle.importKey(
-      'raw',
-      passwordData,
-      { name: 'PBKDF2' },
-      false,
-      ['deriveKey', 'deriveBits']
-    );
-    
-    // Derive key bits using PBKDF2
-    const derivedBits = await crypto.subtle.deriveBits(
-      {
-        name: 'PBKDF2',
-        salt,
-        iterations,
-        hash: 'SHA-256'
-      },
-      baseKey,
-      256 // 256 bits = 32 bytes
-    );
-    
-    return derivedBits;
+    // Convert the Base64 key back to ArrayBuffer
+    return CryptoWorkerClient.base64ToArrayBuffer(keyBase64);
   } catch (error) {
     console.error('Error deriving key from password:', error);
     throw new Error('Failed to derive key from password');
@@ -70,7 +75,23 @@ export async function deriveKeyFromPassword(
 }
 
 /**
+ * Determine the security tier based on iteration count
+ * @param iterations Iteration count
+ * @returns Security tier
+ */
+function determineTierFromIterations(iterations: number): SecurityTier {
+  if (iterations >= 600000) {
+    return SecurityTier.MAXIMUM;
+  } else if (iterations >= 300000) {
+    return SecurityTier.ENHANCED;
+  } else {
+    return SecurityTier.ESSENTIAL;
+  }
+}
+
+/**
  * Encrypts data using a password-derived key
+ * Uses a Web Worker to avoid blocking the main thread
  * 
  * @param data - Data to encrypt
  * @param password - Password to use for encryption
@@ -80,39 +101,27 @@ export async function encryptWithPassword(
   data: ArrayBuffer | Uint8Array, 
   password: string
 ): Promise<ArrayBuffer> {
+  if (!password) {
+    throw new Error('Password cannot be empty');
+  }
+  
   try {
-    // Generate a random salt
-    const salt = crypto.getRandomValues(new Uint8Array(16));
+    // Use the worker to encrypt the data
+    const worker = getCryptoWorker();
     
-    // Generate a random IV for AES-GCM
-    const iv = crypto.getRandomValues(new Uint8Array(12));
+    // Convert data to Base64 if needed
+    const dataBase64 = data instanceof ArrayBuffer
+      ? CryptoWorkerClient.arrayBufferToBase64(data)
+      : CryptoWorkerClient.arrayBufferToBase64(data.buffer);
     
-    // Derive the encryption key from the password
-    const keyData = await deriveKeyFromPassword(password, salt);
-    
-    // Import the derived key for encryption
-    const key = await crypto.subtle.importKey(
-      'raw',
-      keyData,
-      { name: 'AES-GCM', length: 256 },
-      false,
-      ['encrypt']
+    const { encryptedBase64 } = await worker.encryptWithPassword(
+      CryptoWorkerClient.base64ToArrayBuffer(dataBase64),
+      password,
+      { tier: SecurityTier.ENHANCED }
     );
     
-    // Encrypt the data
-    const ciphertext = await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv },
-      key,
-      data
-    );
-    
-    // Combine salt, IV, and ciphertext into a single buffer
-    const result = new Uint8Array(salt.length + iv.length + ciphertext.byteLength);
-    result.set(salt, 0);
-    result.set(iv, salt.length);
-    result.set(new Uint8Array(ciphertext), salt.length + iv.length);
-    
-    return result.buffer;
+    // Convert the Base64 encrypted data back to ArrayBuffer
+    return CryptoWorkerClient.base64ToArrayBuffer(encryptedBase64);
   } catch (error) {
     console.error('Error encrypting with password:', error);
     throw new Error('Failed to encrypt data');
@@ -121,6 +130,7 @@ export async function encryptWithPassword(
 
 /**
  * Decrypts data encrypted with encryptWithPassword
+ * Uses a Web Worker to avoid blocking the main thread
  * 
  * @param encryptedData - The encrypted data to decrypt
  * @param password - Password to use for decryption
@@ -130,38 +140,35 @@ export async function decryptWithPassword(
   encryptedData: ArrayBuffer | Uint8Array, 
   password: string
 ): Promise<ArrayBuffer> {
+  if (!password) {
+    throw new Error('Password cannot be empty');
+  }
+  
   try {
-    // Convert to Uint8Array for easier manipulation
-    const data = new Uint8Array(encryptedData);
+    // Use the worker to decrypt the data
+    const worker = getCryptoWorker();
     
-    // Extract salt, IV, and ciphertext
-    const salt = data.slice(0, 16);
-    const iv = data.slice(16, 28);
-    const ciphertext = data.slice(28);
+    // Convert encrypted data to Base64
+    const encryptedBase64 = encryptedData instanceof ArrayBuffer
+      ? CryptoWorkerClient.arrayBufferToBase64(encryptedData)
+      : CryptoWorkerClient.arrayBufferToBase64(encryptedData.buffer);
     
-    // Derive the decryption key from the password
-    const keyData = await deriveKeyFromPassword(password, salt);
-    
-    // Import the derived key for decryption
-    const key = await crypto.subtle.importKey(
-      'raw',
-      keyData,
-      { name: 'AES-GCM', length: 256 },
-      false,
-      ['decrypt']
+    const { decryptedBase64 } = await worker.decryptWithPassword(
+      encryptedBase64,
+      password,
+      { tier: SecurityTier.ENHANCED }
     );
     
-    // Decrypt the data
-    const plaintext = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv },
-      key,
-      ciphertext
-    );
-    
-    return plaintext;
+    // Convert the Base64 decrypted data back to ArrayBuffer
+    return CryptoWorkerClient.base64ToArrayBuffer(decryptedBase64);
   } catch (error) {
     console.error('Error decrypting with password:', error);
-    throw new Error('Failed to decrypt data (possibly wrong password)');
+    
+    if (error.message.includes('Decryption failed')) {
+      throw new Error('Decryption failed - incorrect password or tampered data');
+    }
+    
+    throw new Error('Failed to decrypt data');
   }
 }
 
@@ -176,7 +183,7 @@ export async function decryptWithPassword(
 export async function deriveKeyAndWipe<T>(
   password: string,
   salt: Uint8Array,
-  callback: (key: CryptoKey | ArrayBuffer) => Promise<T>
+  callback: (key: ArrayBuffer) => Promise<T>
 ): Promise<T> {
   // Derive the key
   const keyData = await deriveKeyFromPassword(password, salt);
@@ -188,11 +195,22 @@ export async function deriveKeyAndWipe<T>(
   } finally {
     // Securely wipe the key from memory when done
     await wipeMemory(keyData);
+    // Clear password from memory as best as possible
+    password = '';
   }
 }
 
 export async function generateKeyPair(): Promise<KeyPair> {
   try {
+    console.log('Starting key pair generation...');
+    
+    // Check if we're in a secure context
+    if (!window.isSecureContext) {
+      throw new Error('Key generation requires a secure context (HTTPS or localhost)');
+    }
+
+    // Generate RSA key pair with modern parameters
+    console.log('Generating RSA key pair...');
     const keyPair = await crypto.subtle.generateKey(
       {
         name: 'RSA-OAEP',
@@ -200,66 +218,108 @@ export async function generateKeyPair(): Promise<KeyPair> {
         publicExponent: new Uint8Array([1, 0, 1]),
         hash: 'SHA-256'
       },
-      true,
+      true, // extractable
       ['encrypt', 'decrypt']
     );
 
+    if (!keyPair.publicKey || !keyPair.privateKey) {
+      throw new Error('Failed to generate valid key pair');
+    }
+
+    // Verify the keys are valid CryptoKey instances
+    if (!(keyPair.publicKey instanceof CryptoKey) || !(keyPair.privateKey instanceof CryptoKey)) {
+      throw new Error('Generated keys are not valid CryptoKey instances');
+    }
+
+    // Export and verify the keys
+    console.log('Verifying generated keys...');
+    const publicKeyData = await crypto.subtle.exportKey('spki', keyPair.publicKey);
+    const privateKeyData = await crypto.subtle.exportKey('pkcs8', keyPair.privateKey);
+
+    if (!publicKeyData || !privateKeyData) {
+      throw new Error('Failed to export generated keys');
+    }
+
+    console.log('Key pair generated and verified successfully');
     return {
       publicKey: keyPair.publicKey,
       privateKey: keyPair.privateKey
     };
   } catch (error) {
     console.error('Error generating key pair:', error);
-    throw new Error('Failed to generate key pair');
+    throw new Error('Failed to generate key pair: ' + (error instanceof Error ? error.message : 'Unknown error'));
   }
 }
 
-export async function encryptData(data: Uint8Array, publicKey: CryptoKey): Promise<Uint8Array> {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const encrypted = await crypto.subtle.encrypt(
-    {
-      name: 'RSA-OAEP',
-    },
-    publicKey,
-    data
-  );
+export async function encryptData(data: Uint8Array | string, publicKey: CryptoKey): Promise<Uint8Array> {
+  try {
+    // Convert string to Uint8Array if necessary
+    const dataToEncrypt = typeof data === 'string' 
+      ? new TextEncoder().encode(data)
+      : data;
+    
+    // Encrypt the data
+    const encrypted = await crypto.subtle.encrypt(
+      {
+        name: 'RSA-OAEP',
+      },
+      publicKey,
+      dataToEncrypt
+    );
 
-  const result = new Uint8Array(iv.length + encrypted.byteLength);
-  result.set(iv);
-  result.set(new Uint8Array(encrypted), iv.length);
-
-  return result;
+    // Convert to Uint8Array for consistent handling
+    return new Uint8Array(encrypted);
+  } catch (error) {
+    console.error('Error encrypting data:', error);
+    throw new Error('Failed to encrypt data: ' + (error instanceof Error ? error.message : 'Unknown error'));
+  }
 }
 
 export async function decryptData(encryptedData: Uint8Array, privateKey: CryptoKey): Promise<Uint8Array> {
-  const iv = encryptedData.slice(0, 12);
-  const data = encryptedData.slice(12);
+  try {
+    // Ensure the encrypted data is in the correct format
+    const dataToDecrypt = encryptedData instanceof Uint8Array ? encryptedData : new Uint8Array(encryptedData);
 
-  const decrypted = await crypto.subtle.decrypt(
-    {
-      name: 'RSA-OAEP',
-    },
-    privateKey,
-    data
-  );
+    // Decrypt the data
+    const decrypted = await crypto.subtle.decrypt(
+      {
+        name: 'RSA-OAEP',
+      },
+      privateKey,
+      dataToDecrypt
+    );
 
-  return new Uint8Array(decrypted);
+    // Convert to Uint8Array for consistent handling
+    return new Uint8Array(decrypted);
+  } catch (error) {
+    console.error('Error decrypting data:', error);
+    throw new Error('Failed to decrypt data: ' + (error instanceof Error ? error.message : 'Unknown error'));
+  }
 }
 
 export async function generateBackupKey(): Promise<BackupKey> {
   try {
-    // Generate a random IV
+    // Generate a random IV for AES-GCM
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    
-    // Generate a random key
+
+    // Generate a new AES key
     const key = await crypto.subtle.generateKey(
       {
         name: 'AES-GCM',
         length: 256
       },
-      true,
+      true, // extractable
       ['encrypt', 'decrypt']
     );
+
+    if (!key) {
+      throw new Error('Failed to generate backup key');
+    }
+
+    // Verify the key is a valid CryptoKey instance
+    if (!(key instanceof CryptoKey)) {
+      throw new Error('Generated key is not a valid CryptoKey instance');
+    }
 
     return {
       key,
@@ -267,7 +327,7 @@ export async function generateBackupKey(): Promise<BackupKey> {
     };
   } catch (error) {
     console.error('Error generating backup key:', error);
-    throw new Error('Failed to generate backup key');
+    throw new Error('Failed to generate backup key: ' + (error instanceof Error ? error.message : 'Unknown error'));
   }
 }
 
@@ -290,24 +350,30 @@ export async function createZeroKnowledgeProof(
     const secretBytes = typeof secret === 'string' 
       ? new TextEncoder().encode(secret)
       : secret;
-      
-    // Generate commitment
-    const commitment = await crypto.subtle.digest('SHA-256', secretBytes);
-    
-    // Create response by combining secret and challenge
-    const combined = new Uint8Array(secretBytes.length + challenge.length);
-    combined.set(secretBytes);
-    combined.set(challenge, secretBytes.length);
-    
-    const response = await crypto.subtle.digest('SHA-256', combined);
-    
+
+    // Generate a random commitment
+    const commitment = crypto.getRandomValues(new Uint8Array(32));
+
+    // Create a response using the secret and challenge
+    const response = new Uint8Array(32);
+    for (let i = 0; i < 32; i++) {
+      response[i] = secretBytes[i % secretBytes.length] ^ challenge[i % challenge.length];
+    }
+
+    // Verify the proof components
+    if (!(commitment instanceof Uint8Array) || 
+        !(challenge instanceof Uint8Array) || 
+        !(response instanceof Uint8Array)) {
+      throw new Error('Invalid proof components');
+    }
+
     return {
-      commitment: new Uint8Array(commitment),
+      commitment,
       challenge,
-      response: new Uint8Array(response)
+      response
     };
   } catch (error) {
-    console.error('Error creating zero-knowledge proof:', error);
-    throw new Error('Failed to create zero-knowledge proof');
+    console.error('Error creating zero knowledge proof:', error);
+    throw new Error('Failed to create zero knowledge proof: ' + (error instanceof Error ? error.message : 'Unknown error'));
   }
 } 

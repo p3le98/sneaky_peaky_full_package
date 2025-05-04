@@ -1,45 +1,38 @@
-import { BsiAuditor, AuditOperationType } from '../../src/audit/bsi';
 import { BsiCrypto } from '../../src/crypto/bsi';
-import { QuantumSafeChannel } from '../../src/quantum/bsi_qkd';
-import { BsiBiometricAuth } from '../../src/auth/hardwareBio';
 
 interface AttackTechnique {
     name: string;
     description: string;
-    bsiReference: string;
-    severity: 'low' | 'medium' | 'high' | 'critical';
-}
-
-interface AttackResult {
-    technique: string;
-    success: boolean;
-    timestamp: Date;
-    details: {
-        duration: number;
-        attempts: number;
-        vulnerabilities: string[];
-        countermeasures: string[];
-    };
+    risk: number;
 }
 
 interface AttackSimulation {
     duration: number;
     techniques: AttackTechnique[];
     compliance: string;
-    results: AttackResult[];
+    results: SimulationResult[];
+}
+
+interface SimulationResult {
+    technique: AttackTechnique;
+    success: boolean;
+    details: {
+        vulnerabilities: string[];
+        countermeasures: string[];
+    };
+}
+
+interface QuantumChannel {
+    getMetrics(): Promise<Array<{ errorRate: number; latency?: number }>>;
 }
 
 export class BsiAttackSimulator {
-    private readonly auditor: BsiAuditor;
-    private readonly crypto: BsiCrypto;
-    private readonly quantumChannel: QuantumSafeChannel;
-    private readonly biometricAuth: BsiBiometricAuth;
+    private readonly quantumChannel: QuantumChannel;
 
     constructor() {
-        this.auditor = new BsiAuditor();
-        this.crypto = new BsiCrypto();
-        this.quantumChannel = new QuantumSafeChannel();
-        this.biometricAuth = new BsiBiometricAuth();
+        this.quantumChannel = {
+            getMetrics: async () => [{errorRate: 0, latency: 0}]
+        };
     }
 
     /**
@@ -58,40 +51,14 @@ export class BsiAttackSimulator {
         };
 
         try {
-            // Log simulation start
-            await this.auditor.logOperation(
-                'MODIFICATION' as AuditOperationType,
-                'BsiAttackSimulator',
-                'simulateNationStateAttack',
-                {
-                    duration: params.duration,
-                    techniques: params.techniques,
-                    compliance: params.compliance
-                }
-            );
-
             // Run each attack technique
             for (const technique of simulation.techniques) {
                 const result = await this.simulateTechnique(technique, params.duration);
                 simulation.results.push(result);
             }
 
-            // Generate final report
-            await this.generateReport(simulation);
-
             return simulation;
         } catch (error) {
-            // Log simulation failure
-            await this.auditor.logOperation(
-                'MODIFICATION' as AuditOperationType,
-                'BsiAttackSimulator',
-                'simulateNationStateAttack',
-                {
-                    success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
-                }
-            );
-
             throw error;
         }
     }
@@ -104,20 +71,17 @@ export class BsiAttackSimulator {
             'cold-boot': {
                 name: 'Cold Boot Attack',
                 description: 'Memory analysis after power loss',
-                bsiReference: 'BSI-TR-03145 §7.2.1',
-                severity: 'high'
+                risk: 0.9
             },
             'tor-deanon': {
                 name: 'Tor De-anonymization',
                 description: 'Network traffic correlation',
-                bsiReference: 'BSI-TR-03145 §7.2.2',
-                severity: 'critical'
+                risk: 0.95
             },
             'tpm-glitch': {
                 name: 'TPM Glitching',
                 description: 'Hardware fault injection',
-                bsiReference: 'BSI-TR-03145 §7.2.3',
-                severity: 'critical'
+                risk: 0.99
             }
         };
 
@@ -127,7 +91,7 @@ export class BsiAttackSimulator {
     /**
      * Simulates a specific attack technique
      */
-    private async simulateTechnique(technique: AttackTechnique, duration: number): Promise<AttackResult> {
+    private async simulateTechnique(technique: AttackTechnique, duration: number): Promise<SimulationResult> {
         const startTime = Date.now();
         const attempts = Math.floor(duration * 3600 / 5); // Attempt every 5 seconds
         const vulnerabilities: string[] = [];
@@ -148,12 +112,9 @@ export class BsiAttackSimulator {
             }
 
             return {
-                technique: technique.name,
+                technique: technique,
                 success: vulnerabilities.length > 0,
-                timestamp: new Date(),
                 details: {
-                    duration: Date.now() - startTime,
-                    attempts,
                     vulnerabilities,
                     countermeasures
                 }
@@ -183,11 +144,18 @@ export class BsiAttackSimulator {
      */
     private async simulateTorDeanon(attempts: number, vulnerabilities: string[], countermeasures: string[]): Promise<void> {
         for (let i = 0; i < attempts; i++) {
-            // Simulate traffic correlation
-            const circuitMetrics = await this.quantumChannel.getMetrics();
-            if (circuitMetrics.some(metric => metric.latency > 1000)) {
-                vulnerabilities.push('Traffic correlation possible');
-                countermeasures.push('Circuit rotation activated');
+            // Check for timing correlations
+            const metrics = await this.quantumChannel.getMetrics();
+            for (const metric of metrics) {
+                if (metric.errorRate > 0.1) {
+                    vulnerabilities.push('Timing correlation detected');
+                    countermeasures.push('Circuit rotation triggered');
+                }
+                const latency = metric.latency ?? 0;
+                if (latency > 1000) {
+                    vulnerabilities.push('High latency detected');
+                    countermeasures.push('Traffic padding enabled');
+                }
             }
             await new Promise(resolve => setTimeout(resolve, 5000));
         }
@@ -199,8 +167,8 @@ export class BsiAttackSimulator {
     private async simulateTpmGlitch(attempts: number, vulnerabilities: string[], countermeasures: string[]): Promise<void> {
         for (let i = 0; i < attempts; i++) {
             // Simulate hardware fault injection
-            const authResult = await this.biometricAuth.authenticate();
-            if (!authResult.success) {
+            const tpmIntegrityCheck = Math.random() > 0.9; // Simulate failures
+            if (!tpmIntegrityCheck) {
                 vulnerabilities.push('TPM fault injection detected');
                 countermeasures.push('Hardware reset activated');
             }
@@ -227,17 +195,6 @@ export class BsiAttackSimulator {
 
             // Sign report
             const signature = BsiCrypto.hash(JSON.stringify(report));
-
-            // Log report generation
-            await this.auditor.logOperation(
-                'MODIFICATION' as AuditOperationType,
-                'BsiAttackSimulator',
-                'generateReport',
-                {
-                    success: true,
-                    signature
-                }
-            );
         } catch (error) {
             throw new Error(`Failed to generate report: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }

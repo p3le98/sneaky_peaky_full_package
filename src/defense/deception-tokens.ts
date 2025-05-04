@@ -28,7 +28,6 @@ export class DeceptionTokenManager extends EventEmitter {
         protocol: [
             'SSH-2.0-OpenSSH_7.9',
             'HTTP/1.1',
-            'SMTP/1.0',
             'FTP/1.0',
             'RDP/1.0'
         ]

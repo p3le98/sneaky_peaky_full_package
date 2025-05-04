@@ -1,0 +1,72 @@
+# Sneaky Peaky - Web Extension Installation Guide
+
+## Installation Instructions
+
+### Google Chrome / Chromium-based browsers (Brave, Opera, Vivaldi)
+1. Download the appropriate tier zip file (Essential, Enhanced, or Maximum) based on your needs
+2. Unzip the extension zip file to a folder on your computer
+3. Open Chrome and navigate to `chrome://extensions/`
+4. Enable "Developer mode" in the top right corner
+5. Click "Load unpacked" and select the folder containing the unzipped extension files
+6. The extension should now appear in your browser toolbar
+
+### Mozilla Firefox
+1. Download the appropriate tier zip file (Essential, Enhanced, or Maximum) based on your needs
+2. Unzip the extension zip file to a folder on your computer
+3. Open Firefox and navigate to `about:debugging#/runtime/this-firefox`
+4. Click "Load Temporary Add-on"
+5. Select any file in the unzipped extension folder (e.g., manifest.json)
+6. The extension will be installed temporarily (until Firefox is restarted)
+
+### Microsoft Edge
+1. Download the appropriate tier zip file (Essential, Enhanced, or Maximum) based on your needs
+2. Unzip the extension zip file to a folder on your computer
+3. Open Edge and navigate to `edge://extensions/`
+4. Turn on "Developer mode" using the toggle on the left sidebar
+5. Click "Load unpacked" and select the folder containing the unzipped extension files
+6. The extension should now appear in your browser toolbar
+
+## Choosing the Right Tier
+
+### Essential Tier (~15-20MB)
+- Core PGP encryption
+- Key management
+- Secure messaging
+- Self-destructing messages
+
+### Enhanced Tier (~25-35MB)
+- All Essential tier features
+- Metadata protection
+- Time variance for sending
+- Offline message capability
+
+### Maximum Tier (~80-100MB)
+- All Enhanced tier features
+- Tor network integration
+- TensorFlow-based traffic analysis
+- Post-quantum cryptography
+- Advanced cryptographic algorithms
+
+## Troubleshooting
+- If the extension doesn't appear, try restarting your browser
+- Make sure all required files are included in the zip file
+- If the extension is smaller than expected (<1MB), it may be missing essential components
+- Check the browser's developer console for any error messages
+
+## Required Files
+The extension package should include:
+- manifest.json
+- popup.html and popup.js
+- background.js and background-core.js
+- icons/ folder with required icons
+- content-scripts/ folder
+- js/ folder with feature modules
+- wasm/ folder with WebAssembly modules
+- workers/ folder with worker scripts
+- lib/ folder with libraries (including openpgp.min.js)
+- styles.css
+
+## Beta Testing Notes
+- This is a beta version for testing purposes
+- Please report any bugs or issues to the development team
+- Provide feedback on functionality, performance, and user experience 

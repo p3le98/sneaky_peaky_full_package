@@ -1,6 +1,6 @@
 import { createHash } from 'crypto';
 import { EventEmitter } from 'events';
-import { MemoryProtection } from '../memory_protection';
+import { MemoryProtection } from '../memory-protection/index';
 
 export class SunsetMechanism extends EventEmitter {
     private static readonly DEFAULT_INTERVAL = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
@@ -13,23 +13,24 @@ export class SunsetMechanism extends EventEmitter {
     private memoryProtection: MemoryProtection;
     private isActive: boolean;
     private authorizationKey: Buffer | null;
+    private heartbeatInterval: NodeJS.Timeout | null;
 
     constructor(interval: number = SunsetMechanism.DEFAULT_INTERVAL) {
         super();
         this.interval = interval;
         this.lastHeartbeat = Date.now();
-        this.memoryProtection = MemoryProtection.getInstance();
+        this.memoryProtection = new MemoryProtection();
         this.isActive = true;
         this.authorizationKey = null;
+        this.heartbeatInterval = null;
     }
 
     public async initialize(): Promise<void> {
-        await this.memoryProtection.initialize();
         this.startHeartbeatMonitor();
     }
 
     private startHeartbeatMonitor(): void {
-        setInterval(() => this.checkHeartbeat(), this.interval);
+        this.heartbeatInterval = setInterval(() => this.checkHeartbeat(), this.interval);
     }
 
     private async checkHeartbeat(): Promise<void> {
@@ -85,8 +86,8 @@ export class SunsetMechanism extends EventEmitter {
             reason: 'heartbeat_timeout'
         });
 
-        // Zeroize protected memory
-        await this.memoryProtection.zeroizeAll();
+        // Zero all protected memory
+        this.memoryProtection.zeroize();
 
         // Clear stored data
         localStorage.removeItem(SunsetMechanism.HEARTBEAT_KEY);
@@ -112,5 +113,26 @@ export class SunsetMechanism extends EventEmitter {
             timeSinceLastHeartbeat: Date.now() - this.lastHeartbeat,
             interval: this.interval
         };
+    }
+
+    async initializeSunsetProtection(): Promise<void> {
+        // Initialize other security components
+        // ... existing code ...
+    }
+
+    async startHeartbeat(): Promise<void> {
+        try {
+            // Check if sunset mechanism is already running
+            if (this.heartbeatInterval) {
+                return;
+            }
+
+            // ... existing code ...
+
+            this.emit('heartbeat:started');
+        } catch (error) {
+            this.emit('error', error);
+            throw error;
+        }
     }
 } 

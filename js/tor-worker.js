@@ -9,13 +9,6 @@
 const wasmModules = {};
 const circuits = new Map();
 
-// Track memory usage
-let memoryUsage = {
-  wasmHeapUsed: 0,
-  peakMemory: 0,
-  totalAllocations: 0
-};
-
 /**
  * Load a WASM module
  * @param {string} moduleName - Name of the module to load
@@ -27,29 +20,46 @@ async function loadWasmModule(moduleName) {
   }
   
   try {
-    // In the real implementation, this would load WebAssembly modules
-    // For this example, we're using a mock implementation
-    const module = {
-      name: moduleName,
-      memory: new WebAssembly.Memory({ initial: 10, maximum: 100 }),
-      exports: {}
+    // Create WebAssembly memory
+    const memory = new WebAssembly.Memory({
+      initial: 16,
+      maximum: 100,
+      shared: false
+    });
+    
+    // Fetch and compile the WASM module
+    const response = await fetch(`../wasm/${moduleName}.wasm`);
+    const buffer = await response.arrayBuffer();
+    
+    // Define imports for the WASM module
+    const imports = {
+      env: {
+        memory,
+        abort: (msg, file, line, column) => {
+          console.error(`WASM abort: ${msg}:${file}:${line}:${column}`);
+        },
+        now: () => Date.now(),
+        random: () => Math.random(),
+        // Cryptographic functions if needed
+        crypto_random_bytes: (ptr, len) => {
+          const buffer = new Uint8Array(memory.buffer, ptr, len);
+          crypto.getRandomValues(buffer);
+        }
+      }
     };
     
-    // Add mock exports based on module type
-    if (moduleName === 'tor_crypto') {
-      module.exports.encrypt = (data) => new Uint8Array(data.length);
-      module.exports.decrypt = (data) => new Uint8Array(data.length);
-      module.exports.generateKeys = () => ({ publicKey: new Uint8Array(32), privateKey: new Uint8Array(32) });
-    } else if (moduleName === 'circuit_builder') {
-      module.exports.buildCircuit = () => ({ circuitId: crypto.randomUUID() });
-      module.exports.sendData = () => true;
-      module.exports.closeCircuit = () => true;
-    }
+    // Instantiate the WASM module
+    const result = await WebAssembly.instantiate(buffer, imports);
+    const instance = result.instance;
     
-    wasmModules[moduleName] = module;
-    updateMemoryUsage(1024 * 1024); // Simulate 1MB memory usage per module
+    // Store the module with its exports
+    wasmModules[moduleName] = {
+      memory,
+      exports: instance.exports,
+      instance
+    };
     
-    return module;
+    return wasmModules[moduleName];
   } catch (error) {
     console.error(`Worker: Failed to load WASM module ${moduleName}:`, error);
     throw error;
@@ -57,21 +67,8 @@ async function loadWasmModule(moduleName) {
 }
 
 /**
- * Update memory usage statistics
- * @param {number} bytesUsed - Current bytes used
- */
-function updateMemoryUsage(bytesUsed) {
-  memoryUsage.wasmHeapUsed = bytesUsed;
-  memoryUsage.totalAllocations++;
-  
-  if (bytesUsed > memoryUsage.peakMemory) {
-    memoryUsage.peakMemory = bytesUsed;
-  }
-}
-
-/**
  * Create a new Tor circuit
- * @param {Object} params - Circuit parameters
+ * @param {Object} params - Circuit parameters including transportType and bridgeInfo
  * @returns {Promise<Object>} - Circuit information
  */
 async function createCircuit(params) {
@@ -80,31 +77,56 @@ async function createCircuit(params) {
     const cryptoModule = await loadWasmModule('tor_crypto');
     const circuitModule = await loadWasmModule('circuit_builder');
     
+    // Parse parameters
+    const { transportType, entryNodes, middleNodes, exitNodes, bridgeInfo } = params;
+    
+    // Get function pointers from WASM modules
+    const { createTorCircuit, allocateCircuitMemory, getNodeList } = circuitModule.exports;
+    const { generateCircuitKeys } = cryptoModule.exports;
+    
+    // Allocate memory for circuit
+    const circuitPtr = allocateCircuitMemory();
+    if (!circuitPtr) {
+      throw new Error('Failed to allocate circuit memory');
+    }
+    
     // Generate keys for the circuit
-    const keys = cryptoModule.exports.generateKeys();
+    const keyPtr = generateCircuitKeys();
+    if (!keyPtr) {
+      throw new Error('Failed to generate circuit keys');
+    }
     
-    // Build the circuit
-    const result = circuitModule.exports.buildCircuit();
-    const circuitId = result.circuitId;
+    // Configure transport type (1=direct, 2=meek, 3=snowflake, 4=bridge)
+    let transportTypeCode = 1; // direct by default
+    switch(transportType) {
+      case 'meek': transportTypeCode = 2; break;
+      case 'snowflake': transportTypeCode = 3; break;
+      case 'bridge': transportTypeCode = 4; break;
+    }
     
-    // Create a simulated circuit with 3 nodes
-    const nodes = [
-      { id: 'node1', address: '1.2.3.4', role: 'guard' },
-      { id: 'node2', address: '2.3.4.5', role: 'middle' },
-      { id: 'node3', address: '3.4.5.6', role: 'exit' }
-    ];
+    // Create the circuit
+    const circuitId = createTorCircuit(circuitPtr, keyPtr, transportTypeCode);
+    if (!circuitId) {
+      throw new Error('Failed to create Tor circuit');
+    }
+    
+    // Get node information
+    const nodesPtr = getNodeList(circuitPtr);
+    
+    // Parse node information from memory
+    const nodes = parseNodeList(nodesPtr, circuitModule.memory);
     
     // Store circuit information
     circuits.set(circuitId, {
       id: circuitId,
-      keys,
+      ptr: circuitPtr,
+      keyPtr: keyPtr,
       params,
       nodes,
       createdAt: Date.now(),
-      messageCount: 0
+      messageCount: 0,
+      transportType
     });
-    
-    updateMemoryUsage(2 * 1024 * 1024); // Simulate 2MB memory usage per circuit
     
     return {
       success: true,
@@ -118,6 +140,56 @@ async function createCircuit(params) {
       error: error.message
     };
   }
+}
+
+/**
+ * Parse node list from memory buffer
+ * @param {number} nodesPtr - Pointer to node list
+ * @param {WebAssembly.Memory} memory - WebAssembly memory
+ * @returns {Array} - Array of node objects
+ */
+function parseNodeList(nodesPtr, memory) {
+  // Node structure in memory:
+  // - id: 32 bytes (null-terminated string)
+  // - address: 16 bytes (null-terminated string)
+  // - fingerprint: 20 bytes
+  // - role: 1 byte (1=guard, 2=middle, 3=exit)
+  // Total: 69 bytes per node
+  
+  const roles = ['unknown', 'guard', 'middle', 'exit'];
+  const nodeSize = 69;
+  const numNodes = 3; // Typical Tor circuit has 3 nodes
+  
+  const nodes = [];
+  const view = new DataView(memory.buffer);
+  
+  for (let i = 0; i < numNodes; i++) {
+    const nodePtr = nodesPtr + (i * nodeSize);
+    
+    // Read ID (32 bytes)
+    const idBytes = new Uint8Array(memory.buffer, nodePtr, 32);
+    const idLength = idBytes.findIndex(b => b === 0);
+    const id = new TextDecoder().decode(idBytes.slice(0, idLength !== -1 ? idLength : 32));
+    
+    // Read address (16 bytes)
+    const addrBytes = new Uint8Array(memory.buffer, nodePtr + 32, 16);
+    const addrLength = addrBytes.findIndex(b => b === 0);
+    const address = new TextDecoder().decode(addrBytes.slice(0, addrLength !== -1 ? addrLength : 16));
+    
+    // Read fingerprint (20 bytes)
+    const fingerprintBytes = new Uint8Array(memory.buffer, nodePtr + 48, 20);
+    const fingerprint = Array.from(fingerprintBytes)
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+    
+    // Read role (1 byte)
+    const roleCode = view.getUint8(nodePtr + 68);
+    const role = roles[roleCode] || 'unknown';
+    
+    nodes.push({ id, address, fingerprint, role });
+  }
+  
+  return nodes;
 }
 
 /**
@@ -136,15 +208,24 @@ async function closeCircuit(params) {
       };
     }
     
-    // Close the circuit
+    const circuit = circuits.get(circuitId);
+    
+    // Load circuit module
     const circuitModule = await loadWasmModule('circuit_builder');
-    circuitModule.exports.closeCircuit();
+    const { destroyTorCircuit, freeCircuitMemory } = circuitModule.exports;
+    
+    // Close the circuit
+    destroyTorCircuit(circuit.ptr);
+    
+    // Free allocated memory
+    freeCircuitMemory(circuit.ptr);
+    
+    // Free key memory from crypto module
+    const cryptoModule = await loadWasmModule('tor_crypto');
+    cryptoModule.exports.freeCircuitKeys(circuit.keyPtr);
     
     // Remove circuit from our map
     circuits.delete(circuitId);
-    
-    // Simulate memory cleanup
-    updateMemoryUsage(memoryUsage.wasmHeapUsed - 2 * 1024 * 1024);
     
     return {
       success: true
@@ -180,18 +261,35 @@ async function sendData(params) {
     const cryptoModule = await loadWasmModule('tor_crypto');
     const circuitModule = await loadWasmModule('circuit_builder');
     
+    // Get function pointers
+    const { encryptForCircuit } = cryptoModule.exports;
+    const { sendThroughCircuit } = circuitModule.exports;
+    
+    // Encode data as binary
+    const dataString = JSON.stringify(data);
+    const dataArray = new TextEncoder().encode(dataString);
+    
+    // Allocate memory in WASM for the data
+    const dataPtr = circuitModule.exports.allocateMemory(dataArray.length);
+    
+    // Copy data to WASM memory
+    new Uint8Array(circuitModule.memory.buffer).set(dataArray, dataPtr);
+    
     // Encrypt the data
-    const dataArray = new TextEncoder().encode(JSON.stringify(data));
-    const encrypted = cryptoModule.exports.encrypt(dataArray);
+    const encryptedPtr = encryptForCircuit(circuit.keyPtr, dataPtr, dataArray.length);
     
     // Send through circuit
-    circuitModule.exports.sendData(encrypted);
+    const success = sendThroughCircuit(circuit.ptr, encryptedPtr, dataArray.length);
+    
+    // Free allocated memory
+    circuitModule.exports.freeMemory(dataPtr);
+    circuitModule.exports.freeMemory(encryptedPtr);
     
     // Update circuit message count
     circuit.messageCount++;
     
     return {
-      success: true
+      success: !!success
     };
   } catch (error) {
     console.error('Worker: Failed to send data:', error);
@@ -200,14 +298,6 @@ async function sendData(params) {
       error: error.message
     };
   }
-}
-
-/**
- * Get memory usage statistics
- * @returns {Promise<Object>} - Memory usage data
- */
-async function getMemoryUsage() {
-  return memoryUsage;
 }
 
 // Message handler
@@ -228,10 +318,6 @@ self.onmessage = async function(event) {
         
       case 'sendData':
         result = await sendData(data);
-        break;
-        
-      case 'getMemoryUsage':
-        result = await getMemoryUsage();
         break;
         
       default:

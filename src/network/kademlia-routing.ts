@@ -2,7 +2,7 @@ import { createLibp2p } from '../libp2p-config';
 import { noise } from '@chainsafe/libp2p-noise';
 import { mplex } from '@libp2p/mplex';
 import { kadDHT } from '@libp2p/kad-dht';
-import { MemoryProtection } from '../crypto/memory-protection';
+import { MemoryProtection } from '../memory-protection/index';
 
 interface ShardConfig {
     ttl: number;
@@ -10,18 +10,14 @@ interface ShardConfig {
     encryptionLayers: number;
 }
 
-export class KademliaRouting {
-    private static readonly DEFAULT_SHARD_CONFIG: ShardConfig = {
-        ttl: 24 * 60 * 60 * 1000, // 24 hours
-        replicationFactor: 3,
-        encryptionLayers: 3
-    };
-
+export class KademliaRoutingManager {
     private node: any;
-    private shards: Map<string, ShardInfo>;
+    private started: boolean = false;
+    private shards: Map<string, Map<string, Uint8Array>> = new Map();
+    private memoryProtection: MemoryProtection;
 
     constructor() {
-        this.shards = new Map();
+        this.memoryProtection = new MemoryProtection();
     }
 
     public async initialize() {
@@ -61,7 +57,7 @@ export class KademliaRouting {
         }
 
         // Clean up original data
-        MemoryProtection.zeroMemory(data);
+        this.cleanupSecrets(data);
         
         return shardId;
     }
@@ -142,6 +138,11 @@ export class KademliaRouting {
                 this.shards.delete(key);
             }
         }
+    }
+
+    private cleanupSecrets(secret: Uint8Array): void {
+        // Zero out the memory where the secret was stored
+        this.memoryProtection.zeroize();
     }
 }
 

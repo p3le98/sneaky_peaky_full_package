@@ -28,7 +28,10 @@ export enum RecoveryAction {
   REGENERATE = 'regenerate',     // Regenerate keys or credentials
   RECONFIGURE = 'reconfigure',   // Reconfigure the application
   RESTART = 'restart',           // Restart the application
-  CONTACT_SUPPORT = 'contact'    // Contact support
+  CONTACT_SUPPORT = 'contact',   // Contact support
+  BACKUP_RESTORE = 'backup',     // Restore from backup
+  RECOVERY_TOKEN = 'token',      // Use recovery token
+  SHARD_RECOVERY = 'shards'      // Use key shards for recovery
 }
 
 /**
@@ -155,6 +158,48 @@ export const ERROR_MAP: Record<string, ErrorInfo> = {
     userMessage: 'An unexpected error occurred. Please try again later.',
     severity: ErrorSeverity.ERROR,
     recovery: RecoveryAction.CONTACT_SUPPORT
+  },
+
+  // Key recovery errors
+  'ERR_RECOVERY_ATTEMPTS_EXCEEDED': {
+    userMessage: 'Too many recovery attempts. Please wait 24 hours or contact support.',
+    severity: ErrorSeverity.ERROR,
+    recovery: RecoveryAction.CONTACT_SUPPORT
+  },
+  'ERR_RECOVERY_TOKEN_INVALID': {
+    userMessage: 'Invalid recovery token. Please check your token and try again.',
+    severity: ErrorSeverity.ERROR,
+    recovery: RecoveryAction.RETRY
+  },
+  'ERR_SHARD_INTEGRITY_FAILED': {
+    userMessage: 'Key shard integrity check failed. Some shards may be corrupted.',
+    severity: ErrorSeverity.ERROR,
+    recovery: RecoveryAction.SHARD_RECOVERY
+  },
+  'ERR_BACKUP_INTEGRITY_FAILED': {
+    userMessage: 'Backup integrity check failed. The backup may be corrupted.',
+    severity: ErrorSeverity.ERROR,
+    recovery: RecoveryAction.BACKUP_RESTORE
+  },
+  'ERR_BACKUP_DECRYPTION_FAILED': {
+    userMessage: 'Could not decrypt backup. Please verify your password or encryption key.',
+    severity: ErrorSeverity.ERROR,
+    recovery: RecoveryAction.BACKUP_RESTORE
+  },
+  'ERR_SHARD_THRESHOLD_NOT_MET': {
+    userMessage: 'Not enough valid key shards available for recovery.',
+    severity: ErrorSeverity.ERROR,
+    recovery: RecoveryAction.SHARD_RECOVERY
+  },
+  'ERR_RECOVERY_TIMEOUT': {
+    userMessage: 'Recovery operation timed out. Please try again.',
+    severity: ErrorSeverity.WARNING,
+    recovery: RecoveryAction.RETRY
+  },
+  'ERR_RECOVERY_IN_PROGRESS': {
+    userMessage: 'Another recovery operation is in progress. Please wait.',
+    severity: ErrorSeverity.INFO,
+    recovery: RecoveryAction.NONE
   }
 };
 

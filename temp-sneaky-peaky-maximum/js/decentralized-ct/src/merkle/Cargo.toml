@@ -1,0 +1,28 @@
+[package]
+name = "sparse_merkle"
+version = "0.1.0"
+edition = "2021"
+description = "A sparse Merkle tree implementation for Certificate Transparency logs"
+license = "MIT"
+repository = "https://github.com/sneaky-peaky/decentralized-ct"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+sha2 = "0.10"
+getrandom = { version = "0.2", features = ["js"] }
+
+[dev-dependencies]
+wasm-bindgen-test = "0.3"
+
+[profile.release]
+lto = true
+opt-level = 3
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+opt-level = 0
+debug = true 
