@@ -1,13 +1,4 @@
 rules:
-  - id: unsafe-pgp-keygen
-    pattern: openpgp.generateKey({...})
-    message: "Use memory-hardened keygen wrapper"
-    severity: ERROR
-    languages: [typescript]
-    fix: |
-      import { secureKeygen } from './security/keygen';
-      secureKeygen.generateKey({...})
-
   - id: unsafe-webgl-context
     pattern: canvas.getContext('webgl2')
     message: "Use secure WebGL context with memory safety checks"

@@ -1142,6 +1142,8 @@ input[type="radio"][name="securityTier"]:checked + label {
 /* Onboarding Flow Styles */
 .onboarding-flow {
   padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
 }
 
 .onboarding-step {
@@ -1167,94 +1169,271 @@ input[type="radio"][name="securityTier"]:checked + label {
   margin-top: 20px;
 }
 
+/* Tier Selection Styles */
+.tier-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tier-option {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tier-option:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.tier-option input[type="radio"] {
+  margin-bottom: 12px;
+}
+
+.tier-option label {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  font-size: 18px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.tier-features {
+  margin-left: 24px;
+}
+
+.tier-features h4 {
+  margin: 0 0 8px 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.tier-features ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px 0;
+}
+
+.tier-features li {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.tier-features li::before {
+  content: '✓';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  background-color: var(--success-color);
+  color: white;
+  border-radius: 50%;
+  font-size: 10px;
+}
+
+.tier-stats {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.stat {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Help Icon Styles */
+.help-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  background-color: var(--text-secondary);
+  color: white;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: help;
+  transition: background-color 0.2s;
+}
+
+.help-icon:hover {
+  background-color: var(--text-primary);
+}
+
+/* Security Tips Styles */
+.security-tips {
+  margin-top: 24px;
+  padding: 16px;
+  background-color: var(--info-bg);
+  border-radius: 4px;
+  border-left: 4px solid var(--info-color);
+}
+
+.security-tips h4 {
+  margin: 0 0 12px 0;
+  color: var(--info-color);
+}
+
+.security-tips ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.security-tips li {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.security-tips li::before {
+  content: '!';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  background-color: var(--info-color);
+  color: white;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+/* Completion Message Styles */
 .completion-message {
   text-align: center;
   padding: 20px;
 }
 
 .completion-icon {
-  font-size: 48px;
-  color: var(--success-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
   margin-bottom: 20px;
+  background-color: var(--success-color);
+  color: white;
+  border-radius: 50%;
+  font-size: 32px;
+  font-weight: bold;
 }
 
-.parameter-tips {
-  margin-top: 15px;
-  padding: 15px;
-  background-color: var(--background-color);
-  border-radius: 8px;
+.key-info {
+  margin: 20px 0;
+  padding: 16px;
+  background-color: white;
+  border-radius: 4px;
   border: 1px solid var(--border-color);
 }
 
-.parameter-tips p {
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.info-item:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
   font-weight: 500;
-  margin-bottom: 10px;
-}
-
-.parameter-tips ul {
-  margin: 0;
-  padding-left: 20px;
-}
-
-.parameter-tips li {
-  margin: 5px 0;
   color: var(--text-secondary);
 }
 
+.info-value {
+  font-family: monospace;
+  color: var(--text-primary);
+}
+
+/* Button Styles */
+.primary-button {
+  padding: 10px 20px;
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.primary-button:hover {
+  background-color: var(--primary-dark);
+}
+
+.secondary-button {
+  padding: 10px 20px;
+  background-color: white;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.secondary-button:hover {
+  background-color: var(--hover-color);
+  border-color: var(--text-secondary);
+}
+
+/* Animations */
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* Enhanced Loading States */
-.loading {
-  position: relative;
-  opacity: 0.7;
-  pointer-events: none;
-}
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .onboarding-flow {
+    padding: 16px;
+  }
 
-.loading::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 20px;
-  height: 20px;
-  margin: -10px -10px;
-  border: 2px solid #1565c0;
-  border-top-color: transparent;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
+  .tier-option {
+    padding: 16px;
+  }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+  .tier-features {
+    margin-left: 16px;
+  }
 
-/* Enhanced Error States */
-.error-state {
-  border-color: #c62828;
-  background-color: #ffebee;
-}
+  .step-actions {
+    flex-direction: column;
+    gap: 12px;
+  }
 
-.error-state::placeholder {
-  color: #c62828;
-}
-
-/* Enhanced Success States */
-.success-state {
-  border-color: #2e7d32;
-  background-color: #e8f5e9;
-}
-
-/* Enhanced Warning States */
-.warning-state {
-  border-color: #ff8f00;
-  background-color: #fff8e1;
-}
-
-/* Enhanced Info States */
-.info-state {
-  border-color: #1565c0;
-  background-color: #e3f2fd;
+  .step-actions button {
+    width: 100%;
+  }
 } 

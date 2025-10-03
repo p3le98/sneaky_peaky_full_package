@@ -20,8 +20,8 @@ interface ReputationNode {
 }
 
 export class WebAuthnManager {
-    private static readonly RP_ID = 'example.com';
-    private static readonly RP_NAME = 'Sybil Resistant System';
+    private static readonly RP_ID = 'sneaky-peaky.chat';
+    private static readonly RP_NAME = 'Sneaky Peaky Chat';
     private reputationGraph: Map<string, ReputationNode>;
 
     constructor() {
@@ -95,21 +95,25 @@ export class WebAuthnManager {
     async verifyHumanity(
         proof: WebAuthnProof,
         minReputation: number = 0.5
-    ): Promise<boolean> {
+    ): Promise<{isValid: boolean, reputationScore?: number}> {
         // Verify ZKP
-        const isValid = await (window as any).snarkjs.groth16.verify(
+        const isZkpValid = await (window as any).snarkjs.groth16.verify(
             'webauthnUnique.vkey.json',
             proof.publicSignals,
             proof.proof
         );
 
-        if (!isValid) {
-            return false;
+        if (!isZkpValid) {
+            return { isValid: false };
         }
 
-        // Check reputation
+        // ZKP is valid, now get the reputation of the credentialId
         const reputation = this.calculateReputation(proof.credentialId);
-        return reputation >= minReputation;
+        
+        // The original logic returned true if reputation >= minReputation.
+        // Now, we return the validity of ZKP and the actual score, 
+        // and let the caller decide based on the score.
+        return { isValid: true, reputationScore: reputation };
     }
 
     /**

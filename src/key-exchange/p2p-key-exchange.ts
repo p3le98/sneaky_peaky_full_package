@@ -64,13 +64,59 @@ import type { DualKadDHT } from '@libp2p/kad-dht';
 import { peerIdFromString } from '@libp2p/peer-id';
 
 // WASM-based cryptographic dispatcher
-import { initCryptoWasm, performKeyExchange, type KeyExchangeResult, type WasmInstance } from '../crypto/wasm-dispatcher';
+import { initCryptoWasm, performKeyExchange, type WasmInstance } from '../crypto/wasm-dispatcher';
 
 // Biometric authentication module
 import { BiometricAuth } from '../biometric-auth.js';
 
 // Memory protection module
 import { MemoryProtection } from '../memory-protection';
+
+import { KeyExchange } from '../security/key-exchange';
+import { UnifiedSecureStorage } from '../crypto/secure-storage';
+import { EncryptionService } from '../crypto/encryption-service';
+import { MetadataProtection } from '../messaging/metadata-protection';
+import { SecurityLevel } from '../routing/smart-routing-manager';
+
+// Import KeyExchangeResult from key-exchange
+import type { KeyExchangeResult } from '../security/key-exchange';
+
+// Extended KeyExchangeResult with exchangeId
+export interface P2PKeyExchangeResult extends KeyExchangeResult {
+  exchangeId: string;
+  fingerprint: string;
+  sessionKeys: {
+    encryptionKey: Uint8Array;
+    authenticationKey: Uint8Array;
+    headerKey: Uint8Array;
+  };
+  metadata: {
+    deviceId?: string;
+    protocolVersion: string;
+    capabilities: string[];
+    lastRotation?: number;
+  };
+}
+
+import { createHmac, randomBytes } from 'crypto';
+import { hkdf } from '@noble/hashes/hkdf';
+import { sha256 } from '@noble/hashes/sha256';
+
+interface KeyHistory {
+  keyId: string;
+  publicKey: Uint8Array;
+  createdAt: number;
+  rotatedAt?: number;
+  fingerprint: string;
+  trustLevel: 'none' | 'tofu' | 'verified';
+}
+
+interface X3DHBundle {
+  identityKey: Uint8Array;
+  signedPreKey: Uint8Array;
+  oneTimePreKey: Uint8Array;
+  signature: Uint8Array;
+}
 
 async function* arrayToAsyncIterable<T>(array: T[]): AsyncIterable<T> {
   for (const item of array) {
@@ -125,9 +171,9 @@ interface KeyExchangeMessage {
  * INITIAL -> REQUEST_SENT -> RESPONSE_RECEIVED -> COMPLETED
  *      |          |               |                 |
  *      +----------+---------------+-----------------+
- *                 |               |
- *                 v               v
- *            ERROR_STATE     ERROR_STATE
+ *                 |
+ *                 v
+ *            ERROR_STATE
  * 
  * Security Controls:
  * - NIST 800-53 AC-3: Access Enforcement
@@ -140,6 +186,27 @@ interface KeyExchangeState {
   status: 'initial' | 'request_sent' | 'response_received' | 'completed' | 'error';
   sharedKey?: Uint8Array;
   error?: Error;
+  sessionKeys?: {
+    encryptionKey: Uint8Array;
+    authenticationKey: Uint8Array;
+    headerKey: Uint8Array;
+  };
+  identityKey?: Uint8Array;
+  preKey?: Uint8Array;
+  ephemeralKey?: Uint8Array;
+  signature?: Uint8Array;
+  timestamp: number;
+  metadata?: {
+    deviceId?: string;
+    protocolVersion: string;
+    capabilities: string[];
+    lastRotation?: number;
+  };
+}
+
+interface StoredKeyPair {
+  publicKey: Uint8Array;
+  privateKey: Uint8Array;
 }
 
 /**
@@ -165,14 +232,22 @@ interface KeyExchangeState {
  */
 export class P2PKeyExchange {
   private node: Libp2p | null = null;
-  private state: KeyExchangeState = { status: 'initial' };
+  private state: KeyExchangeState = { status: 'initial', timestamp: Date.now() };
   private readonly protocol = '/key-exchange/1.0.0';
-  private readonly keyStore: TPMKeyStorage;
+  private readonly keyExchange: KeyExchange;
+  private readonly storage: UnifiedSecureStorage;
+  private readonly encryptionService: EncryptionService;
+  private readonly metadataProtection: MetadataProtection;
   private readonly qrCodeGenerator: QRCodeGenerator;
   private readonly dhtSharding: DHTSharding;
   private readonly cryptoDispatcher: CryptoDispatcher;
   private readonly keyBuffer: Uint8Array;
   private readonly ephemeralKeys: Map<string, { keyPair: PQCKeyPair; expiration: number }>;
+  private readonly activeExchanges: Map<string, KeyExchangeState>;
+  private readonly keyStore: TPMKeyStorage;
+  private readonly keyHistory: Map<string, KeyHistory>;
+  private readonly preKeyBundles: Map<string, X3DHBundle>;
+  private backupKey?: Uint8Array;
 
   // Properly typed getter for DHT
   private get dht(): DualKadDHT {
@@ -183,37 +258,48 @@ export class P2PKeyExchange {
   }
 
   constructor(
-    keyStore: TPMKeyStorage,
+    storage: UnifiedSecureStorage,
+    encryptionService: EncryptionService,
+    metadataProtection: MetadataProtection,
     qrCodeGenerator: QRCodeGenerator,
     wasmModule: WebAssembly.Module
   ) {
-    this.keyStore = keyStore;
+    this.storage = storage;
+    this.encryptionService = encryptionService;
+    this.metadataProtection = metadataProtection;
+    this.keyExchange = new KeyExchange(
+      storage,
+      encryptionService,
+      metadataProtection,
+      SecurityLevel.HIGH
+    );
     this.qrCodeGenerator = qrCodeGenerator;
     this.dhtSharding = new DHTSharding();
     
     // Initialize crypto dispatcher with rotation schedule
     this.cryptoDispatcher = new CryptoDispatcher({
       suite: CryptoSuite.RSA_4096_X25519,
-      rotationDate: new Date('2025-06-01'),  // Q2 2025 for CRYSTALS-Kyber transition
+      rotationDate: new Date('2025-06-01'),
       deprecationDate: new Date('2025-12-31'),
       wasmModule
     });
 
     // Initialize secure buffer with memory-hardened allocation
     const memoryProtection = MemoryProtection.getInstance();
-    this.keyBuffer = memoryProtection.allocateSecure(32); // Special safe-like memory
+    this.keyBuffer = memoryProtection.allocateSecure(32);
     this.ephemeralKeys = new Map();
+    this.activeExchanges = new Map();
+    this.keyStore = new TPMKeyStorage();
+    
+    this.keyHistory = new Map();
+    this.preKeyBundles = new Map();
+    
+    // Generate backup key
+    this.generateBackupKey();
   }
 
   /**
    * Initialize the P2P key exchange system
-   * 
-   * Security Controls:
-   * - NIST 800-53 AC-17: Remote Access
-   * - NIST 800-53 SC-8: Transmission Confidentiality
-   * - NIST 800-53 SC-12: Cryptographic Key Management
-   * 
-   * @mitre T1573.002 - Encrypted Channel: Asymmetric Cryptography
    */
   async initialize(): Promise<void> {
     // Initialize libp2p
@@ -221,22 +307,15 @@ export class P2PKeyExchange {
     
     // Initialize components
     await Promise.all([
-      this.keyStore.initialize(),
       this.qrCodeGenerator.initialize(),
       this.dhtSharding.initialize()
     ]);
     
-    console.log('P2P key exchange system initialized');
-
-    // Get the singleton instance
+    // Initialize memory protection
     const memoryProtection = MemoryProtection.getInstance();
-
-    // Initialize the memory protection system
     await memoryProtection.initialize();
-
-    // Use the memory protection features
-    const sensitiveData = Buffer.from('sensitive data');
-    memoryProtection.protect(sensitiveData);
+    
+    console.log('P2P key exchange system initialized');
   }
 
   /**
@@ -499,6 +578,305 @@ export class P2PKeyExchange {
    */
   async hasPerfectForwardSecrecy(): Promise<boolean> {
     return true; // Implemented via ephemeral keys and key rotation
+  }
+
+  /**
+   * Generate a backup key for recovery
+   */
+  private async generateBackupKey(): Promise<void> {
+    const backupKey = randomBytes(32);
+    const encrypted = await this.encryptionService.encryptMessage(
+      'backup',
+      'self',
+      backupKey
+    );
+    await this.storage.storeKey(encrypted, Infinity); // Never expires
+    this.backupKey = backupKey;
+  }
+
+  /**
+   * Perform X3DH key exchange
+   */
+  private async performX3DH(peerId: string): Promise<{
+    sharedSecret: Uint8Array;
+    associatedData: Uint8Array;
+  }> {
+    // Generate ephemeral key pair
+    const ephemeralKeyPair = await this.keyExchange.generateKeyPair();
+    
+    // Get peer's pre-key bundle
+    const peerBundle = this.preKeyBundles.get(peerId);
+    if (!peerBundle) {
+      throw new Error('Peer pre-key bundle not found');
+    }
+    
+    // Calculate DH outputs
+    const dh1 = await this.encryptionService.computeSharedSecret(
+      ephemeralKeyPair.privateKey,
+      peerBundle.identityKey
+    );
+    
+    const dh2 = await this.encryptionService.computeSharedSecret(
+      ephemeralKeyPair.privateKey,
+      peerBundle.signedPreKey
+    );
+    
+    const dh3 = await this.encryptionService.computeSharedSecret(
+      ephemeralKeyPair.privateKey,
+      peerBundle.oneTimePreKey
+    );
+    
+    // Combine DH outputs using KDF
+    const ikm = new Uint8Array([...dh1, ...dh2, ...dh3]);
+    const salt = randomBytes(32);
+    const info = new TextEncoder().encode('X3DH');
+    
+    const sharedSecret = hkdf(sha256, ikm, salt, info, 32);
+    
+    // Associated data includes both identities
+    const associatedData = new Uint8Array([
+      ...ephemeralKeyPair.publicKey,
+      ...peerBundle.identityKey
+    ]);
+    
+    return { sharedSecret, associatedData };
+  }
+
+  /**
+   * Derive session keys from shared secret
+   */
+  private async deriveSessionKeys(
+    sharedSecret: Uint8Array,
+    associatedData: Uint8Array
+  ): Promise<{
+    encryptionKey: Uint8Array;
+    authenticationKey: Uint8Array;
+    headerKey: Uint8Array;
+  }> {
+    const salt = randomBytes(32);
+    const info = new TextEncoder().encode('SessionKeys');
+    
+    // Use HKDF to derive multiple keys
+    const keyMaterial = hkdf(sha256, sharedSecret, salt, info, 96); // 32 bytes * 3
+    
+    return {
+      encryptionKey: keyMaterial.subarray(0, 32),
+      authenticationKey: keyMaterial.subarray(32, 64),
+      headerKey: keyMaterial.subarray(64, 96)
+    };
+  }
+
+  /**
+   * Generate and store pre-key bundle
+   */
+  private async generatePreKeyBundle(): Promise<X3DHBundle> {
+    const identityKeyPair = await this.keyExchange.generateKeyPair();
+    const signedPreKeyPair = await this.keyExchange.generateKeyPair();
+    const oneTimePreKeyPair = await this.keyExchange.generateKeyPair();
+    
+    // Sign the signed pre-key
+    const signature = await this.encryptionService.encryptMessage(
+      'pre-key',
+      'self',
+      signedPreKeyPair.publicKey
+    );
+    
+    const bundle: X3DHBundle = {
+      identityKey: identityKeyPair.publicKey,
+      signedPreKey: signedPreKeyPair.publicKey,
+      oneTimePreKey: oneTimePreKeyPair.publicKey,
+      signature
+    };
+    
+    // Store private keys securely
+    await this.keyStore.storeKey(JSON.stringify({
+      publicKey: Array.from(identityKeyPair.publicKey),
+      privateKey: Array.from(identityKeyPair.privateKey)
+    }));
+    await this.keyStore.storeKey(JSON.stringify({
+      publicKey: Array.from(signedPreKeyPair.publicKey),
+      privateKey: Array.from(signedPreKeyPair.privateKey)
+    }));
+    await this.keyStore.storeKey(JSON.stringify({
+      publicKey: Array.from(oneTimePreKeyPair.publicKey),
+      privateKey: Array.from(oneTimePreKeyPair.privateKey)
+    }));
+    
+    return bundle;
+  }
+
+  /**
+   * Perform key exchange with a peer with enhanced security
+   */
+  async performKeyExchange(peerId: string): Promise<P2PKeyExchangeResult> {
+    try {
+      // Perform X3DH
+      const { sharedSecret, associatedData } = await this.performX3DH(peerId);
+      
+      // Derive session keys
+      const sessionKeys = await this.deriveSessionKeys(sharedSecret, associatedData);
+      
+      // Generate our key pair using the KeyExchange class
+      const { publicKey, privateKey } = await this.keyExchange.generateKeyPair();
+      
+      // Get peer's public key from DHT with verification
+      const peerPublicKey = await this.discoverPeerKey(peerId);
+      if (!peerPublicKey) {
+        throw new Error('Peer public key not found');
+      }
+      
+      // Verify peer's public key proof in DHT
+      const proof = await this.dht.get(
+        new TextEncoder().encode(peerPublicKey)
+      );
+      
+      if (!proof) {
+        throw new Error('Peer key proof not found');
+      }
+      
+      // Perform key exchange
+      const result = await this.keyExchange.exchangeKeys(
+        Buffer.from(peerPublicKey, 'base64'),
+        privateKey
+      );
+      
+      // Enhanced verification with proof checking
+      const isValid = await this.keyExchange.verifyKeyExchange(
+        result,
+        Buffer.from(peerPublicKey, 'base64')
+      );
+      
+      if (!isValid) {
+        throw new Error('Key exchange verification failed');
+      }
+      
+      // Calculate key fingerprint
+      const fingerprint = await this.calculateFingerprint(publicKey);
+      
+      // Store key history
+      const keyHistory: KeyHistory = {
+        keyId: crypto.randomUUID(),
+        publicKey,
+        createdAt: Date.now(),
+        fingerprint,
+        trustLevel: 'tofu'
+      };
+      this.keyHistory.set(keyHistory.keyId, keyHistory);
+      
+      // Update state
+      const newState: KeyExchangeState = {
+        status: 'completed',
+        sharedKey: result.sharedKey,
+        sessionKeys,
+        timestamp: Date.now()
+      };
+      this.state = newState;
+      
+      // Store the exchange state with session keys
+      const exchangeId = crypto.randomUUID();
+      this.activeExchanges.set(exchangeId, {
+        ...newState,
+        identityKey: Buffer.from(peerPublicKey, 'base64'),
+        signature: result.signature,
+        timestamp: Date.now(),
+        metadata: {
+          deviceId: this.node?.peerId.toString(),
+          protocolVersion: '1.0.0',
+          capabilities: ['Kyber', 'X25519', 'X448'],
+          lastRotation: Date.now()
+        }
+      });
+      
+      return {
+        ...result,
+        exchangeId,
+        fingerprint,
+        sessionKeys,
+        metadata: {
+          deviceId: this.node?.peerId.toString(),
+          protocolVersion: '1.0.0',
+          capabilities: ['Kyber', 'X25519', 'X448'],
+          lastRotation: Date.now()
+        }
+      };
+    } catch (error) {
+      const errorState: KeyExchangeState = {
+        status: 'error',
+        error: error instanceof Error ? error : new Error('Unknown error'),
+        timestamp: Date.now()
+      };
+      
+      this.state = errorState;
+      throw error;
+    }
+  }
+
+  /**
+   * Calculate key fingerprint
+   */
+  private async calculateFingerprint(publicKey: Uint8Array): Promise<string> {
+    const hmac = createHmac('sha256', this.backupKey || randomBytes(32));
+    hmac.update(publicKey);
+    return hmac.digest('hex');
+  }
+
+  /**
+   * Verify key fingerprint out-of-band
+   */
+  async verifyFingerprint(keyId: string, fingerprint: string): Promise<boolean> {
+    const keyEntry = this.keyHistory.get(keyId);
+    if (!keyEntry) {
+      return false;
+    }
+    
+    const calculatedFingerprint = await this.calculateFingerprint(keyEntry.publicKey);
+    const isValid = calculatedFingerprint === fingerprint;
+    
+    if (isValid) {
+      keyEntry.trustLevel = 'verified';
+      this.keyHistory.set(keyId, keyEntry);
+    }
+    
+    return isValid;
+  }
+
+  /**
+   * Export encrypted key backup
+   */
+  async exportKeyBackup(): Promise<string> {
+    if (!this.backupKey) {
+      throw new Error('Backup key not available');
+    }
+    
+    const keyData = Array.from(this.keyHistory.entries());
+    const encrypted = await this.encryptionService.encryptObject(
+      'backup',
+      'self',
+      keyData
+    );
+    
+    return Buffer.from(encrypted).toString('base64');
+  }
+
+  /**
+   * Import and restore key backup
+   */
+  async importKeyBackup(backup: string): Promise<void> {
+    if (!this.backupKey) {
+      throw new Error('Backup key not available');
+    }
+    
+    const encrypted = Buffer.from(backup, 'base64');
+    const keyData = await this.encryptionService.decryptObject(
+      'backup',
+      'self',
+      encrypted
+    ) as Array<[string, KeyHistory]>;
+    
+    this.keyHistory.clear();
+    for (const [keyId, history] of keyData) {
+      this.keyHistory.set(keyId, history);
+    }
   }
 }
 

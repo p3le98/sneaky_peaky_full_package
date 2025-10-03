@@ -1,9 +1,9 @@
-// Script to create Maximum tier as separate packages
+// Script to create Maximum level as separate packages
 const fs = require('fs');
 const path = require('path');
 const AdmZip = require('adm-zip');
 
-console.log('Creating Maximum tier as separate packages...');
+console.log('Creating Maximum level as separate packages...');
 
 // Function to add files from a directory
 function addFilesFromDirectory(zip, dir, currentDir = '') {
@@ -104,16 +104,11 @@ try {
     }
   }
   
-  console.log('\n✅ Maximum tier created as separate zip files');
-  console.log('\nTo use the Maximum tier:');
-  console.log('1. Create a new folder for the extension');
-  console.log('2. Extract ALL zip files into this folder:');
-  console.log('   - sneaky-peaky-maximum-core.zip');
-  console.log('   - sneaky-peaky-maximum-js.zip');
-  console.log('   - sneaky-peaky-maximum-workers.zip');
-  console.log('   - sneaky-peaky-maximum-wasm.zip');
-  console.log('   - sneaky-peaky-maximum-types.zip');
-  console.log('3. Load the extension from this folder in your browser');
+  console.log('\n✅ Maximum level created as separate zip files');
+  console.log('\nTo use the Maximum level:');
+  console.log('1. Download all the zip files');
+  console.log('2. Extract them to the same directory');
+  console.log('3. Load the extension from that directory');
 } catch (error) {
-  console.error(`Error creating maximum tier packages: ${error.message}`);
+  console.error(`Error creating maximum level packages: ${error.message}`);
 } 

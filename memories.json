@@ -1,0 +1,122 @@
+{
+  "project": "Sneaky Peaky",
+  "description": "Sneaky Peaky is a privacy-first, open-source, non-profit messaging app with three tiered security modes (Essential, Enhanced, Maximum). It uses post-quantum cryptography, Tor integration, and extensive metadata protection. Focused on performance, anonymity, and user trust.",
+  "tiered_security_model": {
+    "Essential": {
+      "goal": "Lightweight privacy for low-resource environments",
+      "features": [
+        "ChaCha20-Poly1305 encryption",
+        "X25519 key exchange",
+        "Traffic normalization",
+        "Basic metadata protection",
+        "Memory hardening",
+        "Double Ratchet",
+        "Tor integration",
+        "Bridge/Proxy support",
+        "Basic fingerprint protection",
+        "Core encryption"
+      ],
+      "resource_usage": {
+        "memory": "~50MB",
+        "storage": "~25MB",
+        "battery_impact": "Minimal"
+      }
+    },
+    "Enhanced": {
+      "goal": "Mid-level privacy for daily use",
+      "features": [
+        "All Essential features",
+        "Perfect forward secrecy",
+        "Stealth mode",
+        "Comprehensive metadata protection",
+        "Smart routing strategy",
+        "Traffic normalization",
+        "Enhanced timing protection",
+        "Advanced key exchange",
+        "52+ advanced privacy methods",
+        "Background noise generation"
+      ],
+      "resource_usage": {
+        "memory": "~150MB",
+        "storage": "~100MB",
+        "battery_impact": "Moderate"
+      }
+    },
+    "Maximum": {
+      "goal": "Full OPSEC-grade privacy and anonymity",
+      "features": [
+        "All Enhanced features",
+        "Post-quantum cryptography (CRYSTALS-Kyber, NTRU, SABER)",
+        "Complete metadata protection",
+        "Anonymous routing",
+        "Maximum traffic normalization",
+        "Cover traffic generation",
+        "Quantum resistance",
+        "Advanced traffic analysis resistance",
+        "Multi-layer metadata protection (3+ layers)",
+        "Multi-dimensional traffic normalization",
+        "Optimal anonymous path selection",
+        "TensorFlow-based pattern analysis"
+      ],
+      "resource_usage": {
+        "memory": "~500MB",
+        "storage": "~250MB",
+        "battery_impact": "Significant"
+      }
+    }
+  },
+  "key_technologies": [
+    "libp2p (P2P networking)",
+    "Tor integration",
+    "Post-quantum cryptography",
+    "Rust & JS hybrid stack",
+    "Adaptive security engine",
+    "No cloud backend — full P2P",
+    "WebAssembly SIMD acceleration",
+    "Hybrid PGP packets",
+    "Quantum-resistant tunnels",
+    "DHT sharding"
+  ],
+  "implemented_features": [
+    "Post-quantum cryptography (CRYSTALS-Kyber, NTRU, SABER)",
+    "P2P key exchange system with quantum resistance",
+    "Quantum-resistant tunnel implementation with Tor integration",
+    "Hybrid encryption system with post-quantum extensions",
+    "Hybrid PGP packets with PQ extensions",
+    "WebAssembly SIMD acceleration for cryptographic operations",
+    "DHT sharding for improved P2P performance",
+    "Zero-Knowledge Proof system",
+    "Air-Gap Protocol implementation"
+  ],
+  "current_goals": [
+    "Implement Falcon-1024 for enhanced post-quantum security",
+    "Optimize memory usage in Maximum tier",
+    "Reduce battery impact while maintaining security",
+    "Enhance cross-platform compatibility",
+    "Improve user experience in high-security modes",
+    "Implement additional post-quantum algorithms",
+    "Enhance hardware security module integration"
+  ],
+  "dev_preferences": {
+    "style": "Minimalist, clean, modular",
+    "testing": "Component-focused with integration edge cases",
+    "coding_assistants": ["Cursor", "ChatGPT","Claude"],
+    "debugging": "Prefer in-situ device-to-device testing",
+    "architecture": "TypeScript with modern JavaScript features",
+    "documentation": "Comprehensive with security considerations",
+    "code_quality": "High focus on security and performance"
+  },
+  "user_constraints": {
+    "Financial_pressure": true,
+    "Focus": "Maximize work efficiency via automation",
+    "Avoid": "Time-wasting bugs or low-value refactors",
+    "Performance": "Careful resource management across security tiers",
+    "Usability": "Balance between security and user experience",
+    "Compatibility": "Support for various platforms and devices"
+  },
+  "security_roadmap": {
+    "2024": "RSA-4096 + X25519 with TPM hardware binding",
+    "2025_Q2": "CRYSTALS-Kyber768 with classical fallback",
+    "2026_Q1": "Falcon-1024 + X448 with memory-hardened storage"
+  }
+} 

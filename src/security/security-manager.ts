@@ -1,13 +1,7 @@
 import { EventEmitter } from 'events';
 import { TorService } from '../tor/tor-service';
 import { MeshNetwork } from '../networks/mesh-network';
-
-export enum SecurityLevel {
-  MAXIMUM = 'maximum',
-  HIGH = 'high',
-  STANDARD = 'standard',
-  LOW = 'low'
-}
+import { SecurityLevel } from '../core/security-levels';
 
 interface SecurityParams {
   networkTrust: number; // 0-1
@@ -25,7 +19,7 @@ interface SecurityMetrics {
 }
 
 export class SecurityManager extends EventEmitter {
-  private securityLevel: SecurityLevel = SecurityLevel.HIGH;
+  private currentLevel: SecurityLevel = SecurityLevel.ESSENTIAL;
   private metrics: SecurityMetrics;
   private torService: TorService;
   private meshNetwork: MeshNetwork;
@@ -40,28 +34,124 @@ export class SecurityManager extends EventEmitter {
 
   private initializeMetrics(): SecurityMetrics {
     return {
-      currentLevel: this.securityLevel,
+      currentLevel: this.currentLevel,
       lastTransition: Date.now(),
       threatAssessment: 0.5,
       networkTrust: 0.5,
-      userPreference: SecurityLevel.HIGH
+      userPreference: SecurityLevel.ESSENTIAL
     };
   }
 
-  async adjustSecurityLevel(params: SecurityParams): Promise<void> {
-    if (this.isTransitioning) {
-      throw new Error('Security level transition in progress');
-    }
-
-    const newLevel = this.computeSecurityLevel(params);
-    
-    if (newLevel !== this.securityLevel) {
-      await this.transitionSecurity(newLevel);
-    }
+  /**
+   * Get the current security level
+   */
+  getSecurityLevel(): SecurityLevel {
+    return this.currentLevel;
   }
 
-  getCurrentSecurityLevel(): SecurityLevel {
-    return this.securityLevel;
+  /**
+   * Set the security level
+   */
+  async setSecurityLevel(level: SecurityLevel): Promise<void> {
+    if (level === this.currentLevel) {
+      return;
+    }
+
+    // Update security level
+    this.currentLevel = level;
+
+    // Configure services based on security level
+    switch (level) {
+      case SecurityLevel.MAXIMUM:
+        await this.configureMaximumSecurity();
+        break;
+      case SecurityLevel.ENHANCED:
+        await this.configureEnhancedSecurity();
+        break;
+      case SecurityLevel.ESSENTIAL:
+        await this.configureEssentialSecurity();
+        break;
+    }
+
+    this.emit('securityLevelChanged', level);
+  }
+
+  /**
+   * Configure maximum security settings
+   */
+  private async configureMaximumSecurity(): Promise<void> {
+    // Configure Tor service for maximum security
+    await this.torService.updateOptions({
+      useBridges: true,
+      stealthMode: true,
+      connectionTimeout: 30000,
+      maxCircuits: 3,
+      circuitLifetime: 300000, // 5 minutes
+      exclusiveCircuits: true
+    });
+
+    // Configure mesh network for maximum security
+    await this.meshNetwork.start();
+    await this.meshNetwork.sendMessage({
+      content: JSON.stringify({
+        anonymousRouting: true,
+        metadataProtection: 'complete',
+        quantumResistance: true
+      }),
+      destination: 'network-config'
+    });
+  }
+
+  /**
+   * Configure enhanced security settings
+   */
+  private async configureEnhancedSecurity(): Promise<void> {
+    // Configure Tor service for enhanced security
+    await this.torService.updateOptions({
+      useBridges: false,
+      stealthMode: false,
+      connectionTimeout: 30000,
+      maxCircuits: 2,
+      circuitLifetime: 600000, // 10 minutes
+      exclusiveCircuits: false
+    });
+
+    // Configure mesh network for enhanced security
+    await this.meshNetwork.start();
+    await this.meshNetwork.sendMessage({
+      content: JSON.stringify({
+        anonymousRouting: false,
+        metadataProtection: 'comprehensive',
+        quantumResistance: false
+      }),
+      destination: 'network-config'
+    });
+  }
+
+  /**
+   * Configure essential security settings
+   */
+  private async configureEssentialSecurity(): Promise<void> {
+    // Configure Tor service for essential security
+    await this.torService.updateOptions({
+      useBridges: false,
+      stealthMode: false,
+      connectionTimeout: 30000,
+      maxCircuits: 1,
+      circuitLifetime: 1800000, // 30 minutes
+      exclusiveCircuits: false
+    });
+
+    // Configure mesh network for essential security
+    await this.meshNetwork.start();
+    await this.meshNetwork.sendMessage({
+      content: JSON.stringify({
+        anonymousRouting: false,
+        metadataProtection: 'basic',
+        quantumResistance: false
+      }),
+      destination: 'network-config'
+    });
   }
 
   getSecurityMetrics(): SecurityMetrics {
@@ -82,117 +172,27 @@ export class SecurityManager extends EventEmitter {
     if (adjustedScore >= 0.8) {
       return SecurityLevel.MAXIMUM;
     } else if (adjustedScore >= 0.6) {
-      return SecurityLevel.HIGH;
+      return SecurityLevel.ENHANCED;
     } else if (adjustedScore >= 0.4) {
-      return SecurityLevel.STANDARD;
+      return SecurityLevel.ESSENTIAL;
     } else {
-      return SecurityLevel.LOW;
+      return SecurityLevel.ENHANCED;
     }
   }
 
-  private async transitionSecurity(newLevel: SecurityLevel): Promise<void> {
-    this.isTransitioning = true;
-    
-    try {
-      // Update metrics
-      this.metrics = {
-        ...this.metrics,
-        currentLevel: newLevel,
-        lastTransition: Date.now()
-      };
-
-      // Implement protocol transitions based on security level
-      switch (newLevel) {
-        case SecurityLevel.MAXIMUM:
-          await this.enableMaximumSecurity();
-          break;
-        case SecurityLevel.HIGH:
-          await this.enableHighSecurity();
-          break;
-        case SecurityLevel.STANDARD:
-          await this.enableStandardSecurity();
-          break;
-        case SecurityLevel.LOW:
-          await this.enableLowSecurity();
-          break;
-      }
-
-      this.securityLevel = newLevel;
-      this.emit('securityLevelChanged', newLevel);
-    } catch (error) {
-      console.error('Error transitioning security level:', error);
-      this.emit('error', error);
-    } finally {
-      this.isTransitioning = false;
-    }
-  }
-
-  private async enableMaximumSecurity(): Promise<void> {
-    // Enable Tor-only mode with maximum security settings
-    await this.torService.setConfig({
-      maxCircuitAge: 5 * 60 * 1000, // 5 minutes
-      maxMessagesPerCircuit: 50,
-      autoRotateCircuit: true,
-      useWorker: true,
-      stealthMode: true
-    });
-    
-    // Disable mesh network
-    await this.meshNetwork.stop();
-  }
-
-  private async enableHighSecurity(): Promise<void> {
-    // Enable Tor with high security settings
-    await this.torService.setConfig({
-      maxCircuitAge: 10 * 60 * 1000, // 10 minutes
-      maxMessagesPerCircuit: 100,
-      autoRotateCircuit: true,
-      useWorker: true,
-      stealthMode: false
-    });
-    
-    // Enable mesh network as fallback
-    await this.meshNetwork.start();
-  }
-
-  private async enableStandardSecurity(): Promise<void> {
-    // Enable Tor with standard security settings
-    await this.torService.setConfig({
-      maxCircuitAge: 15 * 60 * 1000, // 15 minutes
-      maxMessagesPerCircuit: 200,
-      autoRotateCircuit: true,
-      useWorker: true,
-      stealthMode: false
-    });
-    
-    // Enable mesh network
-    await this.meshNetwork.start();
-  }
-
-  private async enableLowSecurity(): Promise<void> {
-    // Enable Tor with basic security settings
-    await this.torService.setConfig({
-      maxCircuitAge: 30 * 60 * 1000, // 30 minutes
-      maxMessagesPerCircuit: 500,
-      autoRotateCircuit: false,
-      useWorker: false,
-      stealthMode: false
-    });
-    
-    // Enable mesh network
-    await this.meshNetwork.start();
+  /**
+   * Assess current threat level
+   */
+  private async assessThreatLevel(): Promise<number> {
+    // Implement threat level assessment
+    // This would analyze various factors to determine current threat level
+    // For now, return a default value
+    return 0.5;
   }
 
   private assessContentSensitivity(content: string): number {
     // Implement content sensitivity analysis
     // This would analyze the message content for sensitive information
-    // For now, return a default value
-    return 0.5;
-  }
-
-  private async assessThreatLevel(): Promise<number> {
-    // Implement threat level assessment
-    // This would analyze various factors to determine current threat level
     // For now, return a default value
     return 0.5;
   }

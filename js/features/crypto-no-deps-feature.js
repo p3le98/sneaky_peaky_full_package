@@ -44,7 +44,7 @@ export function registerCryptoNoDepFeature() {
       }
     },
     [], // No dependencies
-    'essential' // Available in all security tiers
+    'essential' // Available in all security levels
   );
 }
 

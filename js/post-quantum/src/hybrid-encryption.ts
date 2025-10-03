@@ -7,7 +7,7 @@
  * Features:
  * - CRYSTALS-Kyber for key encapsulation
  * - SPHINCS+ for post-quantum signatures
- * - Hybrid PGP packets (RFC 8551 + custom PQ extensions)
+ * - Custom hybrid packet format
  * - Browser WASM acceleration via WebAssembly SIMD
  */
 

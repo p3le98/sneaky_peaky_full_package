@@ -6,10 +6,10 @@ This module implements a hybrid encryption system that combines classical and po
 
 - **CRYSTALS-Kyber** for key encapsulation (KEM)
 - **SPHINCS+** for post-quantum signatures
-- **Hybrid PGP packets** (RFC 8551 + custom PQ extensions)
+- **Custom hybrid packet format** for secure message exchange
 - **Browser WASM acceleration** via WebAssembly SIMD
 - **Zero-copy buffers** for improved performance
-- **Fallback to classical PGP** if PQ is unavailable
+- **Fallback to classical encryption** if PQ is unavailable
 - **Performance benchmarking** against WebCrypto
 
 ## Components
@@ -113,7 +113,7 @@ test.cleanup();
 - The implementation uses a hybrid approach, combining classical and post-quantum cryptography for enhanced security.
 - CRYSTALS-Kyber is used for key encapsulation, providing security against quantum computers.
 - SPHINCS+ is used for post-quantum signatures, offering security against quantum attacks.
-- The system includes a fallback to classical PGP if post-quantum algorithms are unavailable.
+- The system includes a fallback to classical encryption if post-quantum algorithms are unavailable.
 - All cryptographic operations are performed in a secure environment with proper memory management.
 - The implementation includes comprehensive testing for correctness and security.
 

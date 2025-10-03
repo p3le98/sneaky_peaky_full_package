@@ -1,6 +1,5 @@
 const express = require('express');
 const router = express.Router();
-const openpgp = require('openpgp');
 const crypto = require('crypto');
 
 // In-memory storage for temporary messages and keys
@@ -41,13 +40,16 @@ router.post('/decrypt', async (req, res) => {
     }
     
     // Decrypt the message using the stored private key
-    const privateKey = await openpgp.readPrivateKey({ armoredKey: messageData.privateKey });
-    const encrypted = await openpgp.readMessage({ armoredMessage: encryptedMessage });
+    const encryptedBuffer = Buffer.from(encryptedMessage, 'base64');
     
-    const { data: decrypted } = await openpgp.decrypt({
-      message: encrypted,
-      decryptionKeys: privateKey
-    });
+    const decrypted = crypto.privateDecrypt(
+      {
+        key: messageData.privateKey,
+        padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
+        oaepHash: 'sha256'
+      },
+      encryptedBuffer
+    ).toString('utf8');
     
     // Calculate time remaining in seconds
     const timeLeft = Math.max(0, Math.floor((messageData.expiresAt - Date.now()) / 1000));

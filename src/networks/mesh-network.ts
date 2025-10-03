@@ -17,6 +17,23 @@ export interface MeshPeer {
   lastSeen: Date;
 }
 
+export interface MeshStatus {
+  isConnected: boolean;
+  connectedPeers: number;
+  totalPeers: number;
+  bandwidth: number;
+  errors: string[];
+}
+
+export interface MeshNetwork {
+  getStatus(): Promise<MeshStatus>;
+  connect(): Promise<void>;
+  disconnect(): Promise<void>;
+  sendMessage(message: string, destination: string): Promise<void>;
+  receiveMessage(): Promise<{ message: string; source: string }>;
+  broadcast(message: string): Promise<void>;
+}
+
 export class MeshNetwork {
   private peers: Map<string, MeshPeer> = new Map();
   private isRunning: boolean = false;

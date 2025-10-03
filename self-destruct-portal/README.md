@@ -1,10 +1,10 @@
 # Secure Ephemeral Message Portal
 
-A web-based portal for viewing temporary, self-destructing PGP-encrypted messages. This portal works in conjunction with the Secure Ephemeral PGP Email browser extension to provide a secure way for recipients without the extension to view encrypted messages.
+A web-based portal for viewing temporary, self-destructing encrypted messages. This portal works in conjunction with the Secure Ephemeral Message browser extension to provide a secure way for recipients without the extension to view encrypted messages.
 
 ## Features
 
-- Secure message decryption using OpenPGP.js
+- Secure message encryption/decryption using industry-standard algorithms
 - Automatic message destruction after expiration
 - Manual message destruction option
 - Real-time countdown timer
@@ -23,7 +23,7 @@ A web-based portal for viewing temporary, self-destructing PGP-encrypted message
 ### Backend
 - Node.js
 - Express
-- OpenPGP.js
+- Node.js Crypto library
 - Express Rate Limit
 - Helmet (Security Headers)
 
@@ -68,9 +68,9 @@ Store a new encrypted message with its keys.
 Request body:
 ```json
 {
-  "encryptedMessage": "PGP encrypted message",
-  "publicKey": "PGP public key",
-  "privateKey": "PGP private key",
+  "encryptedMessage": "Encrypted message content",
+  "publicKey": "RSA public key",
+  "privateKey": "RSA private key",
   "expirationHours": 24
 }
 ```
@@ -90,7 +90,7 @@ Decrypt a stored message using its token.
 Request body:
 ```json
 {
-  "encryptedMessage": "PGP encrypted message",
+  "encryptedMessage": "Encrypted message content",
   "token": "message-token"
 }
 ```

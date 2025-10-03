@@ -1,635 +1,427 @@
 /**
- * Post-Quantum Hybrid Encryption Module
+ * Hybrid Post-Quantum / Classical Encryption Module
  * 
- * This module implements a hybrid encryption system that combines classical and
- * post-quantum cryptography for enhanced security against both classical and
- * quantum adversaries.
- * 
- * Implementation details:
- * - CRYSTALS-Kyber for key encapsulation (KEM)
+ * This module implements hybrid encryption using:
+ * - Kyber for post-quantum key encapsulation
  * - SPHINCS+ for post-quantum signatures
- * - Hybrid PGP packets (RFC 8551 + custom PQ extensions)
- * - Browser WASM acceleration via WebAssembly SIMD
+ * - RSA for classical encryption/signatures
+ * - Custom hybrid packet format
  */
 
 import { performance } from 'perf_hooks';
+import { KyberAlgorithm } from './kyber';
+import { SphincsAlgorithm } from './sphincs';
+import { ClassicalCrypto } from './classical';
 
 // Constants for packet layout
 const PACKET_VERSION = 0x01;
 const KYBER_CT_SIZE = 32; // Size of Kyber ciphertext in bytes
 const SPHINCS_SIG_SIZE = 32; // Size of SPHINCS+ signature in bytes
 
-// Performance metrics
-interface PerformanceMetrics {
+// Type definitions
+export interface HybridCryptoMetrics {
   kyberKeyGen: number;
-  kyberEncaps: number;
-  kyberDecaps: number;
   sphincsKeyGen: number;
+  kyberEncrypt: number;
+  kyberDecrypt: number;
   sphincsSign: number;
   sphincsVerify: number;
-  pgpEncrypt: number;
-  pgpDecrypt: number;
-  hybridEncrypt: number;
-  hybridDecrypt: number;
+  classicEncrypt: number;
+  classicDecrypt: number;
 }
 
-// Hybrid packet layout:
-// [1-byte version][32-byte Kyber CT][N-byte PGP CT]
-interface HybridPacket {
-  version: number;
+export interface KyberCiphertext {
+  version: number; // For future compatibility
   kyberCiphertext: Uint8Array;
-  pgpCiphertext: Uint8Array;
+  classicCiphertext: Uint8Array;
 }
 
-// Signature packet layout:
-// [1-byte version][32-byte SPHINCS+ sig][N-byte PGP sig]
-interface SignaturePacket {
-  version: number;
+export interface SphincsSignature {
+  version: number; // For future compatibility
   sphincsSignature: Uint8Array;
-  pgpSignature: Uint8Array;
+  classicSignature: Uint8Array;
 }
 
 /**
- * @class HybridEncryption
- * @description Implements hybrid encryption using post-quantum and classical algorithms
- * @security Uses AES-GCM for symmetric encryption and algorithm isolation
+ * Hybrid encryption using Kyber + Classical crypto
  */
-export class PostQuantumHybridEncryption {
-  private liboqs: any;
-  private wasmInstance: any;
-  private metrics: PerformanceMetrics = {
+export class HybridEncryption {
+  private readonly kyber: KyberAlgorithm;
+  private readonly sphincs: SphincsAlgorithm;
+  private readonly classical: ClassicalCrypto;
+  
+  public metrics: HybridCryptoMetrics = {
     kyberKeyGen: 0,
-    kyberEncaps: 0,
-    kyberDecaps: 0,
     sphincsKeyGen: 0,
+    kyberEncrypt: 0,
+    kyberDecrypt: 0,
     sphincsSign: 0,
     sphincsVerify: 0,
-    pgpEncrypt: 0,
-    pgpDecrypt: 0,
-    hybridEncrypt: 0,
-    hybridDecrypt: 0
+    classicEncrypt: 0,
+    classicDecrypt: 0
   };
-  private pqAvailable: boolean = false;
 
-  // Algorithm isolation: separate contexts for different algorithms
-  private readonly kyberContext = new Uint8Array(32);
-  private readonly sphincsContext = new Uint8Array(32);
-  private readonly aesContext = new Uint8Array(32);
-
-  /**
-   * Initialize the post-quantum hybrid encryption system
-   * 
-   * @param options Configuration options
-   * @returns Promise that resolves when initialization is complete
-   */
-  async initialize(options: { 
-    useWasm: boolean;
-    pqOnly: boolean;
-    benchmark: boolean;
-  } = { useWasm: true, pqOnly: false, benchmark: true }): Promise<void> {
-    try {
-      // Load liboqs.js
-      this.liboqs = await this.loadLiboqs();
-      
-      // Initialize WebAssembly if requested
-      if (options.useWasm) {
-        this.wasmInstance = await this.initializeWasm();
-      }
-      
-      // Check if post-quantum algorithms are available
-      this.pqAvailable = await this.checkPqAvailability();
-      
-      if (!this.pqAvailable && options.pqOnly) {
-        throw new Error('Post-quantum algorithms not available and pqOnly is set to true');
-      }
-      
-      console.log(`Post-quantum hybrid encryption initialized. PQ available: ${this.pqAvailable}`);
-    } catch (error) {
-      console.error('Failed to initialize post-quantum hybrid encryption:', error);
-      throw error;
-    }
+  constructor() {
+    this.kyber = new KyberAlgorithm();
+    this.sphincs = new SphincsAlgorithm();
+    this.classical = new ClassicalCrypto();
   }
 
   /**
-   * Load the liboqs.js library
-   * 
-   * @returns Promise that resolves with the loaded library
+   * Generate Kyber key pair
+   * @returns {Promise<{publicKey: Uint8Array, secretKey: Uint8Array}>}
    */
-  private async loadLiboqs(): Promise<any> {
-    try {
-      // In a real implementation, this would load the actual liboqs.js library
-      // For this example, we'll simulate the library with a mock implementation
-      return {
-        Kyber: {
-          keypair: () => ({ publicKey: new Uint8Array(32), secretKey: new Uint8Array(32) }),
-          encapsulate: (publicKey: Uint8Array) => ({ 
-            ciphertext: new Uint8Array(KYBER_CT_SIZE), 
-            sharedSecret: new Uint8Array(32) 
-          }),
-          decapsulate: (ciphertext: Uint8Array, secretKey: Uint8Array) => new Uint8Array(32)
-        },
-        Sphincs: {
-          keypair: () => ({ publicKey: new Uint8Array(32), secretKey: new Uint8Array(32) }),
-          sign: (message: Uint8Array, secretKey: Uint8Array) => new Uint8Array(SPHINCS_SIG_SIZE),
-          verify: (message: Uint8Array, signature: Uint8Array, publicKey: Uint8Array) => true
-        }
-      };
-    } catch (error) {
-      console.error('Failed to load liboqs.js:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Initialize WebAssembly for SIMD acceleration
-   * 
-   * @returns Promise that resolves with the initialized WebAssembly instance
-   */
-  private async initializeWasm(): Promise<any> {
-    try {
-      // In a real implementation, this would load and initialize the WebAssembly module
-      // For this example, we'll simulate the WebAssembly module with a mock implementation
-      return {
-        kyberKeyGen: (buffer: ArrayBuffer) => {
-          const result = new Uint8Array(64);
-          return result.buffer;
-        },
-        kyberEncaps: (publicKey: ArrayBuffer, buffer: ArrayBuffer) => {
-          const result = new Uint8Array(KYBER_CT_SIZE + 32);
-          return result.buffer;
-        },
-        kyberDecaps: (ciphertext: ArrayBuffer, secretKey: ArrayBuffer, buffer: ArrayBuffer) => {
-          const result = new Uint8Array(32);
-          return result.buffer;
-        },
-        sphincsKeyGen: (buffer: ArrayBuffer) => {
-          const result = new Uint8Array(64);
-          return result.buffer;
-        },
-        sphincsSign: (message: ArrayBuffer, secretKey: ArrayBuffer, buffer: ArrayBuffer) => {
-          const result = new Uint8Array(SPHINCS_SIG_SIZE);
-          return result.buffer;
-        },
-        sphincsVerify: (message: ArrayBuffer, signature: ArrayBuffer, publicKey: ArrayBuffer) => {
-          return 1; // 1 for true, 0 for false
-        }
-      };
-    } catch (error) {
-      console.error('Failed to initialize WebAssembly:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Check if post-quantum algorithms are available
-   * 
-   * @returns Promise that resolves with a boolean indicating if PQ is available
-   */
-  private async checkPqAvailability(): Promise<boolean> {
-    try {
-      // In a real implementation, this would check if the required algorithms are available
-      // For this example, we'll assume they are available
-      return true;
-    } catch (error) {
-      console.error('Failed to check PQ availability:', error);
-      return false;
-    }
-  }
-
-  /**
-   * Generate a hybrid key pair
-   * 
-   * @returns Promise that resolves with the generated key pair
-   */
-  async generateKeyPair(): Promise<{
+  async generateKyberKeyPair(): Promise<{
     publicKey: Uint8Array;
     secretKey: Uint8Array;
-    pqPublicKey: Uint8Array;
-    pqSecretKey: Uint8Array;
   }> {
     const start = performance.now();
     
-    try {
-      // Generate Kyber key pair
-      const kyberKeyPair = this.liboqs.Kyber.keypair();
-      
-      // Generate SPHINCS+ key pair
-      const sphincsKeyPair = this.liboqs.Sphincs.keypair();
-      
-      // Combine keys into a hybrid key pair
-      const publicKey = this.combineKeys(kyberKeyPair.publicKey, sphincsKeyPair.publicKey);
-      const secretKey = this.combineKeys(kyberKeyPair.secretKey, sphincsKeyPair.secretKey);
-      
-      const end = performance.now();
-      this.metrics.kyberKeyGen = end - start;
-      this.metrics.sphincsKeyGen = end - start;
-      
-      return {
-        publicKey,
-        secretKey,
-        pqPublicKey: kyberKeyPair.publicKey,
-        pqSecretKey: kyberKeyPair.secretKey
-      };
-    } catch (error) {
-      console.error('Failed to generate key pair:', error);
-      throw error;
-    }
+    // Generate Kyber key pair
+    const keyPair = await this.kyber.generateKeyPair();
+    
+    const end = performance.now();
+    this.metrics.kyberKeyGen = end - start;
+    
+    return keyPair;
   }
 
   /**
-   * Combine two keys into a single key
-   * 
-   * @param key1 First key
-   * @param key2 Second key
-   * @returns Combined key
+   * Generate SPHINCS+ key pair
+   * @returns {Promise<{publicKey: Uint8Array, secretKey: Uint8Array}>}
    */
-  private combineKeys(key1: Uint8Array, key2: Uint8Array): Uint8Array {
-    const combined = new Uint8Array(key1.length + key2.length);
-    combined.set(key1, 0);
-    combined.set(key2, key1.length);
-    return combined;
-  }
-
-  /**
-   * Encrypt data using hybrid encryption
-   * 
-   * @param data Data to encrypt
-   * @param publicKey Recipient's public key
-   * @returns Promise that resolves with the encrypted data
-   */
-  async encrypt(data: Uint8Array, publicKey: Uint8Array): Promise<Uint8Array> {
+  async generateSphincsKeyPair(): Promise<{
+    publicKey: Uint8Array;
+    secretKey: Uint8Array;
+  }> {
     const start = performance.now();
     
-    try {
-      // Split the public key into Kyber and SPHINCS+ parts
-      const kyberPublicKey = publicKey.slice(0, 32);
-      const sphincsPublicKey = publicKey.slice(32);
-      
-      // Generate a random session key
-      const sessionKey = new Uint8Array(32);
-      crypto.getRandomValues(sessionKey);
-      
-      // Encapsulate the session key using Kyber
-      const kyberResult = this.liboqs.Kyber.encapsulate(kyberPublicKey);
-      const kyberCiphertext = kyberResult.ciphertext;
-      const kyberSharedSecret = kyberResult.sharedSecret;
-      
-      // Encrypt the data using the session key
-      const pgpCiphertext = await this.pgpEncrypt(data, sessionKey);
-      
-      // Create the hybrid packet
-      const hybridPacket: HybridPacket = {
-        version: PACKET_VERSION,
-        kyberCiphertext,
-        pgpCiphertext
-      };
-      
-      // Serialize the hybrid packet
-      const serializedPacket = this.serializeHybridPacket(hybridPacket);
-      
-      const end = performance.now();
-      this.metrics.hybridEncrypt = end - start;
-      this.metrics.kyberEncaps = end - start;
-      this.metrics.pgpEncrypt = end - start;
-      
-      return serializedPacket;
-    } catch (error) {
-      console.error('Failed to encrypt data:', error);
-      throw error;
-    }
+    // Generate SPHINCS+ key pair
+    const keyPair = await this.sphincs.generateKeyPair();
+    
+    const end = performance.now();
+    this.metrics.sphincsKeyGen = end - start;
+    
+    return keyPair;
   }
 
   /**
-   * Decrypt data using hybrid encryption
-   * 
-   * @param encryptedData Encrypted data
-   * @param secretKey Recipient's secret key
-   * @returns Promise that resolves with the decrypted data
+   * Generate hybrid key pair (both Kyber and SPHINCS+)
+   * @returns {Promise<{kyberKeys: {publicKey: Uint8Array, secretKey: Uint8Array}, sphincsKeys: {publicKey: Uint8Array, secretKey: Uint8Array}}>}
    */
-  async decrypt(encryptedData: Uint8Array, secretKey: Uint8Array): Promise<Uint8Array> {
-    const start = performance.now();
+  async generateHybridKeyPair(): Promise<{
+    kyberKeys: {
+      publicKey: Uint8Array;
+      secretKey: Uint8Array;
+    };
+    sphincsKeys: {
+      publicKey: Uint8Array;
+      secretKey: Uint8Array;
+    };
+  }> {
+    // Generate both key pairs in parallel
+    const [kyberKeys, sphincsKeys] = await Promise.all([
+      this.generateKyberKeyPair(),
+      this.generateSphincsKeyPair()
+    ]);
     
-    try {
-      // Split the secret key into Kyber and SPHINCS+ parts
-      const kyberSecretKey = secretKey.slice(0, 32);
-      const sphincsSecretKey = secretKey.slice(32);
-      
-      // Deserialize the hybrid packet
-      const hybridPacket = this.deserializeHybridPacket(encryptedData);
-      
-      // Decapsulate the session key using Kyber
-      const kyberSharedSecret = this.liboqs.Kyber.decapsulate(
-        hybridPacket.kyberCiphertext,
-        kyberSecretKey
-      );
-      
-      // Decrypt the data using the session key
-      const decryptedData = await this.pgpDecrypt(hybridPacket.pgpCiphertext, kyberSharedSecret);
-      
-      const end = performance.now();
-      this.metrics.hybridDecrypt = end - start;
-      this.metrics.kyberDecaps = end - start;
-      this.metrics.pgpDecrypt = end - start;
-      
-      return decryptedData;
-    } catch (error) {
-      console.error('Failed to decrypt data:', error);
-      throw error;
-    }
+    return {
+      kyberKeys,
+      sphincsKeys
+    };
   }
 
   /**
-   * Sign data using hybrid signatures
-   * 
-   * @param data Data to sign
-   * @param secretKey Signer's secret key
-   * @returns Promise that resolves with the signature
+   * Encrypt data using hybrid encryption (Kyber + Classical)
+   * @param {Uint8Array} data - Data to encrypt
+   * @param {Uint8Array} kyberPublicKey - Kyber public key
+   * @returns {Promise<KyberCiphertext>} - Hybrid ciphertext
    */
-  async sign(data: Uint8Array, secretKey: Uint8Array): Promise<Uint8Array> {
+  async encrypt(
+    data: Uint8Array,
+    kyberPublicKey: Uint8Array
+  ): Promise<KyberCiphertext> {
     const start = performance.now();
     
-    try {
-      // Split the secret key into Kyber and SPHINCS+ parts
-      const kyberSecretKey = secretKey.slice(0, 32);
-      const sphincsSecretKey = secretKey.slice(32);
-      
-      // Sign the data using SPHINCS+
-      const sphincsSignature = this.liboqs.Sphincs.sign(data, sphincsSecretKey);
-      
-      // Sign the data using PGP
-      const pgpSignature = await this.pgpSign(data, kyberSecretKey);
-      
-      // Create the signature packet
-      const signaturePacket: SignaturePacket = {
-        version: PACKET_VERSION,
-        sphincsSignature,
-        pgpSignature
-      };
-      
-      // Serialize the signature packet
-      const serializedPacket = this.serializeSignaturePacket(signaturePacket);
-      
-      const end = performance.now();
-      this.metrics.sphincsSign = end - start;
-      
-      return serializedPacket;
-    } catch (error) {
-      console.error('Failed to sign data:', error);
-      throw error;
+    // 1. Encapsulate with Kyber to get shared secret and ciphertext
+    const { sharedSecret, ciphertext } = await this.kyber.encapsulate(kyberPublicKey);
+    
+    // Use shared secret as session key for data encryption
+    const sessionKey = sharedSecret;
+    
+    // 2. Encrypt data with classical encryption
+    const classicCiphertext = await this.classicEncrypt(data, sessionKey);
+    
+    // 3. Construct hybrid packet
+    const hybridPacket: KyberCiphertext = {
+      version: 1, // Initial version
+      kyberCiphertext: ciphertext,
+      classicCiphertext
+    };
+    
+    const end = performance.now();
+    this.metrics.kyberEncrypt = end - start;
+    
+    return hybridPacket;
+  }
+
+  /**
+   * Decrypt data using hybrid decryption (Kyber + Classical)
+   * @param {KyberCiphertext} hybridPacket - Hybrid ciphertext
+   * @param {Uint8Array} kyberSecretKey - Kyber secret key
+   * @returns {Promise<Uint8Array>} - Decrypted data
+   */
+  async decrypt(
+    hybridPacket: KyberCiphertext,
+    kyberSecretKey: Uint8Array
+  ): Promise<Uint8Array> {
+    const start = performance.now();
+    
+    // Verify version
+    if (hybridPacket.version !== 1) {
+      throw new Error(`Unsupported hybrid packet version: ${hybridPacket.version}`);
     }
+    
+    // 1. Decapsulate with Kyber to recover shared secret
+    const kyberSharedSecret = await this.kyber.decapsulate(
+      hybridPacket.kyberCiphertext,
+      kyberSecretKey
+    );
+    
+    // Use shared secret as session key for data decryption
+    const sessionKey = kyberSharedSecret;
+    
+    // 2. Decrypt data with classical decryption
+    const decryptedData = await this.classicDecrypt(hybridPacket.classicCiphertext, kyberSharedSecret);
+    
+    const end = performance.now();
+    this.metrics.kyberDecrypt = end - start;
+    
+    return decryptedData;
+  }
+
+  /**
+   * Sign data using hybrid signature scheme (SPHINCS+ + Classical)
+   * @param {Uint8Array} data - Data to sign
+   * @param {Uint8Array} sphincsSecretKey - SPHINCS+ secret key
+   * @returns {Promise<SphincsSignature>} - Hybrid signature
+   */
+  async sign(
+    data: Uint8Array,
+    sphincsSecretKey: Uint8Array
+  ): Promise<SphincsSignature> {
+    const start = performance.now();
+    
+    // 1. Sign with SPHINCS+
+    const sphincsSignature = await this.sphincs.sign(data, sphincsSecretKey);
+    
+    // 2. Sign the data using classical crypto
+    const classicSignature = await this.classicSign(data, sphincsSecretKey);
+    
+    // 3. Construct hybrid signature
+    const hybridSignature: SphincsSignature = {
+      version: 1, // Initial version
+      sphincsSignature,
+      classicSignature
+    };
+    
+    const end = performance.now();
+    this.metrics.sphincsSign = end - start;
+    
+    return hybridSignature;
   }
 
   /**
    * Verify a hybrid signature
-   * 
-   * @param data Signed data
-   * @param signature Signature to verify
-   * @param publicKey Signer's public key
-   * @returns Promise that resolves with a boolean indicating if the signature is valid
+   * @param {Uint8Array} data - The signed data
+   * @param {SphincsSignature} signaturePacket - The hybrid signature
+   * @param {Uint8Array} sphincsPublicKey - SPHINCS+ public key
+   * @returns {Promise<boolean>} - Whether the signature is valid
    */
-  async verify(data: Uint8Array, signature: Uint8Array, publicKey: Uint8Array): Promise<boolean> {
+  async verify(
+    data: Uint8Array,
+    signaturePacket: SphincsSignature,
+    sphincsPublicKey: Uint8Array
+  ): Promise<boolean> {
     const start = performance.now();
     
-    try {
-      // Split the public key into Kyber and SPHINCS+ parts
-      const kyberPublicKey = publicKey.slice(0, 32);
-      const sphincsPublicKey = publicKey.slice(32);
-      
-      // Deserialize the signature packet
-      const signaturePacket = this.deserializeSignaturePacket(signature);
-      
-      // Verify the signature using SPHINCS+
-      const sphincsValid = this.liboqs.Sphincs.verify(
-        data,
-        signaturePacket.sphincsSignature,
-        sphincsPublicKey
-      );
-      
-      // Verify the signature using PGP
-      const pgpValid = await this.pgpVerify(data, signaturePacket.pgpSignature, kyberPublicKey);
-      
-      const end = performance.now();
-      this.metrics.sphincsVerify = end - start;
-      
-      return sphincsValid && pgpValid;
-    } catch (error) {
-      console.error('Failed to verify signature:', error);
-      return false;
+    // Verify version
+    if (signaturePacket.version !== 1) {
+      throw new Error(`Unsupported signature packet version: ${signaturePacket.version}`);
     }
+    
+    // 1. Verify SPHINCS+ signature
+    const sphincsValid = await this.sphincs.verify(
+      data,
+      signaturePacket.sphincsSignature,
+      sphincsPublicKey
+    );
+    
+    // 2. Verify the signature using classical crypto
+    const classicValid = await this.classicVerify(data, signaturePacket.classicSignature, sphincsPublicKey);
+    
+    const end = performance.now();
+    this.metrics.sphincsVerify = end - start;
+    
+    // Both signatures must be valid
+    return sphincsValid && classicValid;
   }
 
   /**
-   * Encrypt data using AES-GCM
-   * 
-   * @param data Data to encrypt
-   * @param key Encryption key
-   * @returns Promise that resolves with the encrypted data
+   * Encrypt data using classical cryptography
+   * @param {Uint8Array} data - Data to encrypt
+   * @param {Uint8Array} key - Encryption key
+   * @returns {Promise<Uint8Array>} - Encrypted data
    */
-  private async pgpEncrypt(data: Uint8Array, key: Uint8Array): Promise<Uint8Array> {
-    // Generate a random IV
-    const iv = new Uint8Array(12);
-    crypto.getRandomValues(iv);
-
-    // Import the key for AES-GCM
-    const cryptoKey = await crypto.subtle.importKey(
-      'raw',
-      key,
-      { name: 'AES-GCM', length: 256 },
-      false,
-      ['encrypt']
-    );
-
-    // Encrypt the data using AES-GCM
-    const encrypted = await crypto.subtle.encrypt(
-      {
-        name: 'AES-GCM',
-        iv,
-        additionalData: this.aesContext,
-        tagLength: 128
-      },
-      cryptoKey,
-      data
-    );
-
-    // Combine IV and encrypted data
-    const result = new Uint8Array(iv.length + encrypted.byteLength);
-    result.set(iv, 0);
-    result.set(new Uint8Array(encrypted), iv.length);
-
+  private async classicEncrypt(data: Uint8Array, key: Uint8Array): Promise<Uint8Array> {
+    const start = performance.now();
+    
+    // Use the classical crypto module
+    const result = await this.classical.encrypt(data, key);
+    
+    const end = performance.now();
+    this.metrics.classicEncrypt = end - start;
+    
     return result;
   }
 
   /**
-   * Decrypt data using AES-GCM
-   * 
-   * @param encryptedData Encrypted data
-   * @param key Decryption key
-   * @returns Promise that resolves with the decrypted data
+   * Decrypt data using classical cryptography
+   * @param {Uint8Array} encryptedData - Encrypted data
+   * @param {Uint8Array} key - Decryption key
+   * @returns {Promise<Uint8Array>} - Decrypted data
    */
-  private async pgpDecrypt(encryptedData: Uint8Array, key: Uint8Array): Promise<Uint8Array> {
-    // Extract IV from the encrypted data
-    const iv = encryptedData.slice(0, 12);
-    const ciphertext = encryptedData.slice(12);
-
-    // Import the key for AES-GCM
-    const cryptoKey = await crypto.subtle.importKey(
-      'raw',
-      key,
-      { name: 'AES-GCM', length: 256 },
-      false,
-      ['decrypt']
-    );
-
-    // Decrypt the data using AES-GCM
-    const decrypted = await crypto.subtle.decrypt(
-      {
-        name: 'AES-GCM',
-        iv,
-        additionalData: this.aesContext,
-        tagLength: 128
-      },
-      cryptoKey,
-      ciphertext
-    );
-
-    return new Uint8Array(decrypted);
-  }
-
-  /**
-   * Sign data using PGP
-   * 
-   * @param data Data to sign
-   * @param key Signing key
-   * @returns Promise that resolves with the signature
-   */
-  private async pgpSign(data: Uint8Array, key: Uint8Array): Promise<Uint8Array> {
-    // In a real implementation, this would use a PGP library
-    // For this example, we'll simulate PGP signing
-    const signature = new Uint8Array(32);
-    for (let i = 0; i < signature.length; i++) {
-      signature[i] = data[i % data.length] ^ key[i % key.length];
-    }
-    return signature;
-  }
-
-  /**
-   * Verify a PGP signature
-   * 
-   * @param data Signed data
-   * @param signature Signature to verify
-   * @param key Verification key
-   * @returns Promise that resolves with a boolean indicating if the signature is valid
-   */
-  private async pgpVerify(data: Uint8Array, signature: Uint8Array, key: Uint8Array): Promise<boolean> {
-    // In a real implementation, this would use a PGP library
-    // For this example, we'll simulate PGP verification
-    const expectedSignature = new Uint8Array(32);
-    for (let i = 0; i < expectedSignature.length; i++) {
-      expectedSignature[i] = data[i % data.length] ^ key[i % key.length];
-    }
+  private async classicDecrypt(encryptedData: Uint8Array, key: Uint8Array): Promise<Uint8Array> {
+    const start = performance.now();
     
-    for (let i = 0; i < signature.length; i++) {
-      if (signature[i] !== expectedSignature[i]) {
-        return false;
-      }
-    }
+    // Use the classical crypto module
+    const result = await this.classical.decrypt(encryptedData, key);
     
-    return true;
+    const end = performance.now();
+    this.metrics.classicDecrypt = end - start;
+    
+    return result;
   }
 
   /**
-   * Serialize a hybrid packet
-   * 
-   * @param packet Hybrid packet to serialize
-   * @returns Serialized packet
+   * Sign data using classical cryptography
+   * @param {Uint8Array} data - Data to sign
+   * @param {Uint8Array} key - Signing key
+   * @returns {Promise<Uint8Array>} - Signature
    */
-  private serializeHybridPacket(packet: HybridPacket): Uint8Array {
-    const totalSize = 1 + packet.kyberCiphertext.length + packet.pgpCiphertext.length;
+  private async classicSign(data: Uint8Array, key: Uint8Array): Promise<Uint8Array> {
+    // In a real implementation, this would use a classical crypto library
+    // For this example, we'll simulate classical signing
+    return this.classical.sign(data, key);
+  }
+
+  /**
+   * Verify a classical signature
+   * @param {Uint8Array} data - The signed data
+   * @param {Uint8Array} signature - The signature
+   * @param {Uint8Array} key - Verification key
+   * @returns {Promise<boolean>} - Whether the signature is valid
+   */
+  private async classicVerify(data: Uint8Array, signature: Uint8Array, key: Uint8Array): Promise<boolean> {
+    // In a real implementation, this would use a classical crypto library
+    // For this example, we'll simulate classical verification
+    return this.classical.verify(data, signature, key);
+  }
+
+  /**
+   * Serialize a Kyber ciphertext packet to binary
+   * @param {KyberCiphertext} packet - The Kyber ciphertext packet
+   * @returns {Uint8Array} - Serialized packet
+   */
+  serializeKyberCiphertext(packet: KyberCiphertext): Uint8Array {
+    // Calculate total size
+    const totalSize = 1 + packet.kyberCiphertext.length + packet.classicCiphertext.length;
+    
+    // Create output buffer
     const serialized = new Uint8Array(totalSize);
     
-    let offset = 0;
-    serialized[offset++] = packet.version;
-    serialized.set(packet.kyberCiphertext, offset);
-    offset += packet.kyberCiphertext.length;
-    serialized.set(packet.pgpCiphertext, offset);
+    // Write version
+    serialized[0] = packet.version;
+    
+    // Write Kyber ciphertext
+    serialized.set(packet.kyberCiphertext, 1);
+    
+    // Write classical ciphertext
+    const offset = 1 + packet.kyberCiphertext.length;
+    serialized.set(packet.classicCiphertext, offset);
     
     return serialized;
   }
 
   /**
-   * Deserialize a hybrid packet
-   * 
-   * @param serialized Serialized packet
-   * @returns Deserialized packet
+   * Deserialize a Kyber ciphertext packet from binary
+   * @param {Uint8Array} data - Serialized packet
+   * @returns {KyberCiphertext} - Deserialized packet
    */
-  private deserializeHybridPacket(serialized: Uint8Array): HybridPacket {
-    let offset = 0;
-    const version = serialized[offset++];
-    const kyberCiphertext = serialized.slice(offset, offset + KYBER_CT_SIZE);
-    offset += KYBER_CT_SIZE;
-    const pgpCiphertext = serialized.slice(offset);
+  deserializeKyberCiphertext(data: Uint8Array): KyberCiphertext {
+    // Read version
+    const version = data[0];
+    
+    // Read Kyber ciphertext (fixed size of 32 bytes)
+    const kyberCiphertext = data.slice(1, 1 + 32);
+    
+    // Read classical ciphertext
+    const offset = 1 + kyberCiphertext.length;
+    const classicCiphertext = data.slice(offset);
     
     return {
       version,
       kyberCiphertext,
-      pgpCiphertext
+      classicCiphertext
     };
   }
 
   /**
-   * Serialize a signature packet
-   * 
-   * @param packet Signature packet to serialize
-   * @returns Serialized packet
+   * Serialize a SPHINCS+ signature packet to binary
+   * @param {SphincsSignature} packet - The SPHINCS+ signature packet
+   * @returns {Uint8Array} - Serialized packet
    */
-  private serializeSignaturePacket(packet: SignaturePacket): Uint8Array {
-    const totalSize = 1 + packet.sphincsSignature.length + packet.pgpSignature.length;
+  serializeSphincsSignature(packet: SphincsSignature): Uint8Array {
+    // Calculate total size
+    const totalSize = 1 + packet.sphincsSignature.length + packet.classicSignature.length;
+    
+    // Create output buffer
     const serialized = new Uint8Array(totalSize);
     
-    let offset = 0;
-    serialized[offset++] = packet.version;
-    serialized.set(packet.sphincsSignature, offset);
-    offset += packet.sphincsSignature.length;
-    serialized.set(packet.pgpSignature, offset);
+    // Write version
+    serialized[0] = packet.version;
+    
+    // Write SPHINCS+ signature
+    serialized.set(packet.sphincsSignature, 1);
+    
+    // Write classical signature
+    const offset = 1 + packet.sphincsSignature.length;
+    serialized.set(packet.classicSignature, offset);
     
     return serialized;
   }
 
   /**
-   * Deserialize a signature packet
-   * 
-   * @param serialized Serialized packet
-   * @returns Deserialized packet
+   * Deserialize a SPHINCS+ signature packet from binary
+   * @param {Uint8Array} data - Serialized packet
+   * @returns {SphincsSignature} - Deserialized packet
    */
-  private deserializeSignaturePacket(serialized: Uint8Array): SignaturePacket {
-    let offset = 0;
-    const version = serialized[offset++];
-    const sphincsSignature = serialized.slice(offset, offset + SPHINCS_SIG_SIZE);
-    offset += SPHINCS_SIG_SIZE;
-    const pgpSignature = serialized.slice(offset);
+  deserializeSphincsSignature(data: Uint8Array): SphincsSignature {
+    // Read version
+    const version = data[0];
+    
+    // Read SPHINCS+ signature (fixed size for specific parameter sets)
+    // Here we use a placeholder size of 32 bytes
+    const sphincsSignature = data.slice(1, 1 + 32);
+    
+    // Read classical signature
+    const offset = 1 + sphincsSignature.length;
+    const classicSignature = data.slice(offset);
     
     return {
       version,
       sphincsSignature,
-      pgpSignature
+      classicSignature
     };
-  }
-
-  /**
-   * Get performance metrics
-   * 
-   * @returns Performance metrics
-   */
-  getMetrics(): PerformanceMetrics {
-    return { ...this.metrics };
-  }
-
-  /**
-   * Clean up resources
-   */
-  cleanup(): void {
-    // In a real implementation, this would clean up resources
-    // For this example, we'll just log a message
-    console.log('Cleaning up post-quantum hybrid encryption resources');
   }
 } 

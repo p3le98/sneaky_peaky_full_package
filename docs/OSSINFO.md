@@ -43,7 +43,6 @@ Key dependencies include:
 
 | Dependency | License | Use |
 |------------|---------|-----|
-| OpenPGP.js | LGPL | End-to-end encryption |
 | Tor Browser Launcher | BSD-3-Clause | Tor integration |
 | React | MIT | UI components |
 | libp2p | MIT | P2P networking |

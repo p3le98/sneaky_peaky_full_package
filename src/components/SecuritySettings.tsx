@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import EncryptionWarningModal from './EncryptionWarningModal';
+import Tooltip from './Tooltip';
 
 /**
  * Security tier levels for the application
@@ -27,6 +28,7 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
   customOptions,
 }) => {
   const [showEncryptionWarning, setShowEncryptionWarning] = useState<boolean>(false);
+  const [showFeatureDetails, setShowFeatureDetails] = useState<boolean>(false);
   
   const handleTierChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onChange(e.target.value as SecurityTier);
@@ -53,19 +55,59 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
     setShowEncryptionWarning(false);
   };
 
+  const getTierFeatures = (tier: SecurityTier) => {
+    switch (tier) {
+      case 'essential':
+        return [
+          'Basic encryption',
+          'Key management',
+          'Self-destructing messages',
+          'Autocrypt integration'
+        ];
+      case 'enhanced':
+        return [
+          'All Essential features',
+          'ChaCha20 encryption',
+          'X25519 key exchange',
+          'Metadata protection',
+          'Dummy traffic generation'
+        ];
+      case 'maximum':
+        return [
+          'All Enhanced features',
+          'Tor network integration',
+          'Circuit management',
+          'Advanced cryptography',
+          'Traffic analysis protection'
+        ];
+    }
+  };
+
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>
-        <h3 style={styles.title}>Security Settings</h3>
+    <div className="security-settings">
+      <div className="settings-header">
+        <h3>Security Settings</h3>
+        <button 
+          className="help-button"
+          onClick={() => setShowFeatureDetails(!showFeatureDetails)}
+          aria-label="Toggle feature details"
+        >
+          {showFeatureDetails ? 'Hide Details' : 'Show Details'}
+        </button>
       </div>
       
-      <div style={styles.selector}>
-        <label htmlFor="security-tier" style={styles.label}>Security Tier:</label>
+      <div className="tier-selector">
+        <label htmlFor="security-tier">
+          Security Tier:
+          <Tooltip content="Choose the level of security that best fits your needs. Higher tiers offer more protection but may impact performance.">
+            <span className="help-icon">?</span>
+          </Tooltip>
+        </label>
         <select 
           id="security-tier" 
           value={currentTier} 
           onChange={handleTierChange}
-          style={styles.select}
+          className="tier-select"
         >
           <option value="essential">Essential - Basic protection</option>
           <option value="enhanced">Enhanced - Strong protection</option>
@@ -74,174 +116,82 @@ const SecuritySettings: React.FC<SecuritySettingsProps> = ({
       </div>
       
       {showDescriptions && (
-        <div style={styles.description}>
+        <div className="tier-description">
           {currentTier === 'essential' && (
-            <p style={styles.text}>
-              <strong>Essential Security:</strong> Basic content encryption, minimal metadata protection, 
-              and standard draft auto-saving.
-            </p>
+            <div className="description-content">
+              <h4>Essential Security</h4>
+              <p>Basic content encryption, minimal metadata protection, and standard draft auto-saving.</p>
+              {showFeatureDetails && (
+                <ul className="feature-list">
+                  {getTierFeatures('essential').map((feature, index) => (
+                    <li key={index}>
+                      <span className="feature-icon">✓</span>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
           {currentTier === 'enhanced' && (
-            <p style={styles.text}>
-              <strong>Enhanced Security:</strong> Strong encryption, comprehensive metadata protection, 
-              controlled draft saving, and basic memory protection.
-            </p>
+            <div className="description-content">
+              <h4>Enhanced Security</h4>
+              <p>Strong encryption, comprehensive metadata protection, controlled draft saving, and basic memory protection.</p>
+              {showFeatureDetails && (
+                <ul className="feature-list">
+                  {getTierFeatures('enhanced').map((feature, index) => (
+                    <li key={index}>
+                      <span className="feature-icon">✓</span>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
           {currentTier === 'maximum' && (
-            <p style={styles.text}>
-              <strong>Maximum Security:</strong> Military-grade encryption, complete metadata scrubbing, 
-              no draft saving, memory isolation, and screen capture protection.
-            </p>
+            <div className="description-content">
+              <h4>Maximum Security</h4>
+              <p>Military-grade encryption, complete metadata scrubbing, no draft saving, memory isolation, and screen capture protection.</p>
+              {showFeatureDetails && (
+                <ul className="feature-list">
+                  {getTierFeatures('maximum').map((feature, index) => (
+                    <li key={index}>
+                      <span className="feature-icon">✓</span>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
         </div>
       )}
       
       {customOptions && (
-        <div style={styles.customOptions}>
-          <div style={styles.optionRow}>
-            <label htmlFor="encryption-toggle" style={styles.optionLabel}>
-              Enable Encryption:
-              {!customOptions.encryptionEnabled && (
-                <span style={styles.unencryptedBadge}>Unencrypted</span>
-              )}
-            </label>
-            <div style={styles.toggleContainer}>
-              <input
-                id="encryption-toggle"
-                type="checkbox"
-                checked={customOptions.encryptionEnabled}
-                onChange={handleEncryptionToggle}
-                style={styles.toggleInput}
-              />
-              <label 
-                htmlFor="encryption-toggle" 
-                style={Object.assign(
-                  {}, 
-                  styles.toggleLabel, 
-                  customOptions.encryptionEnabled ? styles.toggleActive : {}
-                )}
-              >
-                <span style={styles.toggleButton}></span>
-              </label>
-            </div>
-          </div>
+        <div className="encryption-toggle">
+          <label>
+            <input
+              type="checkbox"
+              checked={customOptions.encryptionEnabled}
+              onChange={handleEncryptionToggle}
+            />
+            Enable Encryption
+            <Tooltip content="End-to-end encryption ensures your messages can only be read by intended recipients.">
+              <span className="help-icon">?</span>
+            </Tooltip>
+          </label>
         </div>
       )}
       
-      <EncryptionWarningModal
-        open={showEncryptionWarning}
-        onConfirm={confirmDisableEncryption}
-        onCancel={cancelDisableEncryption}
-      />
+      {showEncryptionWarning && (
+        <EncryptionWarningModal
+          onConfirm={confirmDisableEncryption}
+          onCancel={cancelDisableEncryption}
+        />
+      )}
     </div>
   );
-};
-
-const styles = {
-  container: {
-    backgroundColor: '#f8f9fa',
-    borderRadius: '8px',
-    padding: '16px',
-    marginBottom: '24px',
-  },
-  header: {
-    marginBottom: '16px',
-  },
-  title: {
-    margin: '0 0 10px 0',
-    fontSize: '18px',
-    fontWeight: 500,
-  },
-  selector: {
-    display: 'flex',
-    alignItems: 'center',
-    marginBottom: '16px',
-  },
-  label: {
-    marginRight: '12px',
-    fontWeight: 500,
-  },
-  select: {
-    padding: '8px 12px',
-    borderRadius: '4px',
-    border: '1px solid #ccc',
-    fontSize: '14px',
-    flex: 1,
-    maxWidth: '300px',
-  },
-  description: {
-    backgroundColor: 'white',
-    padding: '12px',
-    borderRadius: '4px',
-    borderLeft: '4px solid #2196F3',
-    marginBottom: '16px',
-  },
-  text: {
-    margin: '0',
-    lineHeight: '1.5',
-  },
-  customOptions: {
-    backgroundColor: 'white',
-    padding: '12px',
-    borderRadius: '4px',
-    borderLeft: '4px solid #4CAF50',
-  },
-  optionRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: '8px',
-  },
-  optionLabel: {
-    display: 'flex',
-    alignItems: 'center',
-    fontWeight: 500,
-  },
-  toggleContainer: {
-    position: 'relative' as const,
-  },
-  toggleInput: {
-    height: '0',
-    width: '0',
-    visibility: 'hidden',
-  },
-  toggleLabel: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    cursor: 'pointer',
-    width: '50px',
-    height: '26px',
-    backgroundColor: '#ccc',
-    borderRadius: '100px',
-    position: 'relative' as const,
-    transition: 'background-color 0.2s',
-  },
-  toggleActive: {
-    backgroundColor: '#4CAF50',
-  },
-  toggleButton: {
-    position: 'absolute' as const,
-    top: '3px',
-    left: '3px',
-    width: '20px',
-    height: '20px',
-    borderRadius: '45px',
-    transition: '0.2s',
-    background: 'white',
-    boxShadow: '0 0 2px 0 rgba(10, 10, 10, 0.29)',
-    transform: 'translateX(0)',
-  },
-  unencryptedBadge: {
-    display: 'inline-block',
-    backgroundColor: '#f44336',
-    color: 'white',
-    padding: '2px 6px',
-    borderRadius: '4px',
-    fontSize: '12px',
-    marginLeft: '8px',
-    fontWeight: 'bold' as const,
-  },
 };
 
 export default SecuritySettings; 

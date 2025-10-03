@@ -3,49 +3,52 @@
 ## Installation Instructions
 
 ### Google Chrome / Chromium-based browsers (Brave, Opera, Vivaldi)
-1. Download the appropriate tier zip file (Essential, Enhanced, or Maximum) based on your needs
-2. Unzip the extension zip file to a folder on your computer
+1. Download the appropriate level zip file (Essential, Enhanced, or Maximum) based on your needs
+2. Extract the contents to a temporary location
 3. Open Chrome and navigate to `chrome://extensions/`
 4. Enable "Developer mode" in the top right corner
-5. Click "Load unpacked" and select the folder containing the unzipped extension files
+5. Click "Load unpacked" and select the extracted folder
 6. The extension should now appear in your browser toolbar
 
 ### Mozilla Firefox
-1. Download the appropriate tier zip file (Essential, Enhanced, or Maximum) based on your needs
-2. Unzip the extension zip file to a folder on your computer
+1. Download the appropriate level zip file (Essential, Enhanced, or Maximum) based on your needs
+2. Extract the contents to a temporary location
 3. Open Firefox and navigate to `about:debugging#/runtime/this-firefox`
 4. Click "Load Temporary Add-on"
-5. Select any file in the unzipped extension folder (e.g., manifest.json)
+5. Select any file in the extracted extension folder (e.g., manifest.json)
 6. The extension will be installed temporarily (until Firefox is restarted)
 
 ### Microsoft Edge
-1. Download the appropriate tier zip file (Essential, Enhanced, or Maximum) based on your needs
-2. Unzip the extension zip file to a folder on your computer
+1. Download the appropriate level zip file (Essential, Enhanced, or Maximum) based on your needs
+2. Extract the contents to a temporary location
 3. Open Edge and navigate to `edge://extensions/`
 4. Turn on "Developer mode" using the toggle on the left sidebar
-5. Click "Load unpacked" and select the folder containing the unzipped extension files
+5. Click "Load unpacked" and select the extracted folder
 6. The extension should now appear in your browser toolbar
 
-## Choosing the Right Tier
+## Choosing the Right Level
 
-### Essential Tier (~15-20MB)
-- Core PGP encryption
-- Key management
-- Secure messaging
-- Self-destructing messages
+### Essential Level (~15-20MB)
+- Basic encryption and authentication
+- Standard key management
+- Essential privacy features
+- Core messaging functionality
 
-### Enhanced Tier (~25-35MB)
-- All Essential tier features
+### Enhanced Level (~25-35MB)
+- All Essential level features
+- Advanced encryption algorithms
+- Enhanced key management
+- Additional privacy features
 - Metadata protection
-- Time variance for sending
-- Offline message capability
+- Traffic normalization
 
-### Maximum Tier (~80-100MB)
-- All Enhanced tier features
-- Tor network integration
-- TensorFlow-based traffic analysis
+### Maximum Level (~80-100MB)
+- All Enhanced level features
 - Post-quantum cryptography
-- Advanced cryptographic algorithms
+- Perfect forward secrecy
+- Advanced metadata protection
+- Anonymous routing
+- Traffic pattern protection
 
 ## Troubleshooting
 - If the extension doesn't appear, try restarting your browser
@@ -63,7 +66,7 @@ The extension package should include:
 - js/ folder with feature modules
 - wasm/ folder with WebAssembly modules
 - workers/ folder with worker scripts
-- lib/ folder with libraries (including openpgp.min.js)
+- lib/ folder with libraries
 - styles.css
 
 ## Beta Testing Notes

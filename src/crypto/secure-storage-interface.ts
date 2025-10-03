@@ -15,7 +15,7 @@ export interface SecureStorageInterface {
    * @param keyId The unique identifier for the key
    * @returns Promise that resolves to the key data, or undefined if not found
    */
-  retrieveKey(keyId: string): Promise<Uint8Array | undefined>;
+  retrieveKey(keyId: string): Promise<Uint8Array | null>;
 
   /**
    * Delete a key by its ID
@@ -120,15 +120,30 @@ export interface SecureStorageInterface {
    * @returns The security level
    */
   getSecurityLevel(): SecurityLevel;
+
+  /**
+   * Store a key with the given ID
+   * @param key The key to store
+   * @param data The data to store
+   * @returns Promise that resolves when the key is stored
+   */
+  storeKey(key: string, data: Uint8Array): Promise<void>;
+
+  /**
+   * Retrieve a key by its ID
+   * @param key The key to retrieve
+   * @returns Promise that resolves to the key data, or null if not found
+   */
+  get(key: string): Promise<Uint8Array | null>;
 }
 
 /**
  * Security level for storage implementations
  */
 export enum SecurityLevel {
-  HIGH = 'high',     // Hardware-backed where available
-  MEDIUM = 'medium', // WebCrypto backed
-  LOW = 'low'        // Memory-hardened only
+  LOW = 'low',
+  MEDIUM = 'medium',
+  HIGH = 'high'
 }
 
 /**
@@ -136,32 +151,21 @@ export enum SecurityLevel {
  */
 export interface HardwareKeyStorage {
   /**
-   * Check if hardware security is available
-   * @returns Promise that resolves to true if hardware security is available
+   * Store a key with the given ID
+   * @param key The key to store
+   * @returns Promise that resolves when the key is stored
    */
-  isHardwareSecurityAvailable(): Promise<boolean>;
+  store(key: Uint8Array): Promise<void>;
 
   /**
-   * Generate a hardware-backed key
-   * @param keyId Unique identifier for the key
-   * @returns Promise resolving to the key handle
+   * Retrieve a key by its ID
+   * @returns Promise that resolves to the key data
    */
-  generateKey(keyId: string): Promise<string>;
+  retrieve(): Promise<Uint8Array>;
 
   /**
-   * Sign data using a hardware-backed key
-   * @param keyHandle Handle of the key to use
-   * @param data Data to sign
-   * @returns Promise resolving to the signature
+   * Delete a key by its ID
+   * @returns Promise that resolves when the key is deleted
    */
-  sign(keyHandle: string, data: Uint8Array): Promise<Uint8Array>;
-
-  /**
-   * Verify a signature using a hardware-backed key
-   * @param keyHandle Handle of the key to use
-   * @param data Original data
-   * @param signature Signature to verify
-   * @returns Promise resolving to true if signature is valid
-   */
-  verify(keyHandle: string, data: Uint8Array, signature: Uint8Array): Promise<boolean>;
+  delete(): Promise<void>;
 } 

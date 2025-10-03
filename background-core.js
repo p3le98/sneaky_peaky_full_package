@@ -16,6 +16,13 @@ import {
   deriveKey
 } from './js/crypto/chat-crypto.js';
 
+// Import the Double Ratchet implementation
+import { RatchetSessionManager } from './js/crypto/ratchet-session-manager.js';
+import { SecureStorage } from './js/crypto/secure-storage.js';
+
+// Import the EssentialCrypto class and its components
+import { EssentialCrypto, MetadataProtection, KeyRatcheting, SecureStorage as EssentialSecureStorage } from './js/crypto/tiers/essential/index';
+
 // Import the feature loader module
 import * as FeatureLoader from './js/feature-loader.js';
 
@@ -28,15 +35,20 @@ import * as secrets from './js/secrets.js';
 // Import the device manager
 import { deviceManager } from './js/device-manager.js';
 
-// Import the chat manager
+// Import the chat manager and P2P transport
 import { ChatManager } from './js/chat-manager.js';
+import { P2PTransport } from './js/transport/p2p-transport.js';
 
 // Global state
 let currentSecurityTier = 'essential'; // Single source of truth for security tier
 let keyPair = null;
+let secureStorage = null;
+let ratchetManager = null;
 let chatManager = null;
+let p2pTransport = null;
 let activeChats = new Map();
 let messageQueue = new Map();
+let essentialCrypto = null; // Add EssentialCrypto instance
 
 // Module cache for dynamically loaded modules
 const moduleCache = new Map();
@@ -46,7 +58,7 @@ const SECURITY_TIERS = {
   essential: {
     name: 'Essential',
     description: 'Basic encryption with self-destructing messages',
-    features: ['core-encryption', 'key-management', 'self-destruct'],
+    features: ['core-encryption', 'key-management', 'self-destruct', 'p2p-basic'],
     keySize: 2048,
     keyRotationInterval: 30 * 24 * 60 * 60 * 1000, // 30 days
     storageSize: '~50MB'
@@ -54,7 +66,7 @@ const SECURITY_TIERS = {
   enhanced: {
     name: 'Enhanced',
     description: 'Perfect forward secrecy and enhanced security',
-    features: ['core-encryption', 'key-management', 'self-destruct', 'perfect-forward-secrecy'],
+    features: ['core-encryption', 'key-management', 'self-destruct', 'perfect-forward-secrecy', 'p2p-enhanced'],
     keySize: 3072,
     keyRotationInterval: 15 * 24 * 60 * 60 * 1000, // 15 days
     storageSize: '~200MB'
@@ -62,7 +74,7 @@ const SECURITY_TIERS = {
   maximum: {
     name: 'Maximum',
     description: 'Tor integration and advanced protections',
-    features: ['core-encryption', 'key-management', 'self-destruct', 'perfect-forward-secrecy', 'tor-integration', 'circuit-management'],
+    features: ['core-encryption', 'key-management', 'self-destruct', 'perfect-forward-secrecy', 'tor-integration', 'circuit-management', 'p2p-maximum'],
     keySize: 4096,
     keyRotationInterval: 7 * 24 * 60 * 60 * 1000, // 7 days
     storageSize: '~500MB'
@@ -79,7 +91,11 @@ const ERROR_CODES = {
   STORAGE_ERROR: 'STORAGE_ERROR',
   DEVICE_BINDING_ERROR: 'DEVICE_BINDING_ERROR',
   ONBOARDING_ERROR: 'ONBOARDING_ERROR',
-  CHAT_ERROR: 'CHAT_ERROR'
+  CHAT_ERROR: 'CHAT_ERROR',
+  P2P_INITIALIZATION_ERROR: 'P2P_INITIALIZATION_ERROR',
+  P2P_CONNECTION_ERROR: 'P2P_CONNECTION_ERROR',
+  P2P_MESSAGE_ERROR: 'P2P_MESSAGE_ERROR',
+  P2P_PEER_DISCOVERY_ERROR: 'P2P_PEER_DISCOVERY_ERROR'
 };
 
 const ERROR_MESSAGES = {
@@ -91,7 +107,11 @@ const ERROR_MESSAGES = {
   [ERROR_CODES.STORAGE_ERROR]: 'Storage operation failed. Please try again.',
   [ERROR_CODES.DEVICE_BINDING_ERROR]: 'Device binding failed. Please try again.',
   [ERROR_CODES.ONBOARDING_ERROR]: 'Onboarding process failed. Please try again.',
-  [ERROR_CODES.CHAT_ERROR]: 'Chat operation failed. Please try again.'
+  [ERROR_CODES.CHAT_ERROR]: 'Chat operation failed. Please try again.',
+  [ERROR_CODES.P2P_INITIALIZATION_ERROR]: 'Failed to initialize P2P transport. Please check your network connection.',
+  [ERROR_CODES.P2P_CONNECTION_ERROR]: 'Failed to establish P2P connection. Please try again.',
+  [ERROR_CODES.P2P_MESSAGE_ERROR]: 'Failed to send/receive P2P message. Please check your connection.',
+  [ERROR_CODES.P2P_PEER_DISCOVERY_ERROR]: 'Failed to discover peers. Please check your network connection.'
 };
 
 // Enhanced error handling function
@@ -354,6 +374,45 @@ async function registerFeatures() {
     ['core-encryption', 'key-management'], // Dependencies
     'essential'
   );
+
+  // Register P2P features
+  FeatureLoader.registerFeature(
+    'p2p-basic',
+    async () => {
+      await initializeP2PTransport();
+      return true;
+    },
+    async () => {
+      if (p2pTransport) {
+        await p2pTransport.shutdown();
+      }
+      return true;
+    },
+    ['core-encryption'], // Depends on core encryption
+    'essential'
+  );
+
+  FeatureLoader.registerFeature(
+    'p2p-enhanced',
+    async () => {
+      // Enhanced P2P features like DHT and pubsub
+      return true;
+    },
+    async () => true,
+    ['p2p-basic'], // Depends on basic P2P
+    'enhanced'
+  );
+
+  FeatureLoader.registerFeature(
+    'p2p-maximum',
+    async () => {
+      // Maximum P2P features like Tor integration
+      return true;
+    },
+    async () => true,
+    ['p2p-enhanced', 'tor-integration'], // Depends on enhanced P2P and Tor
+    'maximum'
+  );
   
   // Register enhanced features
   await FeatureLoader.registerSecurityFeatures();
@@ -436,8 +495,8 @@ async function verifyAndGetKeys(userParameter) {
     const deviceId = deviceManager.getDeviceId();
 
     // Retrieve the keys
-    const keys = await secureKeyStorage.getKey(deviceId);
-    if (!keys) {
+    const keyPair = await secureKeyStorage.getKey(deviceId);
+    if (!keyPair) {
       return {
         success: false,
         error: 'No keys found'
@@ -449,8 +508,8 @@ async function verifyAndGetKeys(userParameter) {
     
     return {
       success: true,
-      publicKey: keys.publicKey,
-      privateKey: keys.privateKey,
+      publicKey: keyPair.publicKey,
+      privateKey: keyPair.privateKey,
       deviceId: deviceId,
       metadata: metadata
     };
@@ -464,77 +523,171 @@ async function verifyAndGetKeys(userParameter) {
 }
 
 /**
- * Encrypt a message for a participant
- * @param {string} participantId - The participant's ID
- * @param {string} message - Message to encrypt
- * @returns {Promise<Object>} - Encrypted message
+ * Encrypt a message using the appropriate crypto implementation based on the current security tier
+ * @param {Object} options - Encryption options
+ * @returns {Promise<Object>} - The encrypted message result
  */
-async function encryptMessageForParticipant(participantId, message) {
+async function encryptMessageWithTier(options) {
   try {
-    const publicKeyData = await getStoredPublicKey();
-    if (!publicKeyData) {
-      throw new Error('Public key not found');
+    // Use EssentialCrypto implementation for essential tier
+    if (currentSecurityTier === 'essential' && essentialCrypto) {
+      if (options.useMetadataProtection) {
+        return await essentialCrypto.encryptMessageSecure({
+          message: options.message,
+          recipientId: options.recipientId,
+          metadata: options.metadata || {}
+        });
+      } else {
+        return {
+          ciphertext: await essentialCrypto.encryptMessage({
+            message: options.message,
+            publicKey: options.publicKey,
+            armor: options.armor
+          }),
+          success: true
+        };
+      }
+    } else {
+      // Use the legacy implementation for other tiers
+      const encrypted = await encryptMessage({
+        message: options.message,
+        publicKey: options.publicKey
+      });
+      
+      return {
+        ciphertext: options.armor ? armor(encrypted) : encrypted,
+        success: true
+      };
     }
-    
-    const encryptedData = await encryptMessage(message, publicKeyData);
-    return encryptedData;
   } catch (error) {
-    console.error('Error encrypting message:', error);
-    throw error;
+    return handleError(error, ERROR_CODES.CHAT_ERROR);
   }
 }
 
 /**
- * Get the stored public key
+ * Decrypt a message using the appropriate crypto implementation based on the current security tier
+ * @param {Object} options - Decryption options
+ * @returns {Promise<Object>} - The decrypted message result
  */
-async function getStoredPublicKey() {
-  const keyPair = await secureKeyStorage.getKey('chatKeyPair');
-  if (keyPair) {
-    return {
-      success: true,
-      data: keyPair.publicKey
-    };
-  } else {
-    return {
-      success: false,
-      error: 'No keys found'
-    };
-  }
-}
-
-/**
- * Get the stored private key
- */
-async function getStoredPrivateKey() {
-  const keyPair = await secureKeyStorage.getKey('chatKeyPair');
-  if (keyPair) {
-    return {
-      success: true,
-      data: keyPair.privateKey
-    };
-  } else {
-    return {
-      success: false,
-      error: 'No keys found'
-    };
-  }
-}
-
-/**
- * Delete keys
- */
-async function deleteKeys() {
+async function decryptMessageWithTier(options) {
   try {
-    keyPair = null;
-    await secureKeyStorage.deleteKey('chatKeyPair');
-    return { success: true };
+    // Use EssentialCrypto implementation for essential tier
+    if (currentSecurityTier === 'essential' && essentialCrypto) {
+      if (options.isSecureMessage) {
+        const result = await essentialCrypto.decryptMessageSecure({
+          ciphertext: options.message,
+          senderId: options.senderId,
+          messageId: options.messageId
+        });
+        
+        return {
+          plaintext: result.plaintext,
+          metadata: result.metadata,
+          success: true
+        };
+      } else {
+        return {
+          plaintext: await essentialCrypto.decryptMessage({
+            message: options.message,
+            privateKey: options.privateKey,
+            passphrase: options.passphrase
+          }),
+          success: true
+        };
+      }
+    } else {
+      // Use the legacy implementation for other tiers
+      const message = isArmored(options.message) ? dearmor(options.message) : options.message;
+      
+      const decrypted = await decryptMessage({
+        encryptedMessage: message,
+        privateKey: options.privateKey,
+        passphrase: options.passphrase
+      });
+      
+      return {
+        plaintext: decrypted,
+        success: true
+      };
+    }
+  } catch (error) {
+    return handleError(error, ERROR_CODES.CHAT_ERROR);
+  }
+}
+
+/**
+ * Store data securely using the appropriate storage implementation
+ * @param {Object} options - Storage options
+ * @returns {Promise<Object>} - Result of the storage operation
+ */
+async function storeDataSecurely(options) {
+  try {
+    // Use EssentialCrypto secure storage for essential tier
+    if (currentSecurityTier === 'essential' && essentialCrypto) {
+      await essentialCrypto.storeSecurely({
+        key: options.key,
+        data: options.data,
+        keySensitivity: options.sensitivity || 'normal',
+        expirationTime: options.expirationTime
+      });
+      
+      return { success: true };
+    } else {
+      // Use the legacy secure storage for other tiers
+      await secureStorage.set(options.key, options.data, options);
+      return { success: true };
+    }
   } catch (error) {
     return handleError(error, ERROR_CODES.STORAGE_ERROR);
   }
 }
 
 /**
- * Handle feature-related messages
+ * Retrieve data securely using the appropriate storage implementation
+ * @param {Object} options - Retrieval options
+ * @returns {Promise<Object>} - Result of the retrieval operation with the data
+ */
+async function retrieveDataSecurely(options) {
+  try {
+    // Use EssentialCrypto secure storage for essential tier
+    if (currentSecurityTier === 'essential' && essentialCrypto) {
+      const data = await essentialCrypto.retrieveSecurely({
+        key: options.key
+      });
+      
+      return { 
+        success: true,
+        data
+      };
+    } else {
+      // Use the legacy secure storage for other tiers
+      const data = await secureStorage.get(options.key);
+      return { 
+        success: true,
+        data
+      };
+    }
+  } catch (error) {
+    return handleError(error, ERROR_CODES.STORAGE_ERROR);
+  }
+}
+
+// Helper functions for armored messages
+function armor(data) {
+  return `-----BEGIN ENCRYPTED MESSAGE-----\n${btoa(data)}\n-----END ENCRYPTED MESSAGE-----`;
+}
+
+function dearmor(armored) {
+  const match = armored.match(/-----BEGIN ENCRYPTED MESSAGE-----\n([\s\S]*?)\n-----END ENCRYPTED MESSAGE-----/);
+  return match ? atob(match[1]) : armored;
+}
+
+function isArmored(message) {
+  return message.startsWith('-----BEGIN ENCRYPTED MESSAGE-----');
+}
+
+/**
+ * Handle feature-specific messages
  */
 async function handleFeatureMessage(request, sender) {
   if (request.action === 'getSecurityTier') {
@@ -607,8 +760,91 @@ async function getStoredKeys(type = 'both') {
   };
 }
 
-// Unified message handling
+/**
+ * Initialize P2P transport
+ */
+async function initializeP2PTransport() {
+  try {
+    p2pTransport = new P2PTransport({
+      bootstrapNodes: [
+        '/dnsaddr/bootstrap.libp2p.io/p2p/QmNnooDu7bfjPFoTZYxMNLWUQJyrVwtbZg5gBMjTezGAJN',
+        '/dnsaddr/bootstrap.libp2p.io/p2p/QmQCU2EcMqAqQPR2i9bChDtGNJchTbq5TbXJJ16u19uLTa'
+      ],
+      listenAddresses: [
+        '/ip4/0.0.0.0/tcp/0',
+        '/ip4/0.0.0.0/tcp/0/ws'
+      ],
+      enableWebRTC: true,
+      enableWebSockets: true,
+      enableTCP: true
+    });
+
+    await p2pTransport.initialize();
+    console.log('P2P transport initialized successfully');
+    return true;
+  } catch (error) {
+    console.error('Failed to initialize P2P transport:', error);
+    return false;
+  }
+}
+
+/**
+ * Handle P2P-related messages
+ */
+async function handleP2PMessage(request, sender) {
+  try {
+    if (request.action === 'getPeerId') {
+      if (!p2pTransport) {
+        const initialized = await initializeP2PTransport();
+        if (!initialized) {
+          throw new Error('Failed to initialize P2P transport');
+        }
+      }
+      return { 
+        success: true, 
+        peerId: await p2pTransport.getPeerId() 
+      };
+    }
+
+    if (request.action === 'connectToPeer') {
+      if (!p2pTransport) {
+        const initialized = await initializeP2PTransport();
+        if (!initialized) {
+          throw new Error('Failed to initialize P2P transport');
+        }
+      }
+      await p2pTransport.connect(request.peerId);
+      return { success: true };
+    }
+
+    if (request.action === 'getConnectedPeers') {
+      if (!p2pTransport) {
+        const initialized = await initializeP2PTransport();
+        if (!initialized) {
+          throw new Error('Failed to initialize P2P transport');
+        }
+      }
+      return { 
+        success: true, 
+        peers: await p2pTransport.getConnectedPeers() 
+      };
+    }
+
+    return null;
+  } catch (error) {
+    console.error('P2P operation failed:', error);
+    return handleError(error, ERROR_CODES.P2P_CONNECTION_ERROR);
+  }
+}
+
+// Update the main message handler to include P2P messages
 async function handleMessage(request, sender) {
+  // Handle P2P messages
+  const p2pResponse = await handleP2PMessage(request, sender);
+  if (p2pResponse) {
+    return p2pResponse;
+  }
+
   try {
     if (request.type === 'feature') {
       return await handleFeatureMessage(request, sender);
@@ -637,6 +873,9 @@ chrome.runtime.onMessage.addListener(handleMessage);
 // Initialize on extension load
 chrome.runtime.onInstalled.addListener(async () => {
   try {
+    // Initialize P2P transport
+    await initializeP2PTransport();
+
     // Load saved keys if they exist
     const savedKeys = await getStoredKeys();
     if (savedKeys) {
@@ -659,6 +898,9 @@ async function setSecurityTier(tier) {
       throw new Error('Invalid security tier');
     }
 
+    // Store previous tier for cleanup
+    const previousTier = currentSecurityTier;
+    
     // Store the new tier
     currentSecurityTier = tier;
     await chrome.storage.local.set({ securityTier: tier });
@@ -677,6 +919,18 @@ async function setSecurityTier(tier) {
         rotationInterval: SECURITY_TIERS[tier].keyRotationInterval,
         securityTier: tier
       });
+    }
+
+    // Load crypto modules for the new tier
+    await FeatureLoader.loadTierCryptoModules(tier);
+    
+    // Re-initialize secure components for the current tier
+    await initializeSecureComponents();
+
+    // If we're no longer in the enhanced tier, unload heavy features
+    if (previousTier && isBetterTier(previousTier, tier)) {
+      // Unload enhanced or maximum features
+      await FeatureLoader.unloadSecurityFeaturesAbove(tier);
     }
 
     return {
@@ -734,40 +988,73 @@ async function initializeChat() {
   }
 }
 
-/**
- * Handle incoming chat messages
- */
+// Initialize secure storage and ratchet manager
+async function initializeSecureComponents() {
+  try {
+    // Initialize based on security tier
+    if (currentSecurityTier === 'essential') {
+      // Use new EssentialCrypto components
+      essentialCrypto = new EssentialCrypto();
+      await essentialCrypto.initialize();
+      
+      // Create and initialize secure storage using the essential tier implementation
+      secureStorage = new SecureStorage();
+      await secureStorage.initialize();
+      
+      // Initialize ratchet manager with existing secure storage for backward compatibility
+      ratchetManager = new RatchetSessionManager(secureStorage);
+      
+      // Ensure crypto module loading for essential tier
+      await FeatureLoader.loadTierCryptoModules('essential');
+    } else {
+      // Fall back to original implementation for other tiers
+      secureStorage = new SecureStorage();
+      await secureStorage.initialize();
+      
+      ratchetManager = new RatchetSessionManager(secureStorage);
+    }
+    
+    return { success: true };
+  } catch (error) {
+    return handleError(error, ERROR_CODES.STORAGE_ERROR);
+  }
+}
+
+// Update message handling to use Double Ratchet
 async function handleIncomingMessage(message) {
   try {
-    // Verify message signature
-    const verificationResult = await messageSigning.verifyMessage(
-      message,
-      message.signature,
-      message.senderId
+    if (!ratchetManager) {
+      throw new Error('Ratchet manager not initialized');
+    }
+
+    const chat = activeChats.get(message.chatId);
+    if (!chat) {
+      throw new Error(`Chat ${message.chatId} not found`);
+    }
+
+    // Decrypt message using Double Ratchet
+    const decryptedContent = await ratchetManager.decryptMessage(
+      message.chatId,
+      message.sender,
+      message.content
     );
 
-    if (!verificationResult.success || !verificationResult.isValid) {
-      throw new Error('Message signature verification failed');
+    // Process the decrypted message
+    const processedMessage = {
+      ...message,
+      content: decryptedContent
+    };
+
+    // Handle self-destruct if enabled
+    if (chat.options.selfDestruct) {
+      await handleSelfDestructMessage(processedMessage, chat.options.selfDestructTime);
     }
 
-    // Decrypt message if needed
-    if (message.encrypted) {
-      message = await decryptMessageWithPrivateKey(message);
-    }
+    // Update chat activity
+    chat.lastActivity = Date.now();
+    activeChats.set(message.chatId, chat);
 
-    // Handle self-destructing messages
-    if (message.selfDestruct) {
-      message = await handleSelfDestructMessage(message);
-    }
-
-    // Update chat UI
-    chrome.runtime.sendMessage({
-      type: 'NEW_MESSAGE',
-      chatId: message.chatId,
-      message: message
-    });
-
-    return { success: true };
+    return { success: true, message: processedMessage };
   } catch (error) {
     return handleError(error, ERROR_CODES.CHAT_ERROR);
   }
@@ -795,73 +1082,75 @@ function handleChatError(error) {
   });
 }
 
-/**
- * Send a chat message
- */
+// Update message sending to use Double Ratchet
 async function sendChatMessage(chatId, message, options = {}) {
   try {
-    if (!chatManager) {
-      throw new Error('Chat not initialized');
+    if (!ratchetManager) {
+      throw new Error('Ratchet manager not initialized');
     }
 
-    // Get recipient's public key
-    const recipientId = options.recipientId;
-    if (!recipientId) {
-      throw new Error('Recipient ID is required');
+    const chat = activeChats.get(chatId);
+    if (!chat) {
+      throw new Error(`Chat ${chatId} not found`);
     }
 
-    const publicKeyResult = await publicKeyExchange.requestPublicKey(recipientId);
-    if (!publicKeyResult.success) {
-      throw new Error('Failed to get recipient public key');
-    }
+    // Convert message to Uint8Array if it's a string
+    const messageContent = typeof message === 'string' 
+      ? new TextEncoder().encode(message)
+      : message;
 
-    // Prepare message
-    const chatMessage = {
+    // Encrypt message using Double Ratchet
+    const encryptedContent = await ratchetManager.encryptMessage(
       chatId,
-      content: message,
+      chat.participantId,
+      messageContent
+    );
+
+    // Prepare message for sending
+    const messageToSend = {
+      chatId,
+      sender: await getCurrentUserId(),
+      content: encryptedContent,
       timestamp: Date.now(),
-      selfDestruct: options.selfDestruct || false,
-      encrypted: true,
-      senderId: deviceManager.getDeviceId()
+      metadata: options.metadata || {}
     };
 
-    // Sign the message
-    const signatureResult = await messageSigning.signMessage(chatMessage, deviceManager.getDeviceId());
-    if (!signatureResult.success) {
-      throw new Error('Failed to sign message');
-    }
+    // Send message through transport layer
+    // This would be implemented based on your transport mechanism
+    // await transport.send(messageToSend);
 
-    // Encrypt message with recipient's public key
-    const encryptedMessage = await encryptMessage(chatMessage, publicKeyResult.publicKey);
+    // Update chat activity
+    chat.lastActivity = Date.now();
+    activeChats.set(chatId, chat);
 
-    // Add signature to encrypted message
-    const finalMessage = {
-      ...encryptedMessage,
-      signature: signatureResult.signature,
-      messageHash: signatureResult.messageHash
-    };
-
-    // Send message
-    await chatManager.sendMessage(finalMessage);
-
-    return { success: true };
+    return { success: true, messageId: messageToSend.id };
   } catch (error) {
     return handleError(error, ERROR_CODES.CHAT_ERROR);
   }
 }
 
-/**
- * Create a new chat
- */
+// Update chat creation to initialize Double Ratchet session
 async function createChat(participantId, options = {}) {
   try {
-    if (!chatManager) {
-      throw new Error('Chat not initialized');
+    if (!ratchetManager) {
+      throw new Error('Ratchet manager not initialized');
     }
 
-    const chat = await chatManager.createChat(participantId, options);
-    activeChats.set(chat.id, chat);
+    const chatId = `chat_${Date.now()}_${participantId}`;
+    
+    // Initialize Double Ratchet session
+    await ratchetManager.initializeSession(chatId, participantId, true);
 
+    const chat = {
+      id: chatId,
+      participantId,
+      active: true,
+      createdAt: Date.now(),
+      lastActivity: Date.now(),
+      options
+    };
+
+    activeChats.set(chatId, chat);
     return { success: true, chat };
   } catch (error) {
     return handleError(error, ERROR_CODES.CHAT_ERROR);

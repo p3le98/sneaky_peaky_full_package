@@ -1,4 +1,24 @@
-# Fixing Extension Size Issues
+# Extension Size Fix
+
+## Overview
+This document outlines the changes made to fix the extension size issues and ensure proper packaging for each security level.
+
+## Changes Made
+
+1. TensorFlow libraries for the Maximum level
+   - Moved to separate package
+   - Lazy loading implementation
+   - Size optimization
+
+2. Package Structure
+   - Added explicit file lists for each level
+   - Optimized compression settings
+   - Improved dependency management
+
+## Expected Sizes
+- **Essential Level**: 15-20MB
+- **Enhanced Level**: 25-35MB
+- **Maximum Level**: 80-100MB
 
 If your Sneaky Peaky extension is appearing as less than 1MB after unzipping (instead of the expected 15-20MB+), this document will help you resolve the issue.
 
@@ -7,7 +27,7 @@ If your Sneaky Peaky extension is appearing as less than 1MB after unzipping (in
 When the extension is showing as less than 1MB, it typically means that critical components are missing, such as:
 
 1. WebAssembly (WASM) modules for cryptography
-2. TensorFlow libraries for the Maximum tier
+2. TensorFlow libraries for the Maximum level
 3. libp2p networking components
 4. Other large dependencies
 
@@ -27,7 +47,7 @@ We've implemented several fixes to resolve this issue:
    - Made sure WASM and binary files aren't excluded
 
 3. **Enhanced create-extension-zips.js**:
-   - Added explicit file lists for each tier
+   - Added explicit file lists for each level
    - Improved binary file handling in the zip creation process
    - Included WASM files and other large dependencies
 
@@ -66,20 +86,11 @@ If you prefer to manually fix an existing installation:
 
 2. Check key JavaScript files:
    - `background.js` and `background-core.js` should be present
-   - `lib/openpgp.min.js` should be included
    - All files in the `js/` directory should be properly copied
 
 3. Verify binary files are correctly included:
    - WASM files should maintain their binary format
    - Other binary resources should be intact
-
-## Expected File Sizes
-
-After fixing the issue, you should see approximately these file sizes:
-
-- **Essential Tier**: 15-20MB
-- **Enhanced Tier**: 25-35MB
-- **Maximum Tier**: 80-100MB
 
 ## Still Having Issues?
 

@@ -14,12 +14,41 @@ interface NativeMemoryProtection {
 const nativeModule: NativeMemoryProtection = require('../../build/Release/memory_scrambler');
 
 export class MemoryProtection {
+    private static instance: MemoryProtection;
     private protectedRegions: Map<number, number> = new Map();
     private focusHandler: (() => void) | null = null;
 
-    constructor() {
+    private constructor() {
         // Initialize focus loss detection
         this.initializeFocusDetection();
+    }
+
+    /**
+     * Gets the singleton instance of MemoryProtection
+     */
+    public static getInstance(): MemoryProtection {
+        if (!MemoryProtection.instance) {
+            MemoryProtection.instance = new MemoryProtection();
+        }
+        return MemoryProtection.instance;
+    }
+
+    /**
+     * Allocates a secure memory region
+     * @param size Size in bytes to allocate
+     */
+    public allocateSecure(size: number): Uint8Array {
+        const buffer = new Uint8Array(size);
+        this.protect(Buffer.from(buffer.buffer));
+        return buffer;
+    }
+
+    /**
+     * Initializes the memory protection system
+     */
+    public async initialize(): Promise<void> {
+        // No async initialization needed yet
+        return Promise.resolve();
     }
 
     /**

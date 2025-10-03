@@ -1,11 +1,15 @@
-import { BsiCrypto } from '../crypto/bsi';
+import { EncryptionService } from '../crypto/encryption-service';
+import { UnifiedSecureStorage, SecurityLevel } from '../crypto/secure-storage';
 
 export class SecureEnclave {
-    private readonly crypto: BsiCrypto;
+    private readonly encryptionService: EncryptionService;
+    private readonly storage: UnifiedSecureStorage;
     private template: Uint8Array | null;
+    private readonly enclaveId = 'secure-enclave';
 
     constructor() {
-        this.crypto = new BsiCrypto();
+        this.storage = new UnifiedSecureStorage(SecurityLevel.HIGH);
+        this.encryptionService = new EncryptionService(this.storage);
         this.template = null;
     }
 
@@ -14,8 +18,15 @@ export class SecureEnclave {
      * @param template The template to store
      */
     public async storeTemplate(template: Uint8Array): Promise<void> {
-        // Encrypt template using BSI-approved algorithms
-        const encryptedTemplate = await this.crypto.encrypt(template);
+        // Initialize chat session for template storage
+        await this.encryptionService.initializeChat(this.enclaveId, 'system', true);
+        
+        // Encrypt template using Double Ratchet
+        const encryptedTemplate = await this.encryptionService.encryptMessage(
+            this.enclaveId,
+            'system',
+            template
+        );
         this.template = encryptedTemplate;
     }
 

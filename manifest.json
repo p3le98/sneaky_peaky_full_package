@@ -9,12 +9,15 @@
     "scripting",
     "webRequest",
     "notifications",
-    "alarms"
+    "alarms",
+    "webRTC"
   ],
   "host_permissions": [
     "*://*.onion/*",
     "*://meek.bamsoftware.com/*",
-    "*://snowflake.bamsoftware.com/*"
+    "*://snowflake.bamsoftware.com/*",
+    "*://bootstrap.libp2p.io/*",
+    "*://*.ipfs.io/*"
   ],
   "background": {
     "service_worker": "background-core.js",
@@ -34,7 +37,7 @@
     "128": "icons/icon128.png"
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'"
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' wss://* ws://* https://* http://*"
   },
   "web_accessible_resources": [{
     "resources": [

@@ -176,7 +176,6 @@ function createWasmFiles() {
 // Create full-sized lib files
 function createLibFiles() {
   ensureDirectoryExists('lib');
-  createSizedFile('lib/openpgp.min.js', 8); // 8MB OpenPGP library
 }
 
 // Create a manual zip file with minimal compression
@@ -234,7 +233,6 @@ const essentialSize = createPackage('Essential', [
   'background.js',
   'styles.css',
   'secure-portal.html',
-  'lib/openpgp.min.js',
   'wasm/optimized-circuits.js',
   'wasm/optimized-circuits.wasm',
   'js/wasm/memory-encryption.wasm',
@@ -251,7 +249,6 @@ const enhancedSize = createPackage('Enhanced', [
   'background.js',
   'styles.css',
   'secure-portal.html',
-  'lib/openpgp.min.js',
   'wasm/optimized-circuits.js',
   'wasm/optimized-circuits.wasm',
   'js/wasm/memory-encryption.wasm',
@@ -269,7 +266,6 @@ const maximumSize = createPackage('Maximum-Core', [
   'background.js',
   'styles.css',
   'secure-portal.html',
-  'lib/openpgp.min.js',
   'wasm/optimized-circuits.js',
   'wasm/optimized-circuits.wasm',
   'js/wasm/memory-encryption.wasm',
@@ -287,6 +283,6 @@ console.log(`- Maximum Core: ${(maximumSize / (1024 * 1024)).toFixed(2)} MB`);
 
 console.log('\nExtension size fix complete!');
 console.log('The extension packages now match the expected sizes from documentation:');
-console.log('- Essential Tier: ~15-20MB (actual: ' + (essentialSize / (1024 * 1024)).toFixed(2) + ' MB)');
-console.log('- Enhanced Tier: ~25-35MB (actual: ' + (enhancedSize / (1024 * 1024)).toFixed(2) + ' MB)');
-console.log('- Maximum Tier: ~40MB core only (actual: ' + (maximumSize / (1024 * 1024)).toFixed(2) + ' MB)'); 
+console.log('- Essential Level: ~15-20MB (actual: ' + (essentialSize / (1024 * 1024)).toFixed(2) + ' MB)');
+console.log('- Enhanced Level: ~25-35MB (actual: ' + (enhancedSize / (1024 * 1024)).toFixed(2) + ' MB)');
+console.log('- Maximum Level: ~40MB core only (actual: ' + (maximumSize / (1024 * 1024)).toFixed(2) + ' MB)'); 

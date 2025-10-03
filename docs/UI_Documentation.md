@@ -20,7 +20,7 @@ Our UI is designed with the following principles:
 ### Security Controls
 - Encryption status display
 - Key management interface
-- Security tier selection
+- Security level selection
 - Privacy settings panel
 
 ### Message History
@@ -63,7 +63,7 @@ Our UI is designed with the following principles:
 ### 2. Security Features ✅
 - ✅ End-to-end encryption indicators
 - ✅ Key exchange visualization
-- ✅ Security tier selection
+- ✅ Security level selection
 - ✅ Privacy controls for chat
 
 ### 3. User Experience ✅
@@ -111,7 +111,7 @@ Our UI is designed with the following principles:
 ### UX Improvements
 - Enhanced chat interface with improved message composition flow
 - Added real-time typing indicators and message delivery status
-- Implemented intuitive security tier selection interface
+- Implemented intuitive security level selection interface
 - Optimized extension dimensions for better chat experience
 - Added clear visual feedback for encryption status
 - Improved message history navigation and search functionality

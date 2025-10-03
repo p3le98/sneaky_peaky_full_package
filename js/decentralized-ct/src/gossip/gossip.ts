@@ -108,11 +108,15 @@ export class GossipProtocol extends EventEmitter {
             list: this.config.bootstrapNodes
           })
         ],
-        dht: this.config.dhtServerMode ? kadDHT({
-          clientMode: false,
-          enabled: true
-        }) : undefined,
-        relay: this.config.relay
+        services: {
+          dht: this.config.dhtServerMode ? () => kadDHT({
+            clientMode: false
+          }) : undefined,
+          relay: this.config.relay ? () => ({
+            enabled: this.config.relay!.enabled,
+            hop: this.config.relay!.hop
+          }) : undefined
+        }
       });
 
       // Handle peer discovery
@@ -183,13 +187,18 @@ export class GossipProtocol extends EventEmitter {
    * Subscribe to a topic
    * 
    * @param topic Topic to subscribe to
-   * @param handler Message handler
+   * @param handler Message handler (receives raw Uint8Array data)
+   *
+   * Note: Handler should decode and parse messages as needed.
+   * This can be extended to support protocol-specific message types.
    */
   subscribe(topic: string, handler: (data: Uint8Array) => void): void {
     if (!this.started) {
       throw new Error('Gossip protocol not started');
     }
 
+    // Subscribe to the topic and register the handler
+    // Extend here for protocol-specific message routing if needed
     this.node.pubsub.subscribe(topic, handler);
   }
 
@@ -197,6 +206,8 @@ export class GossipProtocol extends EventEmitter {
    * Unsubscribe from a topic
    * 
    * @param topic Topic to unsubscribe from
+   *
+   * Note: Useful for cleaning up listeners or switching protocols.
    */
   unsubscribe(topic: string): void {
     if (!this.started) {
@@ -209,7 +220,9 @@ export class GossipProtocol extends EventEmitter {
   /**
    * Get connected peers
    * 
-   * @returns Array of peer IDs
+   * @returns Array of peer IDs (as strings)
+   *
+   * Can be used for diagnostics, peer management, or protocol negotiation.
    */
   getPeers(): string[] {
     if (!this.started) {
@@ -222,7 +235,9 @@ export class GossipProtocol extends EventEmitter {
   }
 
   /**
-   * Clean up resources
+   * Clean up resources and stop the protocol if running.
+   *
+   * Can be called by integrators to ensure graceful shutdown.
    */
   cleanup(): void {
     if (this.started) {

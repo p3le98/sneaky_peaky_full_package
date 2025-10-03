@@ -12,19 +12,12 @@ if (typeof Buffer === 'undefined') {
   // @ts-ignore - mock Buffer implementation
   global.Buffer = {
     from: (data: string | ArrayBufferLike | Iterable<number>) => {
-      if (typeof data === 'string') {
-        return new Uint8Array([...data].map(c => c.charCodeAt(0)));
-      }
       return new Uint8Array(data as any);
     },
     alloc: (size: number, fill?: number) => {
-      const buffer = new Uint8Array(size);
-      if (fill !== undefined) {
-        buffer.fill(fill);
-      }
-      return buffer;
+      return new Uint8Array(size).fill(fill || 0);
     }
-  };
+  } as any;
 }
 
 // Mock browser crypto.subtle API
@@ -105,6 +98,10 @@ const mockNavigator = {
   userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36',
   deviceMemory: 8,
   hardwareConcurrency: 8,
+  credentials: {
+    create: vi.fn(),
+    get: vi.fn()
+  }
 };
 
 // Mock DOM elements and methods
@@ -253,4 +250,32 @@ export const mockEnv = {
   navigator: mockNavigator,
   document: mockDocument,
   window: mockWindow,
-}; 
+};
+
+// Mock setTimeout
+global.setTimeout = vi.fn((callback) => {
+  callback();
+  return 1;
+}) as any;
+
+// Mock crypto
+global.crypto = {
+  subtle: {
+    generateKey: vi.fn(),
+    exportKey: vi.fn(),
+    importKey: vi.fn(),
+    encrypt: vi.fn(),
+    decrypt: vi.fn(),
+    sign: vi.fn(),
+    verify: vi.fn(),
+    digest: vi.fn()
+  }
+} as any;
+
+// Mock navigator
+global.navigator = {
+  credentials: {
+    create: vi.fn(),
+    get: vi.fn()
+  }
+} as any; 

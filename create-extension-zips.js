@@ -168,8 +168,7 @@ const commonFiles = [
   'background-core.js',
   'background.js',
   'styles.css',
-  'secure-portal.html',
-  'lib/openpgp.min.js'
+  'secure-portal.html'
 ];
 
 // Common directories for all tiers

@@ -3,49 +3,52 @@
 ## Installationsanweisungen
 
 ### Google Chrome / Chromium-basierte Browser (Brave, Opera, Vivaldi)
-1. Laden Sie die entsprechende Tier-ZIP-Datei (Essential, Enhanced oder Maximum) entsprechend Ihren Anforderungen herunter
-2. Entpacken Sie die Erweiterungsdatei in einen Ordner auf Ihrem Computer
+1. Laden Sie die entsprechende Level-ZIP-Datei (Essential, Enhanced oder Maximum) entsprechend Ihren Anforderungen herunter
+2. Entpacken Sie den Inhalt in einen temporären Ordner
 3. Öffnen Sie Chrome und navigieren Sie zu `chrome://extensions/`
 4. Aktivieren Sie den "Entwicklermodus" in der oberen rechten Ecke
-5. Klicken Sie auf "Entpackte Erweiterung laden" und wählen Sie den Ordner mit den entpackten Erweiterungsdateien aus
+5. Klicken Sie auf "Entpackt laden" und wählen Sie den entpackten Ordner aus
 6. Die Erweiterung sollte nun in Ihrer Browser-Symbolleiste erscheinen
 
 ### Mozilla Firefox
-1. Laden Sie die entsprechende Tier-ZIP-Datei (Essential, Enhanced oder Maximum) entsprechend Ihren Anforderungen herunter
-2. Entpacken Sie die Erweiterungsdatei in einen Ordner auf Ihrem Computer
+1. Laden Sie die entsprechende Level-ZIP-Datei (Essential, Enhanced oder Maximum) entsprechend Ihren Anforderungen herunter
+2. Entpacken Sie den Inhalt in einen temporären Ordner
 3. Öffnen Sie Firefox und navigieren Sie zu `about:debugging#/runtime/this-firefox`
 4. Klicken Sie auf "Temporäres Add-on laden"
 5. Wählen Sie eine beliebige Datei im entpackten Erweiterungsordner aus (z.B. manifest.json)
 6. Die Erweiterung wird temporär installiert (bis Firefox neu gestartet wird)
 
 ### Microsoft Edge
-1. Laden Sie die entsprechende Tier-ZIP-Datei (Essential, Enhanced oder Maximum) entsprechend Ihren Anforderungen herunter
-2. Entpacken Sie die Erweiterungsdatei in einen Ordner auf Ihrem Computer
+1. Laden Sie die entsprechende Level-ZIP-Datei (Essential, Enhanced oder Maximum) entsprechend Ihren Anforderungen herunter
+2. Entpacken Sie den Inhalt in einen temporären Ordner
 3. Öffnen Sie Edge und navigieren Sie zu `edge://extensions/`
 4. Aktivieren Sie den "Entwicklermodus" über den Schalter in der linken Seitenleiste
-5. Klicken Sie auf "Entpackte Erweiterung laden" und wählen Sie den Ordner mit den entpackten Erweiterungsdateien aus
+5. Klicken Sie auf "Entpackt laden" und wählen Sie den entpackten Ordner aus
 6. Die Erweiterung sollte nun in Ihrer Browser-Symbolleiste erscheinen
 
-## Auswahl der richtigen Stufe
+## Die richtige Level wählen
 
-### Essential Tier (~15-20MB)
-- PGP-Kernverschlüsselung
-- Schlüsselverwaltung
-- Sichere Nachrichten
-- Selbstzerstörende Nachrichten
+### Essential Level (~15-20MB)
+- Grundlegende Verschlüsselung und Authentifizierung
+- Standard-Schlüsselverwaltung
+- Wesentliche Datenschutzfunktionen
+- Kern-Messaging-Funktionalität
 
-### Enhanced Tier (~25-35MB)
-- Alle Essential-Tier-Funktionen
-- Metadatenschutz
-- Zeitliche Varianz beim Senden
-- Offline-Nachrichtenfunktion
+### Enhanced Level (~25-35MB)
+- Alle Essential-Level-Funktionen
+- Erweiterte Verschlüsselungsalgorithmen
+- Verbesserte Schlüsselverwaltung
+- Zusätzliche Datenschutzfunktionen
+- Metadaten-Schutz
+- Verkehrsnormalisierung
 
-### Maximum Tier (~80-100MB)
-- Alle Enhanced-Tier-Funktionen
-- Tor-Netzwerkintegration
-- TensorFlow-basierte Verkehrsanalyse
-- Post-Quantum-Kryptographie
-- Fortschrittliche kryptographische Algorithmen
+### Maximum Level (~80-100MB)
+- Alle Enhanced-Level-Funktionen
+- Post-Quanten-Kryptographie
+- Perfekte Vorwärtsverschlüsselung
+- Erweiterter Metadaten-Schutz
+- Anonymes Routing
+- Verkehrsmuster-Schutz
 
 ## Fehlerbehebung
 - Wenn die Erweiterung nicht angezeigt wird, versuchen Sie, Ihren Browser neu zu starten
@@ -63,7 +66,7 @@ Das Erweiterungspaket sollte Folgendes enthalten:
 - js/ Ordner mit Funktionsmodulen
 - wasm/ Ordner mit WebAssembly-Modulen
 - workers/ Ordner mit Worker-Skripten
-- lib/ Ordner mit Bibliotheken (einschließlich openpgp.min.js)
+- lib/ Ordner mit Bibliotheken
 - styles.css
 
 ## Hinweise zum Beta-Test

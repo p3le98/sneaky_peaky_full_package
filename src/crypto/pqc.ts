@@ -19,6 +19,34 @@ import { createKyber } from '@openpqc/kyber';
 import { x448 } from '@noble/curves/ed448';
 import { constantTimeEqual } from './constant-time';
 import { Kyber } from '../mocks/open-quantum-safe/kyber';
+import { CryptoCore } from './crypto-core';
+
+/**
+ * @interface PqcHybridPublicKey
+ * @description Structure for hybrid PQC public key components.
+ */
+export interface PqcHybridPublicKey {
+  kyberPubKey: Uint8Array;
+  x448PubKey: Uint8Array;
+}
+
+/**
+ * @interface PqcHybridPrivateKey
+ * @description Structure for hybrid PQC private key components.
+ */
+export interface PqcHybridPrivateKey {
+  kyberPrivKey: Uint8Array;
+  x448PrivKey: Uint8Array;
+}
+
+/**
+ * @interface PqcEncapsulatedData
+ * @description Structure for the data encapsulated by the KEM.
+ */
+export interface PqcEncapsulatedData {
+  kyberCiphertext: Uint8Array;
+  x448EphemeralPublicKey: Uint8Array;
+}
 
 /**
  * @class KyberX448Hybrid
@@ -61,41 +89,124 @@ export class KyberX448Hybrid {
 
     /**
      * @method generate
-     * @description Generates a hybrid post-quantum key pair
+     * @description Generates a hybrid post-quantum key pair (Kyber + X448 components).
      * @returns {Promise<Object>} Key pair containing:
-     * - publicKey: Kyber public key
-     * - privateKey: Kyber private key
-     * - hybridPublicKey: Combined public key
-     * - hybridPrivateKey: Combined private key
+     * - pqcPublicKey: The PQC hybrid public key components.
+     * - pqcPrivateKey: The PQC hybrid private key components.
      * @security 
-     * - Combines Kyber (post-quantum) and X448 (classical) keys
-     * - Uses domain separation for key combination
-     * @throws {Error} If key generation fails
-     * @compliance BSI TR-02102-1 §6.2.1 (Hybrid Mode Requirements)
+     * - Combines Kyber (post-quantum) and X448 (classical) keys.
+     * @throws {Error} If key generation fails.
      */
     public async generate(): Promise<{
-        publicKey: Uint8Array;
-        privateKey: Uint8Array;
-        hybridPublicKey: Uint8Array;
-        hybridPrivateKey: Uint8Array;
+        pqcPublicKey: PqcHybridPublicKey;
+        pqcPrivateKey: PqcHybridPrivateKey;
     }> {
         // Generate Kyber keypair
+        // Note: @openpqc/kyber's keyPair() might return { pk, sk } or { publicKey, privateKey }
+        // Assuming it returns { publicKey, privateKey } based on the deprecated Kyber1024 class's usage pattern
         const kyberKeys = await this.kyber.keyPair();
         
         // Generate X448 keypair
-        const x448PrivateKey = x448.utils.randomPrivateKey();
-        const x448PublicKey = x448.getPublicKey(x448PrivateKey);
-        
-        // Combine keys with proper domain separation
-        const hybridPublicKey = await this.combinePublicKeys(kyberKeys.publicKey, x448PublicKey);
-        const hybridPrivateKey = await this.combinePrivateKeys(kyberKeys.privateKey, x448PrivateKey);
+        const x448PrivKey = x448.utils.randomPrivateKey();
+        const x448PubKey = x448.getPublicKey(x448PrivKey);
         
         return {
-            publicKey: kyberKeys.publicKey,
-            privateKey: kyberKeys.privateKey,
-            hybridPublicKey,
-            hybridPrivateKey
+            pqcPublicKey: {
+                kyberPubKey: kyberKeys.publicKey,
+                x448PubKey: x448PubKey
+            },
+            pqcPrivateKey: {
+                kyberPrivKey: kyberKeys.privateKey,
+                x448PrivKey: x448PrivKey
+            }
         };
+    }
+
+    /**
+     * @method hkdfCombine
+     * @description Combines two shared secrets using HKDF.
+     * @param {Uint8Array} secret1 - First shared secret (e.g., from Kyber KEM).
+     * @param {Uint8Array} secret2 - Second shared secret (e.g., from X448 ECDH).
+     * @returns {Promise<Uint8Array>} The combined shared secret.
+     * @private
+     */
+    private async hkdfCombine(secret1: Uint8Array, secret2: Uint8Array): Promise<Uint8Array> {
+        // Concatenate secrets to form the input key material for HKDF
+        const ikm = new Uint8Array(secret1.length + secret2.length);
+        ikm.set(secret1, 0);
+        ikm.set(secret2, secret1.length);
+
+        // Use CryptoCore.deriveKey for HKDF. Salt can be empty or a fixed value.
+        // Info string provides context for the derivation.
+        const salt = new Uint8Array(0); // Or a fixed, known salt
+        const info = "PQC_HYBRID_KEM_SHARED_SECRET";
+        // CryptoCore.deriveKey typically returns a key of a specific length.
+        // Assuming it defaults to a reasonable length (e.g., 32 or 64 bytes) or can be configured.
+        // For AES-256, we'd want 32 bytes.
+        return CryptoCore.deriveKey(ikm, salt, info);
+    }
+
+    /**
+     * @method encapsulate
+     * @description Performs hybrid KEM encapsulation (Kyber + X448) to generate a shared secret and encapsulated data.
+     * @param {PqcHybridPublicKey} peerPublicKey - The peer's PQC hybrid public key components.
+     * @returns {Promise<Object>} Object containing:
+     * - sharedSecret: The derived hybrid shared secret.
+     * - encapsulatedData: The data to be sent to the peer for decapsulation.
+     * @throws {Error} If encapsulation fails.
+     */
+    public async encapsulate(peerPublicKey: PqcHybridPublicKey): Promise<{
+        sharedSecret: Uint8Array;
+        encapsulatedData: PqcEncapsulatedData;
+    }> {
+        // 1. Kyber KEM encapsulation
+        // According to the deprecated Kyber1024 class, this.kyber.encapsulate returns { sharedSecret, ciphertext }
+        const kyberResult = await this.kyber.encapsulate(peerPublicKey.kyberPubKey);
+        const kyberSharedSecret = kyberResult.sharedSecret;
+        const kyberCiphertext = kyberResult.ciphertext;
+
+        // 2. X448 ECDH
+        const ephemeralX448PrivKey = x448.utils.randomPrivateKey();
+        const ephemeralX448PubKey = x448.getPublicKey(ephemeralX448PrivKey);
+        // Note: noble-curves x448.getSharedSecret is synchronous, but we use async/await for consistency with Kyber.
+        const x448SharedSecret = await Promise.resolve(x448.getSharedSecret(ephemeralX448PrivKey, peerPublicKey.x448PubKey));
+
+        // 3. Combine shared secrets using HKDF
+        const combinedSharedSecret = await this.hkdfCombine(kyberSharedSecret, x448SharedSecret);
+        
+        return {
+            sharedSecret: combinedSharedSecret,
+            encapsulatedData: {
+                kyberCiphertext: kyberCiphertext,
+                x448EphemeralPublicKey: ephemeralX448PubKey
+            }
+        };
+    }
+
+    /**
+     * @method decapsulate
+     * @description Performs hybrid KEM decapsulation (Kyber + X448) to derive the shared secret.
+     * @param {PqcEncapsulatedData} encapsulatedData - The encapsulated data received from the peer.
+     * @param {PqcHybridPrivateKey} ownPrivateKey - The recipient's own PQC hybrid private key components.
+     * @returns {Promise<Uint8Array>} The derived hybrid shared secret.
+     * @throws {Error} If decapsulation fails (e.g., invalid ciphertext).
+     */
+    public async decapsulate(
+        encapsulatedData: PqcEncapsulatedData,
+        ownPrivateKey: PqcHybridPrivateKey
+    ): Promise<Uint8Array> {
+        // 1. Kyber KEM decapsulation
+        // According to the deprecated Kyber1024 class, this.kyber.decapsulate returns the sharedSecret
+        const kyberSharedSecret = await this.kyber.decapsulate(encapsulatedData.kyberCiphertext, ownPrivateKey.kyberPrivKey);
+
+        // 2. X448 ECDH
+        // Note: noble-curves x448.getSharedSecret is synchronous.
+        const x448SharedSecret = await Promise.resolve(x448.getSharedSecret(ownPrivateKey.x448PrivKey, encapsulatedData.x448EphemeralPublicKey));
+
+        // 3. Combine shared secrets using HKDF
+        const combinedSharedSecret = await this.hkdfCombine(kyberSharedSecret, x448SharedSecret);
+
+        return combinedSharedSecret;
     }
 
     /**

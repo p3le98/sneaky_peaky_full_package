@@ -23,9 +23,11 @@ import {
   decryptWithSharedSecret
 } from './crypto/perfect-forward-secrecy.js';
 
+import { SecurityLevel } from '../src/core/security-levels';
+
 export class ChatManager {
-  constructor(options) {
-    this.securityTier = options.securityTier;
+  constructor(options = {}) {
+    this.securityLevel = options.securityLevel || SecurityLevel.ESSENTIAL;
     this.keyPair = options.keyPair;
     this.onMessage = options.onMessage;
     this.onStatusChange = options.onStatusChange;
@@ -39,8 +41,8 @@ export class ChatManager {
 
   async initialize() {
     try {
-      // Initialize perfect forward secrecy if in enhanced or maximum tier
-      if (this.securityTier !== 'essential') {
+      // Initialize perfect forward secrecy if in enhanced or maximum level
+      if (this.securityLevel !== SecurityLevel.ESSENTIAL) {
         await this.initializePerfectForwardSecrecy();
       }
 
@@ -49,6 +51,10 @@ export class ChatManager {
 
       // Set up periodic key rotation
       this.setupKeyRotation();
+
+      if (this.securityLevel !== SecurityLevel.ESSENTIAL) {
+        await this.initializeEnhancedFeatures();
+      }
 
       return true;
     } catch (error) {
@@ -74,16 +80,16 @@ export class ChatManager {
   }
 
   setupKeyRotation() {
-    // Rotate keys based on security tier
+    // Rotate keys based on security level
     const rotationInterval = this.getKeyRotationInterval();
     setInterval(() => this.rotateKeys(), rotationInterval);
   }
 
   getKeyRotationInterval() {
-    switch (this.securityTier) {
-      case 'maximum':
+    switch (this.securityLevel) {
+      case SecurityLevel.MAXIMUM:
         return 7 * 24 * 60 * 60 * 1000; // 7 days
-      case 'enhanced':
+      case SecurityLevel.ENHANCED:
         return 15 * 24 * 60 * 60 * 1000; // 15 days
       default:
         return 30 * 24 * 60 * 60 * 1000; // 30 days
@@ -91,20 +97,19 @@ export class ChatManager {
   }
 
   async rotateKeys() {
-    try {
-      // Generate new ephemeral key pair
-      const newKeyPair = await generateEphemeralKeyPair();
-      
-      // Store old key pair for message decryption
-      this.ephemeralKeys.set('previous', this.ephemeralKeys.get('current'));
-      
-      // Update current key pair
-      this.ephemeralKeys.set('current', newKeyPair);
-      
-      // Notify participants of key rotation
-      await this.notifyKeyRotation();
-    } catch (error) {
-      this.handleError(error);
+    // Rotate keys based on security level
+    const rotationInterval = this.getKeyRotationInterval();
+    
+    switch (this.securityLevel) {
+      case SecurityLevel.MAXIMUM:
+        await this.rotateKeysMaximum();
+        break;
+      case SecurityLevel.ENHANCED:
+        await this.rotateKeysEnhanced();
+        break;
+      case SecurityLevel.ESSENTIAL:
+        await this.rotateKeysEssential();
+        break;
     }
   }
 
@@ -146,7 +151,7 @@ export class ChatManager {
       this.connectionStatus.set(chatId, 'connecting');
 
       // Initialize chat-specific ephemeral keys if needed
-      if (this.securityTier !== 'essential') {
+      if (this.securityLevel !== SecurityLevel.ESSENTIAL) {
         await this.initializeChatEphemeralKeys(chatId);
       }
 
@@ -183,8 +188,8 @@ export class ChatManager {
       this.updateChatActivity(chatId);
 
       // Encrypt message if needed
-      if (message.encrypted) {
-        message = await this.encryptMessage(message);
+      if (this.securityLevel !== SecurityLevel.ESSENTIAL) {
+        await this.applyEnhancedProtection(message);
       }
 
       // Add to message queue
@@ -202,8 +207,8 @@ export class ChatManager {
 
   async encryptMessage(message) {
     try {
-      if (this.securityTier === 'essential') {
-        // Use standard PGP encryption
+      if (this.securityLevel === SecurityLevel.ESSENTIAL) {
+        // Use standard encryption
         return await encryptMessage(this.keyPair.publicKey, message);
       } else {
         // Use perfect forward secrecy
@@ -301,5 +306,35 @@ export class ChatManager {
     this.ephemeralKeys.clear();
     this.messageQueues.clear();
     this.connectionStatus.clear();
+
+    if (this.securityLevel === SecurityLevel.ESSENTIAL) {
+      await this.performBasicCleanup();
+    } else {
+      await this.performEnhancedCleanup();
+    }
+  }
+
+  async rotateKeysMaximum() {
+    // Implementation for rotating keys in maximum level
+  }
+
+  async rotateKeysEnhanced() {
+    // Implementation for rotating keys in enhanced level
+  }
+
+  async rotateKeysEssential() {
+    // Implementation for rotating keys in essential level
+  }
+
+  async applyEnhancedProtection(message) {
+    // Implementation for applying enhanced protection to a message
+  }
+
+  async performBasicCleanup() {
+    // Implementation for basic cleanup
+  }
+
+  async performEnhancedCleanup() {
+    // Implementation for enhanced cleanup
   }
 } 

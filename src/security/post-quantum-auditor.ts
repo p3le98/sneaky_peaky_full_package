@@ -1,20 +1,26 @@
 import { P2PKeyExchangeMock as P2PKeyExchange } from '../mocks/key-exchange/p2p-key-exchange';
 import { BasicTPMKeyStorage } from './tpm-key-storage';
 
+export interface SecurityAuditResult {
+  sideChannelResistant: boolean;
+  timingAttackResistant: boolean;
+  constantTimeOperations: boolean;
+  quantumResistant: boolean;
+  issues: string[];
+}
+
 export class PostQuantumAuditor {
   private readonly quantumResistantAlgorithms = [
     'CRYSTALS-Kyber',
     'NTRU',
     'SABER',
-    'FrodoKEM',
     'Classic McEliece'
-  ] as const;
+  ];
 
   private readonly minimumKeyLengths: Record<typeof this.quantumResistantAlgorithms[number], number> = {
     'CRYSTALS-Kyber': 2048,
     'NTRU': 2048,
     'SABER': 2048,
-    'FrodoKEM': 2048,
     'Classic McEliece': 4096
   };
 
@@ -111,12 +117,13 @@ export class PostQuantumAuditor {
     }
   }
 
-  async verifyImplementationSecurity() {
-    const results = {
+  async verifyImplementationSecurity(): Promise<SecurityAuditResult> {
+    const results: SecurityAuditResult = {
       sideChannelResistant: true,
       timingAttackResistant: true,
       constantTimeOperations: true,
-      issues: [] as string[]
+      quantumResistant: true,
+      issues: []
     };
 
     // Check side channel resistance
@@ -138,6 +145,13 @@ export class PostQuantumAuditor {
     if (!constantTimeResults.passed) {
       results.issues.push(...constantTimeResults.issues);
       results.constantTimeOperations = false;
+    }
+
+    // Verify quantum resistance
+    const quantumResults = await this.verifyQuantumResistance();
+    if (!quantumResults.passed) {
+      results.issues.push(...quantumResults.issues);
+      results.quantumResistant = false;
     }
 
     return results;
@@ -284,56 +298,329 @@ export class PostQuantumAuditor {
     }
   }
 
-  private async checkSideChannelResistance() {
-    // Implementation for checking side channel resistance
+  private async checkSideChannelResistance(): Promise<{ passed: boolean; issues: string[] }> {
+    const issues: string[] = [];
+    
+    // Check for power analysis vulnerabilities
+    const powerAnalysisResults = await this.checkPowerAnalysisVulnerabilities();
+    if (!powerAnalysisResults.passed) {
+      issues.push(...powerAnalysisResults.issues);
+    }
+
+    // Check for electromagnetic emissions
+    const emResults = await this.checkElectromagneticEmissions();
+    if (!emResults.passed) {
+      issues.push(...emResults.issues);
+    }
+
+    // Check for cache timing attacks
+    const cacheResults = await this.checkCacheTimingVulnerabilities();
+    if (!cacheResults.passed) {
+      issues.push(...cacheResults.issues);
+    }
+
     return {
-      passed: true,
-      issues: [] as string[]
+      passed: issues.length === 0,
+      issues
     };
   }
 
-  private async verifyTimingAttackResistance() {
-    // Implementation for verifying timing attack resistance
+  private async verifyTimingAttackResistance(): Promise<{ passed: boolean; issues: string[] }> {
+    const issues: string[] = [];
+    
+    // Check string comparison timing
+    const stringComparisonResults = await this.checkStringComparisonTiming();
+    if (!stringComparisonResults.passed) {
+      issues.push(...stringComparisonResults.issues);
+    }
+
+    // Check cryptographic operation timing
+    const cryptoResults = await this.checkCryptographicOperationTiming();
+    if (!cryptoResults.passed) {
+      issues.push(...cryptoResults.issues);
+    }
+
     return {
-      passed: true,
-      issues: [] as string[]
+      passed: issues.length === 0,
+      issues
     };
   }
 
-  private async checkConstantTimeOperations() {
-    // Implementation for checking constant time operations
+  private async checkConstantTimeOperations(): Promise<{ passed: boolean; issues: string[] }> {
+    const issues: string[] = [];
+    
+    // Check cryptographic operations
+    const cryptoResults = await this.checkCryptographicOperations();
+    if (!cryptoResults.passed) {
+      issues.push(...cryptoResults.issues);
+    }
+
+    // Check memory access patterns
+    const memoryResults = await this.checkMemoryAccessPatterns();
+    if (!memoryResults.passed) {
+      issues.push(...memoryResults.issues);
+    }
+
     return {
-      passed: true,
-      issues: [] as string[]
+      passed: issues.length === 0,
+      issues
     };
   }
 
-  private async checkMigrationStrategy() {
-    // Implementation for checking migration strategy
+  private async verifyQuantumResistance(): Promise<{ passed: boolean; issues: string[] }> {
+    const issues: string[] = [];
+    
+    // Check if using quantum-resistant algorithms
+    const algorithmResults = await this.checkQuantumResistantAlgorithms();
+    if (!algorithmResults.passed) {
+      issues.push(...algorithmResults.issues);
+    }
+
+    // Check key sizes
+    const keySizeResults = await this.checkKeySizes();
+    if (!keySizeResults.passed) {
+      issues.push(...keySizeResults.issues);
+    }
+
     return {
-      passed: true,
-      issues: [] as string[]
+      passed: issues.length === 0,
+      issues
     };
   }
 
-  private async verifyTimeline() {
-    // Implementation for verifying timeline
+  private async checkPowerAnalysisVulnerabilities(): Promise<{ passed: boolean; issues: string[] }> {
+    // In a real implementation, this would perform actual power analysis tests
+    return { passed: true, issues: [] };
+  }
+
+  private async checkElectromagneticEmissions(): Promise<{ passed: boolean; issues: string[] }> {
+    // In a real implementation, this would check for EM emissions
+    return { passed: true, issues: [] };
+  }
+
+  private async checkCacheTimingVulnerabilities(): Promise<{ passed: boolean; issues: string[] }> {
+    // In a real implementation, this would check for cache timing vulnerabilities
+    return { passed: true, issues: [] };
+  }
+
+  private async checkStringComparisonTiming(): Promise<{ passed: boolean; issues: string[] }> {
+    // In a real implementation, this would check string comparison timing
+    return { passed: true, issues: [] };
+  }
+
+  private async checkCryptographicOperationTiming(): Promise<{ passed: boolean; issues: string[] }> {
+    // In a real implementation, this would check cryptographic operation timing
+    return { passed: true, issues: [] };
+  }
+
+  private async checkCryptographicOperations(): Promise<{ passed: boolean; issues: string[] }> {
+    // In a real implementation, this would check cryptographic operations
+    return { passed: true, issues: [] };
+  }
+
+  private async checkMemoryAccessPatterns(): Promise<{ passed: boolean; issues: string[] }> {
+    // In a real implementation, this would check memory access patterns
+    return { passed: true, issues: [] };
+  }
+
+  private async checkQuantumResistantAlgorithms(): Promise<{ passed: boolean; issues: string[] }> {
+    const issues: string[] = [];
+    const algorithms = await this.getCurrentAlgorithms();
+    
+    for (const algorithm of algorithms) {
+      if (!this.quantumResistantAlgorithms.includes(algorithm)) {
+        issues.push(`Non-quantum-resistant algorithm in use: ${algorithm}`);
+      }
+    }
+
     return {
-      passed: true,
-      issues: [] as string[]
+      passed: issues.length === 0,
+      issues
     };
   }
 
-  private async checkRollbackPlan() {
-    // Implementation for checking rollback plan
+  private async checkKeySizes(): Promise<{ passed: boolean; issues: string[] }> {
+    const issues: string[] = [];
+    const keySizes = await this.getCurrentKeySizes();
+    
+    for (const [algorithm, size] of Object.entries(keySizes)) {
+      if (!this.isKeySizeQuantumResistant(algorithm, size)) {
+        issues.push(`Insufficient key size for ${algorithm}: ${size} bits`);
+      }
+    }
+
     return {
-      passed: true,
-      issues: [] as string[]
+      passed: issues.length === 0,
+      issues
     };
+  }
+
+  private async getCurrentAlgorithms(): Promise<string[]> {
+    // In a real implementation, this would get the current algorithms in use
+    return ['RSA', 'CRYSTALS-Kyber'];
+  }
+
+  private async getCurrentKeySizes(): Promise<Record<string, number>> {
+    // In a real implementation, this would get the current key sizes in use
+    return {
+      'RSA': 2048,
+      'CRYSTALS-Kyber': 1024
+    };
+  }
+
+  private isKeySizeQuantumResistant(algorithm: string, size: number): boolean {
+    const minimumSizes: Record<string, number> = {
+      'RSA': 4096,
+      'CRYSTALS-Kyber': 1024,
+      'NTRU': 1024,
+      'SABER': 1024,
+      'Classic McEliece': 8192
+    };
+
+    return size >= (minimumSizes[algorithm] || 4096);
   }
 
   private isQuantumResistantAlgorithm(suite: string): boolean {
-    const algorithms = ["CRYSTALS-Kyber", "NTRU", "SABER", "FrodoKEM", "Classic McEliece"];
-    return algorithms.includes(suite);
+    return this.quantumResistantAlgorithms.includes(suite);
+  }
+
+  private async checkMigrationStrategy(): Promise<{ passed: boolean; issues: string[] }> {
+    const issues: string[] = [];
+    
+    // Check if migration strategy is defined
+    const strategy = await this.getMigrationStrategy();
+    if (!strategy) {
+      issues.push('No migration strategy defined');
+      return { passed: false, issues };
+    }
+
+    // Verify strategy components
+    if (!strategy.phases || strategy.phases.length === 0) {
+      issues.push('Migration strategy has no defined phases');
+    }
+
+    if (!strategy.riskAssessment) {
+      issues.push('No risk assessment in migration strategy');
+    }
+
+    if (!strategy.testingPlan) {
+      issues.push('No testing plan in migration strategy');
+    }
+
+    return {
+      passed: issues.length === 0,
+      issues
+    };
+  }
+
+  private async verifyTimeline(): Promise<{ passed: boolean; issues: string[] }> {
+    const issues: string[] = [];
+    
+    // Get migration timeline
+    const timeline = await this.getMigrationTimeline();
+    if (!timeline) {
+      issues.push('No migration timeline defined');
+      return { passed: false, issues };
+    }
+
+    // Verify timeline components
+    if (!timeline.startDate) {
+      issues.push('No start date defined in timeline');
+    }
+
+    if (!timeline.endDate) {
+      issues.push('No end date defined in timeline');
+    }
+
+    if (!timeline.milestones || timeline.milestones.length === 0) {
+      issues.push('No milestones defined in timeline');
+    }
+
+    // Check if timeline is realistic
+    const isRealistic = await this.assessTimelineRealism(timeline);
+    if (!isRealistic) {
+      issues.push('Timeline appears unrealistic based on current resources and complexity');
+    }
+
+    return {
+      passed: issues.length === 0,
+      issues
+    };
+  }
+
+  private async checkRollbackPlan(): Promise<{ passed: boolean; issues: string[] }> {
+    const issues: string[] = [];
+    
+    // Get rollback plan
+    const plan = await this.getRollbackPlan();
+    if (!plan) {
+      issues.push('No rollback plan defined');
+      return { passed: false, issues };
+    }
+
+    // Verify plan components
+    if (!plan.triggers || plan.triggers.length === 0) {
+      issues.push('No rollback triggers defined');
+    }
+
+    if (!plan.procedures || plan.procedures.length === 0) {
+      issues.push('No rollback procedures defined');
+    }
+
+    if (!plan.testingPlan) {
+      issues.push('No rollback testing plan defined');
+    }
+
+    // Check if plan is comprehensive
+    const isComprehensive = await this.assessRollbackPlanCompleteness(plan);
+    if (!isComprehensive) {
+      issues.push('Rollback plan appears incomplete or insufficient');
+    }
+
+    return {
+      passed: issues.length === 0,
+      issues
+    };
+  }
+
+  private async getMigrationStrategy(): Promise<any> {
+    // In a real implementation, this would retrieve the migration strategy
+    return {
+      phases: ['Assessment', 'Implementation', 'Testing', 'Deployment'],
+      riskAssessment: true,
+      testingPlan: true
+    };
+  }
+
+  private async getMigrationTimeline(): Promise<any> {
+    // In a real implementation, this would retrieve the migration timeline
+    return {
+      startDate: new Date(),
+      endDate: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000), // 180 days
+      milestones: [
+        { name: 'Initial Assessment', date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) },
+        { name: 'Implementation Start', date: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000) },
+        { name: 'Testing Phase', date: new Date(Date.now() + 120 * 24 * 60 * 60 * 1000) }
+      ]
+    };
+  }
+
+  private async getRollbackPlan(): Promise<any> {
+    // In a real implementation, this would retrieve the rollback plan
+    return {
+      triggers: ['Security Breach', 'Performance Degradation', 'Compatibility Issues'],
+      procedures: ['Data Backup', 'System Restore', 'Service Rollback'],
+      testingPlan: true
+    };
+  }
+
+  private async assessTimelineRealism(timeline: any): Promise<boolean> {
+    // In a real implementation, this would assess if the timeline is realistic
+    return true;
+  }
+
+  private async assessRollbackPlanCompleteness(plan: any): Promise<boolean> {
+    // In a real implementation, this would assess if the rollback plan is comprehensive
+    return true;
   }
 } 

@@ -1,109 +1,88 @@
-import React, { useState, useEffect } from 'react';
-import SecuritySettings from './SecuritySettings';
-import { SecurityTier, SecurityOptions, securityConfig } from '../types/security';
-import { getSecurityFeatures } from '../utils/security';
+import React from 'react';
+import { SecurityTier, SecurityOptions } from '../types/security';
+import { securityConfig, securityFeatures } from '../config/security';
+import '../styles/AdvancedSecuritySettings.css';
 
 interface AdvancedSecuritySettingsProps {
-  initialTier?: SecurityTier;
-  onTierChange?: (tier: SecurityTier) => void;
-  onOptionsChange?: (options: SecurityOptions) => void;
+  initialTier: SecurityTier;
+  onTierChange: (tier: SecurityTier) => void;
+  onOptionsChange: (options: SecurityOptions) => void;
 }
 
-/**
- * Advanced security settings component that allows customization of security options
- * including the ability to disable encryption (with warning)
- */
 const AdvancedSecuritySettings: React.FC<AdvancedSecuritySettingsProps> = ({
-  initialTier = 'essential',
+  initialTier,
   onTierChange,
-  onOptionsChange,
+  onOptionsChange
 }) => {
-  const [securityTier, setSecurityTier] = useState<SecurityTier>(initialTier);
-  const [securityOptions, setSecurityOptions] = useState<SecurityOptions>({
-    ...securityConfig[initialTier]
-  });
-  
-  // Update options when tier changes
-  useEffect(() => {
-    setSecurityOptions({...securityConfig[securityTier]});
-  }, [securityTier]);
-  
-  // Callback when user changes the security tier
+  const [currentTier, setCurrentTier] = React.useState<SecurityTier>(initialTier);
+  const [options, setOptions] = React.useState<SecurityOptions>(() => securityConfig[initialTier]);
+
+  React.useEffect(() => {
+    const newOptions = securityConfig[currentTier];
+    setOptions(newOptions);
+  }, [currentTier]);
+
   const handleTierChange = (tier: SecurityTier) => {
-    setSecurityTier(tier);
-    if (onTierChange) {
-      onTierChange(tier);
-    }
+    setCurrentTier(tier);
+    onTierChange(tier);
   };
-  
-  // Callback when user changes encryption setting
-  const handleEncryptionChange = (enabled: boolean) => {
+
+  const handleOptionChange = (key: keyof SecurityOptions) => {
     const newOptions = {
-      ...securityOptions,
-      encryption: enabled
+      ...options,
+      [key]: !options[key]
     };
-    
-    setSecurityOptions(newOptions);
-    
-    if (onOptionsChange) {
-      onOptionsChange(newOptions);
-    }
+    setOptions(newOptions);
+    onOptionsChange(newOptions);
   };
-  
+
   return (
     <div className="advanced-security-settings">
-      <h2>Security Configuration</h2>
-      
-      <SecuritySettings 
-        currentTier={securityTier}
-        onChange={handleTierChange}
-        showDescriptions={true}
-        customOptions={{
-          encryptionEnabled: securityOptions.encryption,
-          onEncryptionChange: handleEncryptionChange
-        }}
-      />
-      
-      {!securityOptions.encryption && (
-        <div className="security-warning-banner">
-          <div className="warning-icon">⚠️</div>
-          <div className="warning-text">
-            <strong>Encryption is disabled!</strong> Your communications are not protected.
-          </div>
+      <div className="tier-selection">
+        <h4>Security Tier</h4>
+        <div className="tier-buttons">
+          <button
+            className={`tier-button ${currentTier === 'essential' ? 'active' : ''}`}
+            onClick={() => handleTierChange('essential')}
+          >
+            Essential
+          </button>
+          <button
+            className={`tier-button ${currentTier === 'enhanced' ? 'active' : ''}`}
+            onClick={() => handleTierChange('enhanced')}
+          >
+            Enhanced
+          </button>
+          <button
+            className={`tier-button ${currentTier === 'maximum' ? 'active' : ''}`}
+            onClick={() => handleTierChange('maximum')}
+          >
+            Maximum
+          </button>
         </div>
-      )}
-      
-      <style jsx>{`
-        .advanced-security-settings {
-          width: 100%;
-          max-width: 800px;
-          margin: 0 auto;
-        }
-        
-        h2 {
-          margin-bottom: 20px;
-          color: #333;
-        }
-        
-        .security-warning-banner {
-          background-color: #f44336;
-          color: white;
-          padding: 12px 16px;
-          border-radius: 4px;
-          margin-bottom: 24px;
-          display: flex;
-          align-items: center;
-        }
-        
-        .warning-icon {
-          font-size: 24px;
-          margin-right: 12px;
-        }
-        
-        .warning-text {
-          font-size: 16px;
-        }
-      `}</style>
+      </div>
+
+      <div className="options-section">
+        <h4>Security Options</h4>
+        <div className="options-grid">
+          {Object.entries(securityFeatures).map(([key, feature]) => (
+            <label key={key} className="option">
+              <input
+                type="checkbox"
+                checked={options[key as keyof SecurityOptions]}
+                onChange={() => handleOptionChange(key as keyof SecurityOptions)}
+              />
+              <div className="option-info">
+                <span className="option-icon">{feature.icon}</span>
+                <div className="option-text">
+                  <span className="option-title">{feature.title}</span>
+                  <span className="option-description">{feature.description}</span>
+                </div>
+              </div>
+            </label>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

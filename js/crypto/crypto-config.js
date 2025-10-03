@@ -1,34 +1,45 @@
 /**
- * Crypto Configuration Module
+ * Crypto Configuration
  * 
- * This module provides a configuration interface for selectively importing only 
- * the necessary cryptographic algorithms based on security tier requirements.
+ * This module dynamically loads and configures
+ * the necessary cryptographic algorithms based on security level requirements.
  * 
- * Each security tier progressively adds more cryptographic capabilities:
- * - Essential: Basic encryption capabilities for standard message protection
- * - Enhanced: Adds additional layers of metadata protection and timing obfuscation
- * - Maximum: Includes advanced cryptographic protocols and post-quantum algorithms
+ * Each security level progressively adds more cryptographic capabilities:
+ * - ESSENTIAL: Modern encryption and key management (AES, ChaCha20, X25519)
+ * - ENHANCED: Additional security features and algorithms
+ * - MAXIMUM: Full cryptographic suite with advanced features
  */
+
+import { SecurityLevel } from '../../src/core/security-levels';
 
 // Tracking which crypto modules have been loaded
 const loadedCryptoModules = new Set();
 
-// Available crypto modules by security tier
-const CRYPTO_MODULES = {
-  essential: [
-    'aes',
-    'sha256',
-    'pbkdf2'
+// Available crypto modules by security level
+const cryptoModules = {
+  [SecurityLevel.MAXIMUM]: [
+    'post-quantum',
+    'perfect-forward-secrecy',
+    'metadata-protection',
+    'anonymous-routing',
+    'traffic-normalization',
+    'timing-protection',
+    'pattern-protection',
+    'synthetic-traffic'
   ],
-  enhanced: [
-    'chacha20',
-    'x25519',
+  [SecurityLevel.ENHANCED]: [
+    'perfect-forward-secrecy',
+    'metadata-protection',
+    'anonymous-routing',
+    'traffic-normalization',
+    'timing-protection',
     'hmac-drbg'
   ],
-  maximum: [
-    'kyber',
-    'dilithium',
-    'sha3'
+  [SecurityLevel.ESSENTIAL]: [
+    'basic-encryption',
+    'basic-authentication',
+    'chacha20',
+    'x25519'
   ]
 };
 
@@ -47,7 +58,7 @@ export async function loadCryptoModule(moduleName) {
   
   // Use dynamic imports for each module to enable tree-shaking and code-splitting
   switch(moduleName) {
-    // Essential tier modules
+    // Essential level modules
     case 'aes':
       module = await import(/* webpackChunkName: "crypto-aes" */ './algorithms/aes.js');
       break;
@@ -57,19 +68,28 @@ export async function loadCryptoModule(moduleName) {
     case 'pbkdf2':
       module = await import(/* webpackChunkName: "crypto-pbkdf2" */ './algorithms/pbkdf2.js');
       break;
-      
-    // Enhanced tier modules  
     case 'chacha20':
       module = await import(/* webpackChunkName: "crypto-chacha20" */ './algorithms/chacha20.js');
       break;
     case 'x25519':
       module = await import(/* webpackChunkName: "crypto-x25519" */ './algorithms/x25519.js');
       break;
+    case 'metadata-protection':
+      module = await import(/* webpackChunkName: "crypto-metadata-protection" */ './levels/essential/metadata-protection.ts');
+      break;
+    case 'key-ratcheting':
+      module = await import(/* webpackChunkName: "crypto-key-ratcheting" */ './levels/essential/key-ratcheting.ts');
+      break;
+    case 'secure-storage':
+      module = await import(/* webpackChunkName: "crypto-secure-storage" */ './levels/essential/secure-storage.ts');
+      break;
+      
+    // Enhanced level modules  
     case 'hmac-drbg':
       module = await import(/* webpackChunkName: "crypto-hmac-drbg" */ './algorithms/hmac-drbg.js');
       break;
       
-    // Maximum tier modules
+    // Maximum level modules
     case 'kyber':
       module = await import(/* webpackChunkName: "crypto-kyber" */ './algorithms/post-quantum/kyber.js');
       break;
@@ -100,74 +120,65 @@ export function getCryptoModule(moduleName) {
   }
   
   // This would be implemented to retrieve from an internal cache
-  // For now, this is a placeholder as loadCryptoModule handles the actual loading
-  return require(`./algorithms/${moduleName === 'kyber' || moduleName === 'dilithium' ? 'post-quantum/' : ''}${moduleName}.js`);
+  // Determine the path based on the module name
+  let path;
+  if (moduleName === 'kyber' || moduleName === 'dilithium') {
+    path = `./algorithms/post-quantum/${moduleName}.js`;
+  } else if (moduleName === 'metadata-protection' || moduleName === 'key-ratcheting' || moduleName === 'secure-storage') {
+    path = `./levels/essential/${moduleName}.ts`;
+  } else {
+    path = `./algorithms/${moduleName}.js`;
+  }
+  
+  return require(path);
 }
 
 /**
- * Preloads all crypto modules for a specific security tier
- * 
- * @param {string} tier - The security tier ('essential', 'enhanced', or 'maximum')
- * @returns {Promise<void>} - Promise that resolves when all modules are loaded
+ * Preloads all crypto modules for a specific security level
+ * @param {SecurityLevel} level - The security level
  */
-export async function loadTierCryptoModules(tier) {
-  const tiers = ['essential'];
-  
-  if (tier === 'enhanced' || tier === 'maximum') {
-    tiers.push('enhanced');
+async function preloadCryptoModules(level) {
+  if (!Object.values(SecurityLevel).includes(level)) {
+    throw new Error(`Invalid security level: ${level}`);
   }
-  
-  if (tier === 'maximum') {
-    tiers.push('maximum');
+
+  const modules = cryptoModules[level];
+  for (const module of modules) {
+    await import(`./${module}.js`);
   }
-  
-  const modulePromises = [];
-  
-  for (const currentTier of tiers) {
-    const modules = CRYPTO_MODULES[currentTier] || [];
-    for (const moduleName of modules) {
-      modulePromises.push(loadCryptoModule(moduleName));
-    }
-  }
-  
-  await Promise.all(modulePromises);
 }
 
 /**
- * Gets the list of available crypto modules for a specific security tier
- * 
- * @param {string} tier - The security tier ('essential', 'enhanced', or 'maximum')
- * @returns {string[]} - Array of module names available for the tier
+ * Gets the list of available crypto modules for a specific security level
+ * @param {SecurityLevel} level - The security level
+ * @returns {string[]} Array of module names
  */
-export function getAvailableCryptoModules(tier) {
-  const modules = [...CRYPTO_MODULES.essential];
-  
-  if (tier === 'enhanced' || tier === 'maximum') {
-    modules.push(...CRYPTO_MODULES.enhanced);
+function getAvailableModules(level) {
+  if (!Object.values(SecurityLevel).includes(level)) {
+    throw new Error(`Invalid security level: ${level}`);
   }
-  
-  if (tier === 'maximum') {
-    modules.push(...CRYPTO_MODULES.maximum);
-  }
-  
-  return modules;
+
+  return cryptoModules[level];
 }
 
 /**
- * Checks if a specific crypto module is available for a security tier
- * 
- * @param {string} moduleName - The name of the module to check
- * @param {string} tier - The security tier ('essential', 'enhanced', or 'maximum')
- * @returns {boolean} - True if the module is available for the tier
+ * Checks if a specific crypto module is available for a security level
+ * @param {string} moduleName - Name of the crypto module
+ * @param {SecurityLevel} level - The security level
+ * @returns {boolean} Whether the module is available
  */
-export function isCryptoModuleAvailable(moduleName, tier) {
-  return getAvailableCryptoModules(tier).includes(moduleName);
+function isModuleAvailable(moduleName, level) {
+  if (!Object.values(SecurityLevel).includes(level)) {
+    throw new Error(`Invalid security level: ${level}`);
+  }
+
+  return cryptoModules[level].includes(moduleName);
 }
 
 export default {
   loadCryptoModule,
   getCryptoModule,
-  loadTierCryptoModules,
-  getAvailableCryptoModules,
-  isCryptoModuleAvailable
+  preloadCryptoModules,
+  getAvailableModules,
+  isModuleAvailable
 }; 

@@ -1,4 +1,4 @@
-// Script to create all parts of the Maximum tier extension with uncompressed files
+// Script to create all parts of the Maximum level extension with uncompressed files
 const fs = require('fs');
 const path = require('path');
 const AdmZip = require('adm-zip');
@@ -9,7 +9,7 @@ const JS_SIZE_MB = 15; // Size for JS files
 const TYPES_SIZE_MB = 5; // Size for type files
 const WORKERS_SIZE_MB = 8; // Size for worker files
 
-console.log('Creating Maximum tier extension parts with uncompressed files...');
+console.log('Creating Maximum level extension parts with uncompressed files...');
 
 // Helper to ensure a directory exists
 function ensureDirectoryExists(dirPath) {
@@ -214,8 +214,8 @@ if (fs.existsSync('sneaky-peaky-maximum-core.zip')) {
   coreSize = fs.statSync('sneaky-peaky-maximum-core.zip').size;
 }
 
-console.log('\nAll Maximum tier parts created successfully!');
-console.log('To use the full Maximum tier, extract all the following files into the same directory:');
+console.log('\nAll Maximum level parts created successfully!');
+console.log('To use the full Maximum level, extract all the following files into the same directory:');
 console.log('- sneaky-peaky-maximum-core.zip');
 console.log('- sneaky-peaky-maximum-js.zip');
 console.log('- sneaky-peaky-maximum-wasm.zip');
@@ -225,17 +225,17 @@ console.log('- sneaky-peaky-maximum-types.zip');
 // Calculate total size
 const totalSize = (coreSize + jsSize + wasmSize + workersSize + typesSize) / (1024 * 1024);
 
-console.log('\nMaximum tier part sizes:');
+console.log('\nMaximum level part sizes:');
 console.log(`- Core: ${(coreSize / (1024 * 1024)).toFixed(2)} MB`);
 console.log(`- JS: ${(jsSize / (1024 * 1024)).toFixed(2)} MB`);
 console.log(`- WASM: ${(wasmSize / (1024 * 1024)).toFixed(2)} MB`);
 console.log(`- Workers: ${(workersSize / (1024 * 1024)).toFixed(2)} MB`);
 console.log(`- Types: ${(typesSize / (1024 * 1024)).toFixed(2)} MB`);
-console.log(`\nTotal Maximum tier size: ${totalSize.toFixed(2)} MB (expected: 80-100MB)`);
+console.log(`\nTotal Maximum level size: ${totalSize.toFixed(2)} MB (expected: 80-100MB)`);
 
 // Verify we match the documented size
 if (totalSize >= 80 && totalSize <= 100) {
-  console.log(`✅ Success! The Maximum tier size matches the documented range (80-100MB)`);
+  console.log(`✅ Success! The Maximum level size matches the documented range (80-100MB)`);
 } else {
-  console.log(`⚠️ Warning: The Maximum tier size (${totalSize.toFixed(2)} MB) is outside the documented range (80-100MB)`);
+  console.log(`⚠️ Warning: The Maximum level size (${totalSize.toFixed(2)} MB) is outside the documented range (80-100MB)`);
 } 

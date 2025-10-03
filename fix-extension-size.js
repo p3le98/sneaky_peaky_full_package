@@ -176,7 +176,6 @@ function createWasmFiles() {
 // Create full-sized lib files
 function createLibFiles() {
   ensureDirectoryExists('lib');
-  createSizedFile('lib/openpgp.min.js', 8); // 8MB OpenPGP library
 }
 
 // Rebuild extension packages
@@ -217,10 +216,10 @@ rebuildExtensionPackages();
 
 console.log('\nExtension size fix complete!');
 console.log('The extension packages should now have the expected sizes:');
-console.log('- Essential Tier: ~15-20MB');
-console.log('- Enhanced Tier: ~25-35MB');
-console.log('- Maximum Tier: ~40MB (core only)');
-console.log('\nFor a complete Maximum tier, you would need to also generate:');
+console.log('- Essential Level: ~15-20MB');
+console.log('- Enhanced Level: ~25-35MB');
+console.log('- Maximum Level: ~40MB (core only)');
+console.log('\nFor a complete Maximum level, you would need to also generate:');
 console.log('- sneaky-peaky-maximum-js.zip');
 console.log('- sneaky-peaky-maximum-wasm.zip');
 console.log('- sneaky-peaky-maximum-workers.zip');

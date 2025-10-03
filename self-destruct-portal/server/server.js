@@ -1,10 +1,10 @@
 // Import required libraries
 const express = require('express');
 const cors = require('cors');
-const openpgp = require('openpgp');
 const helmet = require('helmet');
 const compression = require('compression');
 const rateLimit = require('express-rate-limit');
+const crypto = require('crypto');
 const apiRoutes = require('./routes/api');
 require('dotenv').config();
 
@@ -68,30 +68,23 @@ setInterval(() => {
   });
 }, 60000); // Check every minute
 
-// Generate a temporary key pair for decryption
+// Generate a temporary key pair for encryption/decryption
 async function generateTemporaryKeys(token, expiration = 5 * 60 * 1000) { // Default 5 minutes
   try {
-    // Generate secure random bytes for key generation
-    const getRandomBytes = (n) => {
-      const array = new Uint8Array(n);
-      crypto.getRandomValues(array);
-      return array;
-    };
-    
-    // Generate RSA 4096-bit keys
-    const keyOptions = {
-      type: 'rsa',
-      rsaBits: 4096,
-      userIDs: [{ email: `temp-${token}@selfdestruct.local` }],
-      passphrase: '', // No passphrase for temporary keys
-      format: 'armored',
-      config: {
-        getRandomBytes
+    // Generate RSA key pair
+    const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      publicKeyEncoding: {
+        type: 'spki',
+        format: 'pem'
+      },
+      privateKeyEncoding: {
+        type: 'pkcs8',
+        format: 'pem'
       }
-    };
+    });
     
-    console.log(`Generating temporary RSA-4096 key pair for token ${token}...`);
-    const { privateKey, publicKey } = await openpgp.generateKey(keyOptions);
+    console.log(`Generating temporary RSA key pair for token ${token}...`);
     console.log('Key generation completed');
     
     // Store keys in memory with expiration
@@ -124,16 +117,18 @@ async function decryptMessage(token, encryptedMessage) {
     
     const privateKey = tempStorage.keys[token].privateKey;
     
-    // Parse the encrypted message
-    const message = await openpgp.readMessage({
-      armoredMessage: encryptedMessage
-    });
+    // Decode and parse the encrypted message
+    const encryptedBuffer = Buffer.from(encryptedMessage, 'base64');
     
-    // Decrypt the message
-    const { data: decrypted } = await openpgp.decrypt({
-      message,
-      decryptionKeys: await openpgp.readPrivateKey({ armoredKey: privateKey })
-    });
+    // Decrypt the message using RSA private key
+    const decrypted = crypto.privateDecrypt(
+      {
+        key: privateKey,
+        padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
+        oaepHash: 'sha256'
+      },
+      encryptedBuffer
+    ).toString('utf8');
     
     // Store the decrypted message in memory with the same expiration as the key
     tempStorage.messages[token] = {
@@ -198,7 +193,7 @@ app.post('/api/keys', async (req, res) => {
     res.status(201).json({ publicKey });
   } catch (error) {
     console.error('Error generating keys:', error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Failed to generate keys' });
   }
 });
 
@@ -259,7 +254,7 @@ app.delete('/api/token/:token', (req, res) => {
 // API routes
 app.use('/api', apiRoutes);
 
-// Error handling middleware
+// Error handler
 app.use((err, req, res, next) => {
   console.error(err.stack);
   res.status(500).json({ error: 'Something broke!' });

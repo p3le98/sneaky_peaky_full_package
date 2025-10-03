@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { encrypt, createMessage, readKey } from 'openpgp';
+import React from 'react';
 import { validateAge } from '../utils/ageValidation';
 
 /**
@@ -26,7 +25,7 @@ export class GermanImpressum extends React.Component {
           <p>
             <strong>Kontakt:</strong><br />
             Telefon: +49 (0) 30 12345678<br />
-            E-Mail: <ContactForm pgpKey="BSI-TR02102-2024" />
+            E-Mail: <a href="mailto:contact@example.com">contact@example.com</a>
           </p>
           <p>
             <strong>Registereintrag:</strong><br />
@@ -41,53 +40,6 @@ export class GermanImpressum extends React.Component {
           </p>
         </div>
         <JMStVGate minAge={16} />
-      </div>
-    );
-  }
-}
-
-/**
- * PGP-encrypted contact form component
- * @complianceStatus BSI TR-02102 konform
- */
-export class ContactForm extends React.Component<{ pgpKey: string }> {
-  state = {
-    message: '',
-    encryptedMessage: '',
-    showForm: false
-  };
-
-  async handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    try {
-      const publicKey = await readKey({ armoredKey: this.props.pgpKey });
-      const encrypted = await encrypt({
-        message: await createMessage({ text: this.state.message }),
-        encryptionKeys: publicKey
-      });
-      this.setState({ encryptedMessage: encrypted });
-      // Handle encrypted message submission
-    } catch (error) {
-      console.error('Encryption failed:', error);
-    }
-  }
-
-  render() {
-    return (
-      <div className="contact-form">
-        <button onClick={() => this.setState({ showForm: !this.state.showForm })}>
-          Kontaktformular öffnen
-        </button>
-        {this.state.showForm && (
-          <form onSubmit={(e) => this.handleSubmit(e)}>
-            <textarea
-              value={this.state.message}
-              onChange={(e) => this.setState({ message: e.target.value })}
-              placeholder="Ihre Nachricht..."
-            />
-            <button type="submit">Verschlüsselt senden</button>
-          </form>
-        )}
       </div>
     );
   }

@@ -5,14 +5,7 @@
  * the key worker to perform cryptographic operations off the main thread.
  */
 
-/**
- * Security tier levels for the application
- */
-export enum SecurityTier {
-  ESSENTIAL = 'essential',
-  ENHANCED = 'enhanced',
-  MAXIMUM = 'maximum'
-}
+import { SecurityLevel } from '../core/security-levels';
 
 /**
  * CryptoWorkerClient class for interacting with the key worker
@@ -82,7 +75,7 @@ export class CryptoWorkerClient {
     password: string,
     salt: Uint8Array,
     options: {
-      tier?: SecurityTier;
+      tier?: SecurityLevel;
       iterations?: number;
     } = {}
   ): Promise<{
@@ -92,7 +85,7 @@ export class CryptoWorkerClient {
     return this.sendMessage('deriveKeyFromPassword', {
       password,
       salt,
-      tier: options.tier || SecurityTier.ENHANCED,
+      tier: options.tier || SecurityLevel.ENHANCED,
       iterations: options.iterations
     });
   }
@@ -110,7 +103,7 @@ export class CryptoWorkerClient {
     data: ArrayBuffer | Uint8Array,
     password: string,
     options: {
-      tier?: SecurityTier;
+      tier?: SecurityLevel;
     } = {}
   ): Promise<{
     encryptedBase64: string;
@@ -119,7 +112,7 @@ export class CryptoWorkerClient {
     return this.sendMessage('encryptWithPassword', {
       data,
       password,
-      tier: options.tier || SecurityTier.ENHANCED
+      tier: options.tier || SecurityLevel.ENHANCED
     });
   }
   
@@ -136,7 +129,7 @@ export class CryptoWorkerClient {
     encryptedBase64: string,
     password: string,
     options: {
-      tier?: SecurityTier;
+      tier?: SecurityLevel;
     } = {}
   ): Promise<{
     decryptedBase64: string;
@@ -145,7 +138,7 @@ export class CryptoWorkerClient {
     return this.sendMessage('decryptWithPassword', {
       encryptedBase64,
       password,
-      tier: options.tier || SecurityTier.ENHANCED
+      tier: options.tier || SecurityLevel.ENHANCED
     });
   }
   

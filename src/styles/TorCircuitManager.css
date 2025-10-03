@@ -1,0 +1,266 @@
+.tor-circuit-manager {
+  padding: 1.5rem;
+  background: var(--background-light);
+  border-radius: 8px;
+  color: var(--text-primary);
+}
+
+.circuit-manager-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.circuit-manager-header h3 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.refresh-button {
+  background: var(--primary-color);
+  color: var(--text-primary);
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background-color 0.2s;
+}
+
+.refresh-button:hover {
+  background: var(--primary-dark);
+}
+
+.refresh-button:disabled {
+  background: var(--border-color);
+  cursor: not-allowed;
+}
+
+.error-message {
+  background: var(--error-color);
+  color: white;
+  padding: 0.75rem;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+
+.tor-status {
+  background: var(--background-dark);
+  border-radius: 8px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--success-color);
+  box-shadow: 0 0 8px var(--success-color);
+}
+
+.status-text {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.status-details {
+  display: grid;
+  gap: 1rem;
+}
+
+.status-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  background: var(--background-light);
+  border-radius: 4px;
+}
+
+.status-label {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.status-value {
+  font-family: monospace;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+
+.status-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.rotate-button {
+  background: var(--primary-color);
+  color: var(--text-primary);
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background-color 0.2s;
+  min-width: 200px;
+}
+
+.rotate-button:hover {
+  background: var(--primary-dark);
+}
+
+.rotate-button:disabled {
+  background: var(--border-color);
+  cursor: not-allowed;
+}
+
+.privacy-notice {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: var(--background-dark);
+  border-radius: 4px;
+  border-left: 4px solid var(--primary-color);
+}
+
+.privacy-notice p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.circuits-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.no-circuits {
+  text-align: center;
+  padding: 2rem;
+  background: var(--background-dark);
+  border-radius: 4px;
+  color: var(--text-secondary);
+}
+
+.circuit-card {
+  background: var(--background-dark);
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.circuit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.circuit-status {
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.circuit-status.connected {
+  background: var(--success-color);
+  color: white;
+}
+
+.circuit-status.connecting {
+  background: var(--primary-color);
+  color: white;
+}
+
+.circuit-status.failed {
+  background: var(--error-color);
+  color: white;
+}
+
+.circuit-status.closed {
+  background: var(--border-color);
+  color: var(--text-secondary);
+}
+
+.circuit-age {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.circuit-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.circuit-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.circuit-id,
+.circuit-messages,
+.circuit-transport {
+  font-family: monospace;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.circuit-nodes {
+  background: var(--background-light);
+  padding: 0.75rem;
+  border-radius: 4px;
+}
+
+.circuit-nodes h4 {
+  margin: 0 0 0.5rem;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+
+.circuit-nodes ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.circuit-nodes li {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-family: monospace;
+}
+
+.circuit-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.close-button {
+  background: var(--error-color);
+  color: var(--text-primary);
+}
+
+.close-button:hover {
+  background: var(--error-dark);
+}
+
+.close-button:disabled {
+  background: var(--border-color);
+  cursor: not-allowed;
+} 

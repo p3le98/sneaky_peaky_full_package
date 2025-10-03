@@ -95,7 +95,7 @@ export async function verifyWebAuthn(userId, credential) {
 
 /**
  * Protect a private key using WebAuthn
- * @param {string} privateKey - The armored PGP private key
+ * @param {string} privateKey - The private key to protect
  * @param {string} userId - The user identifier (username)
  * @returns {Promise<Object>} - Result with protected key info
  */

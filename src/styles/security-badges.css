@@ -6,22 +6,42 @@
   align-items: center;
   padding: 4px 8px;
   border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  margin-left: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-right: 8px;
+  user-select: none;
+  cursor: default;
+  transition: background-color 0.2s ease-in-out;
 }
 
 /* Unencrypted Badge */
 .unencrypted-badge {
   background-color: #f44336;
   color: white;
-  animation: pulse 2s infinite;
+}
+
+.unencrypted-badge:hover {
+  background-color: #e53935;
 }
 
 /* Encrypted Badge */
 .encrypted-badge {
-  background-color: #4CAF50;
+  background-color: #4caf50;
   color: white;
+}
+
+.encrypted-badge:hover {
+  background-color: #43a047;
+}
+
+/* Quantum-resistant badge */
+.quantum-resistant-badge {
+  background-color: #651fff;
+  color: white;
+}
+
+.quantum-resistant-badge:hover {
+  background-color: #5e18e5;
 }
 
 /* Essential Security Badge */
@@ -50,34 +70,47 @@
 
 /* Badge Icon */
 .badge-icon {
-  margin-right: 4px;
-  font-size: 14px;
+  margin-right: 6px;
 }
 
-/* Animation for unencrypted badge */
+/* Animation for new security status */
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.4);
+    transform: scale(1);
   }
-  70% {
-    box-shadow: 0 0 0 6px rgba(244, 67, 54, 0);
+  50% {
+    transform: scale(1.05);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(244, 67, 54, 0);
+    transform: scale(1);
   }
+}
+
+.security-badge.new-status {
+  animation: pulse 1s ease-in-out 3;
+}
+
+/* Quantum badge with shield decoration */
+.quantum-resistant-badge::after {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.8);
+  margin-left: 8px;
 }
 
 /* Compact badge for smaller UI elements */
 .security-badge.compact {
+  font-size: 12px;
   padding: 2px 6px;
-  font-size: 10px;
 }
 
 /* Large badge for more prominent display */
 .security-badge.large {
-  padding: 6px 12px;
-  font-size: 14px;
-  border-radius: 6px;
+  font-size: 16px;
+  padding: 6px 10px;
 }
 
 /* Styles for when badges are in a header */

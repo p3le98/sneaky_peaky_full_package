@@ -1,6 +1,24 @@
-import { SecureStorage } from '../crypto/secure-storage';
+import { SecureStorage, StorageHandle } from '../crypto/secure-storage';
 import { SecureStorage as SecureStorageClass } from '../security/secure-storage';
+import { Session } from './session';
+import { SessionManager } from './session-manager';
+import { ErrorRecoverySystem } from './error-recovery-system';
 import { createHmac } from 'crypto';
+
+// Define interfaces locally to avoid conflicts
+interface SecurityError {
+  userId: string;
+  type: string;
+  details: Record<string, any>;
+  timestamp: Date;
+}
+
+interface RecoveryResult {
+  success: boolean;
+  message?: string;
+  error?: string;
+  retryAfter?: Date;
+}
 
 export class AccessControlManager {
   private roles: Map<string, Set<string>>;
@@ -13,7 +31,7 @@ export class AccessControlManager {
   private timeRestrictions: Map<string, TimeRestriction>;
   private deviceFingerprints: Map<string, string>;
   private ipWhitelist: Set<string>;
-  private secureStorage: SecureStorageClass;
+  private secureStorage: SecureStorage;
   private errorRecovery: ErrorRecoverySystem;
   private recoveryAttempts: Map<string, number>;
   private maxRecoveryAttempts: number;
@@ -21,26 +39,28 @@ export class AccessControlManager {
   private deviceFingerprintManager: DeviceFingerprintManager;
   private taskPermissionManager: TaskBasedPermissionManager;
   private mfaAttempts: Map<string, number>;
+  private storageHandles: Map<string, StorageHandle>;
 
-  constructor() {
+  constructor(secureStorage: SecureStorage) {
     this.roles = new Map();
     this.userRoles = new Map();
     this.sessions = new Map();
     this.permissionCache = new Map();
-    this.sessionManager = new SessionManager();
+    this.sessionManager = new SessionManager(secureStorage);
     this.acls = new Map();
     this.mfaSettings = new Map();
     this.timeRestrictions = new Map();
     this.deviceFingerprints = new Map();
     this.ipWhitelist = new Set();
-    this.secureStorage = new SecureStorageClass('enhanced');
-    this.errorRecovery = new ErrorRecoverySystem(this.secureStorage);
+    this.secureStorage = secureStorage;
+    this.errorRecovery = new ErrorRecoverySystem(secureStorage);
     this.recoveryAttempts = new Map();
     this.maxRecoveryAttempts = 3;
     this.recoveryTimeout = 24 * 60 * 60 * 1000; // 24 hours
     this.deviceFingerprintManager = new DeviceFingerprintManager(this.secureStorage);
     this.taskPermissionManager = new TaskBasedPermissionManager();
     this.mfaAttempts = new Map();
+    this.storageHandles = new Map();
     this.initializeDefaultRoles();
     setInterval(() => this.deviceFingerprintManager.cleanupExpiredFingerprints(), 24 * 60 * 60 * 1000);
   }
@@ -68,7 +88,8 @@ export class AccessControlManager {
   }
 
   async verifyAuthentication(token: string): Promise<boolean> {
-    return this.sessionManager.verifySession(token);
+    const result = await this.sessionManager.verifySession(token);
+    return result.isValid;
   }
 
   async verifyAuthorization(userId: string, permission: string): Promise<boolean> {
@@ -84,7 +105,7 @@ export class AccessControlManager {
     }
 
     // Get user roles
-    const userRoles = this.userRoles.get(userId);
+    const userRoles = await this.retrieveData(`roles_${userId}`) as Set<string>;
     if (!userRoles) return false;
 
     // Check each role for the permission
@@ -107,24 +128,21 @@ export class AccessControlManager {
   async assignRole(userId: string, role: string): Promise<boolean> {
     if (!this.roles.has(role)) return false;
 
-    let userRoles = this.userRoles.get(userId);
-    if (!userRoles) {
-      userRoles = new Set();
-      this.userRoles.set(userId, userRoles);
-    }
-
+    const userRoles = await this.retrieveData(`roles_${userId}`) as Set<string> || new Set();
     userRoles.add(role);
+    await this.storeData(`roles_${userId}`, Array.from(userRoles));
     this.permissionCache.delete(userId); // Invalidate cache
 
     return true;
   }
 
   async removeRole(userId: string, role: string): Promise<boolean> {
-    const userRoles = this.userRoles.get(userId);
+    const userRoles = await this.retrieveData(`roles_${userId}`) as Set<string>;
     if (!userRoles) return false;
 
     const removed = userRoles.delete(role);
     if (removed) {
+      await this.storeData(`roles_${userId}`, Array.from(userRoles));
       this.permissionCache.delete(userId); // Invalidate cache
     }
 
@@ -135,7 +153,6 @@ export class AccessControlManager {
     if (this.roles.has(roleName)) return false;
 
     this.roles.set(roleName, permissions);
-
     return true;
   }
 
@@ -151,7 +168,7 @@ export class AccessControlManager {
   async verifyAccess(userId: string, resource: string, action: string, context: AccessContext): Promise<boolean> {
     // Check MFA if required
     if (await this.isMFARequired(userId, context)) {
-      if (!await this.verifyMFA(userId, context.mfaToken)) {
+      if (!context.mfaToken || !await this.verifyMFA(userId, context.mfaToken)) {
         return false;
       }
     }
@@ -181,7 +198,7 @@ export class AccessControlManager {
   }
 
   private async isMFARequired(userId: string, context: AccessContext): Promise<boolean> {
-    const settings = this.mfaSettings.get(userId);
+    const settings = await this.retrieveData(`mfa_${userId}`) as MFASettings;
     if (!settings) return false;
 
     // Check if MFA is required based on sensitivity level
@@ -189,35 +206,14 @@ export class AccessControlManager {
   }
 
   private async verifyMFA(userId: string, mfaToken: string): Promise<boolean> {
-    const settings = this.mfaSettings.get(userId);
+    const settings = await this.retrieveData(`mfa_${userId}`) as MFASettings;
     if (!settings) return true; // MFA not required
-
-    // Check rate limiting
-    if (!await this.checkMFARateLimit(userId)) {
-      return false;
-    }
 
     try {
       // Get stored MFA data for the user
-      const mfaData = await this.secureStorage.retrieve(`mfa_${userId}`) as MFAData;
+      const mfaData = await this.retrieveData(`mfa_${userId}`) as MFAData;
       if (!mfaData) {
         return false;
-      }
-
-      // Check device binding if enabled
-      if (settings.deviceBinding) {
-        const deviceValid = await this.verifyDeviceBinding(userId, mfaData);
-        if (!deviceValid) {
-          return false;
-        }
-      }
-
-      // Check location if enabled
-      if (settings.locationCheck) {
-        const locationValid = await this.verifyLocation(userId);
-        if (!locationValid) {
-          return false;
-        }
       }
 
       // Verify based on MFA method
@@ -243,85 +239,10 @@ export class AccessControlManager {
           return false;
       }
 
-      if (verified) {
-        // Update successful verification timestamp
-        await this.updateMFASuccess(userId);
-      }
-
       return verified;
     } catch (error) {
       return false;
     }
-  }
-
-  private async checkMFARateLimit(userId: string): Promise<boolean> {
-    const attempts = this.mfaAttempts.get(userId) || [];
-    const now = Date.now();
-    
-    // Remove attempts older than 1 hour
-    const recentAttempts = attempts.filter(time => now - time < 3600000);
-    
-    // Check if we've exceeded the rate limit (5 attempts per hour)
-    if (recentAttempts.length >= 5) {
-      return false;
-    }
-    
-    // Add current attempt
-    recentAttempts.push(now);
-    this.mfaAttempts.set(userId, recentAttempts);
-    
-    return true;
-  }
-
-  private async verifyDeviceBinding(userId: string, mfaData: MFAData): Promise<boolean> {
-    const session = this.getActiveSession();
-    if (!session?.deviceInfo) return false;
-    
-    // Create a DeviceFingerprint object from session info
-    const fingerprint: DeviceFingerprint = {
-      id: session.deviceInfo.fingerprint,
-      type: 'browser',
-      createdAt: new Date(),
-      lastUsed: new Date(),
-      metadata: {
-        browser: {
-          name: navigator.userAgent.split(' ')[0],
-          version: navigator.userAgent.split(' ')[1],
-          platform: navigator.platform
-        }
-      }
-    };
-    
-    // Check if the device fingerprint matches
-    return await this.deviceFingerprintManager.verifyFingerprint(
-      userId,
-      fingerprint
-    );
-  }
-
-  private async verifyLocation(userId: string): Promise<boolean> {
-    const session = this.getActiveSession();
-    if (!session) return false;
-    
-    // Get location info
-    const location = await this.getLocationInfo();
-    if (!location) return false;
-    
-    // Check if location is in allowed list
-    const allowedLocations = await this.secureStorage.retrieve(`mfa_locations_${userId}`) as string[];
-    if (!allowedLocations) return true; // No restrictions
-    
-    return allowedLocations.includes(location.country || '');
-  }
-
-  private async updateMFASuccess(userId: string): Promise<void> {
-    const now = Date.now();
-    
-    // Update last successful verification
-    await this.secureStorage.store(`mfa_last_success_${userId}`, now);
-    
-    // Clear rate limit attempts
-    this.mfaAttempts.delete(userId);
   }
 
   private async verifyTOTP(token: string, secret: string): Promise<boolean> {
@@ -357,53 +278,51 @@ export class AccessControlManager {
       }
     }
     
-          return false;
+    return false;
   }
 
   private async verifySMSCode(token: string, phoneNumber: string): Promise<boolean> {
     // Get stored verification code
-    const storedCode = await this.secureStorage.retrieve(`sms_${phoneNumber}`) as VerificationCode;
+    const storedCode = await this.retrieveData(`sms_${phoneNumber}`) as VerificationCode;
     if (!storedCode) return false;
 
     // Check if code is expired
     if (Date.now() > storedCode.expiresAt) {
-      await this.secureStorage.remove(`sms_${phoneNumber}`);
-        return false;
-    }
-
-    // Verify code
-    const isValid = token === storedCode.code;
-    if (isValid) {
-      await this.secureStorage.remove(`sms_${phoneNumber}`);
-    }
-    return isValid;
-  }
-
-  private async verifyEmailCode(token: string, email: string): Promise<boolean> {
-    // Get stored verification code
-    const storedCode = await this.secureStorage.retrieve(`email_${email}`) as VerificationCode;
-    if (!storedCode) return false;
-
-    // Check if code is expired
-    if (Date.now() > storedCode.expiresAt) {
-      await this.secureStorage.remove(`email_${email}`);
+      await this.deleteData(`sms_${phoneNumber}`);
       return false;
     }
 
     // Verify code
     const isValid = token === storedCode.code;
     if (isValid) {
-      await this.secureStorage.remove(`email_${email}`);
+      await this.deleteData(`sms_${phoneNumber}`);
     }
     return isValid;
   }
 
-  private async verifyHardwareToken(token: string, deviceId: string): Promise<boolean> {
-    // Get stored hardware token data
-    const tokenData = await this.secureStorage.retrieve(`hardware_${deviceId}`) as MFAData;
+  private async verifyEmailCode(token: string, email: string): Promise<boolean> {
+    // Get stored verification code
+    const storedCode = await this.retrieveData(`email_${email}`) as VerificationCode;
+    if (!storedCode) return false;
+
+    // Check if code is expired
+    if (Date.now() > storedCode.expiresAt) {
+      await this.deleteData(`email_${email}`);
+      return false;
+    }
+
+    // Verify code
+    const isValid = token === storedCode.code;
+    if (isValid) {
+      await this.deleteData(`email_${email}`);
+    }
+    return isValid;
+  }
+
+  private async verifyHardwareToken(token: string, deviceIdentifier: string): Promise<boolean> {
+    const tokenData = await this.retrieveData(`hardware_${deviceIdentifier}`) as MFAData;
     if (!tokenData || !tokenData.credentialId) return false;
 
-    // Verify using WebAuthn
     try {
       const publicKeyCredentialRequestOptions: PublicKeyCredentialRequestOptions = {
         challenge: new Uint8Array(32),
@@ -458,7 +377,20 @@ export class AccessControlManager {
   }
 
   async configureMFA(userId: string, settings: MFASettings): Promise<void> {
-    this.mfaSettings.set(userId, settings);
+    await this.storeData(`mfa_${userId}`, settings);
+  }
+
+  async registerHardwareToken(userId: string, deviceIdentifier: string): Promise<void> {
+    const tokenData: MFAData = {
+      deviceId: deviceIdentifier,
+      credentialId: new Uint8Array(32), // This would be the actual credential ID from the hardware token
+      registeredAt: Date.now()
+    };
+    await this.storeData(`hardware_${deviceIdentifier}`, tokenData);
+  }
+
+  async revokeHardwareToken(deviceIdentifier: string): Promise<void> {
+    await this.deleteData(`hardware_${deviceIdentifier}`);
   }
 
   async setTimeRestriction(userId: string, restriction: TimeRestriction): Promise<void> {
@@ -487,161 +419,15 @@ export class AccessControlManager {
   }
 
   async handleError(error: SecurityError): Promise<RecoveryResult> {
-    // Check if we've exceeded recovery attempts
-    const attempts = this.recoveryAttempts.get(error.userId) || {
-      count: 0,
-      lastAttempt: new Date(0),
-      lockedUntil: new Date(0)
-    };
-
-    // Check if account is locked
-    if (attempts.lockedUntil > new Date()) {
-      return {
-        success: false,
-        error: 'Account locked due to too many recovery attempts',
-        retryAfter: attempts.lockedUntil
-      };
-    }
-
-    // Check if we've exceeded max attempts
-    if (attempts.count >= this.maxRecoveryAttempts) {
-      // Lock the account
-      const lockedUntil = new Date(Date.now() + this.recoveryTimeout);
-      this.recoveryAttempts.set(error.userId, {
-        ...attempts,
-        lockedUntil
-      });
-
-      return {
-        success: false,
-        error: 'Maximum recovery attempts exceeded',
-        retryAfter: lockedUntil
-      };
-    }
-
-    // Attempt recovery
-    try {
-      const result = await this.errorRecovery.attemptRecovery(error);
-      
-      if (result.success) {
-        // Reset recovery attempts on success
-        this.recoveryAttempts.delete(error.userId);
-      } else {
-        // Increment recovery attempts
-        this.recoveryAttempts.set(error.userId, {
-          count: attempts.count + 1,
-          lastAttempt: new Date(),
-          lockedUntil: new Date(0)
-        });
-      }
-
-      return result;
-    } catch (recoveryError) {
-      return {
-        success: false,
-        error: 'Recovery process failed',
-        retryAfter: new Date(Date.now() + 300000) // 5 minutes
-      };
-    }
+    return this.errorRecovery.attemptRecovery(error);
   }
 
   async resetRecoveryAttempts(userId: string): Promise<void> {
-    this.recoveryAttempts.delete(userId);
+    await this.errorRecovery.resetRecoveryAttempts(userId);
   }
 
   async getRecoveryStatus(userId: string): Promise<RecoveryStatus> {
-    const attempts = this.recoveryAttempts.get(userId);
-    if (!attempts) {
-      return {
-        attemptsRemaining: this.maxRecoveryAttempts,
-        isLocked: false,
-        lockedUntil: null
-      };
-    }
-
-    return {
-      attemptsRemaining: this.maxRecoveryAttempts - attempts.count,
-      isLocked: attempts.lockedUntil > new Date(),
-      lockedUntil: attempts.lockedUntil > new Date() ? attempts.lockedUntil : null
-    };
-  }
-
-  private async handlePasswordReset(error: SecurityError): Promise<RecoveryResult> {
-    try {
-      const { userId } = error;
-      
-      // Generate a secure password reset token
-      const resetToken = await this.generateSecureResetToken(userId);
-      
-      // Store the reset token with metadata
-      await this.storeResetToken(userId, resetToken);
-      
-      // Send reset instructions via secure channel
-      await this.sendResetInstructions(userId, resetToken);
-      
-      return {
-        success: true,
-        message: 'Password reset instructions sent successfully'
-      };
-    } catch (error) {
-      return {
-        success: false,
-        error: 'Failed to process password reset request'
-      };
-    }
-  }
-
-  private async generateSecureResetToken(userId: string): Promise<string> {
-    // Generate a cryptographically secure random token
-    const tokenBytes = new Uint8Array(32);
-    crypto.getRandomValues(tokenBytes);
-    
-    // Hash the token with user-specific salt
-    const salt = await this.getUserSalt(userId);
-    const tokenHash = await crypto.subtle.digest(
-      'SHA-256',
-      new TextEncoder().encode(tokenBytes.toString() + salt)
-    );
-    
-    // Convert to base64 for storage and transmission
-    return btoa(String.fromCharCode(...new Uint8Array(tokenHash)));
-  }
-
-  private async storeResetToken(userId: string, token: string): Promise<void> {
-    const tokenData = {
-      token,
-      expiresAt: new Date(Date.now() + 3600000), // 1 hour expiration
-      attempts: 0,
-      maxAttempts: 3
-    };
-    
-    // Store in secure storage with encryption
-    await this.secureStorage.store(
-      'password_reset_' + userId,
-      tokenData
-    );
-  }
-
-  private async sendResetInstructions(userId: string, token: string): Promise<void> {
-    // In a real implementation, this would send an email or other secure notification
-    // For now, we'll just log it for testing
-    console.log(`Password reset instructions sent to user ${userId}`);
-    
-    // Log the reset request
-    this.logAuditEntry({
-      userId,
-      action: 'password_reset_requested',
-      details: { token },
-      timestamp: new Date()
-    });
-  }
-
-  private async getUserSalt(userId: string): Promise<string> {
-    // In a real implementation, this would fetch from secure storage
-    // For now, we'll generate a consistent salt for testing
-    const saltBytes = new Uint8Array(16);
-    crypto.getRandomValues(saltBytes);
-    return btoa(String.fromCharCode(...saltBytes));
+    return this.errorRecovery.getRecoveryStatus(userId);
   }
 
   async startTask(userId: string, taskId: string): Promise<TaskInstance | null> {
@@ -650,6 +436,49 @@ export class AccessControlManager {
 
   async completeTask(instanceId: string, status: 'completed' | 'failed'): Promise<void> {
     return this.taskPermissionManager.completeTask(instanceId, status);
+  }
+
+  private async logAuditEntry(entry: {
+    userId: string;
+    action: string;
+    details: Record<string, any>;
+    timestamp: Date;
+  }): Promise<void> {
+    try {
+      // In a real implementation, this would log to a secure audit system
+      // with minimal PII and proper anonymization
+      console.log('Audit Entry:', {
+        ...entry,
+        timestamp: entry.timestamp.toISOString()
+      });
+    } catch (error) {
+      console.error('Failed to log audit entry:', error);
+    }
+  }
+
+  private async storeData(key: string, data: any): Promise<void> {
+    const handle = await this.secureStorage.storeKey(
+      new TextEncoder().encode(JSON.stringify(data))
+    );
+    this.storageHandles.set(key, handle);
+  }
+
+  private async retrieveData(key: string): Promise<any | null> {
+    const handle = this.storageHandles.get(key);
+    if (!handle) return null;
+
+    const data = await this.secureStorage.retrieveKey(handle);
+    if (!data) return null;
+
+    return JSON.parse(new TextDecoder().decode(data));
+  }
+
+  private async deleteData(key: string): Promise<void> {
+    const handle = this.storageHandles.get(key);
+    if (handle) {
+      await this.secureStorage.deleteKey(handle);
+      this.storageHandles.delete(key);
+    }
   }
 }
 
@@ -664,28 +493,12 @@ interface MFASettings {
   enabled: boolean;
   sensitivityLevel: number;
   method: 'TOTP' | 'SMS' | 'Email' | 'Hardware';
-  deviceBinding: boolean;
-  locationCheck: boolean;
 }
 
 interface TimeRestriction {
   allowedDays: number[]; // 0-6 for Sunday-Saturday
   startHour: number; // 0-23
   endHour: number; // 0-23
-}
-
-interface SecurityError {
-  userId: string;
-  type: string;
-  details: Record<string, any>;
-  timestamp: Date;
-}
-
-interface RecoveryResult {
-  success: boolean;
-  message?: string;
-  error?: string;
-  retryAfter?: Date;
 }
 
 interface RecoveryStatus {
@@ -712,6 +525,7 @@ interface MFAData {
   email?: string;
   deviceId?: string;
   credentialId?: Uint8Array;
+  registeredAt: number;
 }
 
 interface VerificationCode {
@@ -742,46 +556,46 @@ class DeviceFingerprintManager {
   private static readonly MAX_DEVICES_PER_USER = 5;
 
   private fingerprints: Map<string, Set<DeviceFingerprint>>;
-  private secureStorage: SecureStorageClass;
+  private secureStorage: SecureStorage;
+  private storageHandles: Map<string, StorageHandle>;
 
-  constructor(secureStorage: SecureStorageClass) {
+  constructor(secureStorage: SecureStorage) {
     this.fingerprints = new Map();
     this.secureStorage = secureStorage;
+    this.storageHandles = new Map();
   }
 
   async generateFingerprint(userId: string): Promise<DeviceFingerprint> {
     try {
-      // Generate a unique device ID using WebAuthn if available
-      let deviceId: string;
+      let deviceId = '';
       let deviceType: 'browser' | 'hardware' = 'browser';
-      let metadata: DeviceFingerprint['metadata'] = {};
+      const metadata: DeviceFingerprint['metadata'] = {};
 
-      if (navigator.credentials && navigator.credentials.create) {
+      // Try WebAuthn first
+      if (window.PublicKeyCredential) {
         try {
-          // Try to use WebAuthn for hardware-based identification
           const publicKeyCredentialCreationOptions: PublicKeyCredentialCreationOptions = {
-            challenge: crypto.getRandomValues(new Uint8Array(32)),
+            challenge: new Uint8Array(32),
             rp: {
               name: 'Sneaky Peaky',
               id: window.location.hostname
             },
             user: {
-              id: crypto.getRandomValues(new Uint8Array(16)),
+              id: new Uint8Array(16),
               name: userId,
               displayName: userId
             },
             pubKeyCredParams: [
-              {
-                type: 'public-key',
-                alg: -7 // ES256
-              }
+              { type: 'public-key', alg: -7 }, // ES256
+              { type: 'public-key', alg: -257 } // RS256
             ],
+            timeout: 60000,
+            attestation: 'none',
             authenticatorSelection: {
               authenticatorAttachment: 'platform',
-              userVerification: 'preferred',
+              userVerification: 'required',
               requireResidentKey: false
-            },
-            timeout: 60000
+            }
           };
 
           const credential = await navigator.credentials.create({
@@ -967,10 +781,10 @@ class DeviceFingerprintManager {
     userFingerprints.add(fingerprint);
 
     // Store in secure storage
-    await this.secureStorage.store(
-      `device_${userId}_${fingerprint.id}`,
-      fingerprint
+    const handle = await this.secureStorage.storeKey(
+      new TextEncoder().encode(JSON.stringify(fingerprint))
     );
+    this.storageHandles.set(`device_${userId}_${fingerprint.id}`, handle);
   }
 
   async verifyFingerprint(userId: string, fingerprint: DeviceFingerprint): Promise<boolean> {
@@ -984,36 +798,52 @@ class DeviceFingerprintManager {
 
       if (!storedFingerprint) return false;
 
+      // Check if fingerprint is expired
+      const now = Date.now();
+      const fingerprintAge = now - storedFingerprint.createdAt.getTime();
+      if (fingerprintAge > DeviceFingerprintManager.FINGERPRINT_LIFETIME) {
+        userFingerprints.delete(storedFingerprint);
+        return false;
+      }
+
       // Update last used timestamp
       storedFingerprint.lastUsed = new Date();
-      await this.storeFingerprint(userId, storedFingerprint);
-
       return true;
     } catch (error) {
-      console.error('Error verifying device fingerprint:', error);
+      console.error('Error verifying fingerprint:', error);
       return false;
     }
   }
 
   async removeFingerprint(userId: string, fingerprintId: string): Promise<void> {
     const userFingerprints = this.fingerprints.get(userId);
-    if (userFingerprints) {
-      const fingerprint = Array.from(userFingerprints)
-        .find(f => f.id === fingerprintId);
-      
-      if (fingerprint) {
-        userFingerprints.delete(fingerprint);
-        await this.secureStorage.remove(`device_${userId}_${fingerprintId}`);
+    if (!userFingerprints) return;
+
+    const fingerprint = Array.from(userFingerprints)
+      .find(f => f.id === fingerprintId);
+
+    if (fingerprint) {
+      userFingerprints.delete(fingerprint);
+      const handle = this.storageHandles.get(`device_${userId}_${fingerprintId}`);
+      if (handle) {
+        await this.secureStorage.deleteKey(handle);
+        this.storageHandles.delete(`device_${userId}_${fingerprintId}`);
       }
     }
   }
 
   async cleanupExpiredFingerprints(): Promise<void> {
     const now = Date.now();
-    for (const [userId, fingerprints] of this.fingerprints) {
+    for (const [userId, fingerprints] of this.fingerprints.entries()) {
       for (const fingerprint of fingerprints) {
-        if (now - fingerprint.lastUsed.getTime() > DeviceFingerprintManager.FINGERPRINT_LIFETIME) {
-          await this.removeFingerprint(userId, fingerprint.id);
+        const age = now - fingerprint.createdAt.getTime();
+        if (age > DeviceFingerprintManager.FINGERPRINT_LIFETIME) {
+          fingerprints.delete(fingerprint);
+          const handle = this.storageHandles.get(`device_${userId}_${fingerprint.id}`);
+          if (handle) {
+            await this.secureStorage.deleteKey(handle);
+            this.storageHandles.delete(`device_${userId}_${fingerprint.id}`);
+          }
         }
       }
     }

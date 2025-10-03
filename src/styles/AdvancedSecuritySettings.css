@@ -1,0 +1,104 @@
+.advanced-security-settings {
+  padding: 1rem;
+  background: var(--background-light);
+  border-radius: 8px;
+}
+
+.advanced-security-settings h4 {
+  margin: 0 0 1rem;
+  color: var(--text-primary);
+}
+
+.tier-selection {
+  margin-bottom: 2rem;
+}
+
+.tier-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.tier-button {
+  padding: 0.75rem;
+  border: none;
+  border-radius: 4px;
+  background: var(--background-dark);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.tier-button:hover {
+  background: var(--primary-dark);
+}
+
+.tier-button.active {
+  background: var(--primary-color);
+}
+
+.options-section {
+  margin-top: 2rem;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--background-dark);
+  border-radius: 4px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.option:hover {
+  background: var(--background-light);
+}
+
+.option-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+}
+
+.option-icon {
+  font-size: 1.5rem;
+}
+
+.option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.option-title {
+  font-weight: 500;
+}
+
+.option-description {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.option input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 4px;
+  border: 2px solid var(--border-color);
+  background: var(--background-dark);
+  cursor: pointer;
+}
+
+.option input[type="checkbox"]:checked {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+} 

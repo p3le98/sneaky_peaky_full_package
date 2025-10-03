@@ -11,11 +11,8 @@ import {
   TorCircuitStatus,
   TorErrorType
 } from '@types/tor-types';
-// Import the OpenPGP.js library
-importScripts('lib/openpgp.min.js');
 
 // Global state
-let pgpKeyPair = null;
 let tempMessages = {};
 let dummyTrafficActive = false;
 let dummyTrafficInterval = null;
@@ -842,16 +839,34 @@ setInterval(() => {
   checkAndCleanExpiredKeys();
 }, 60000); // Check every minute
 
-// Generate PGP key pair with stronger security
+// Generate key pair with stronger security
 async function generateKeys(userEmail, recipientEmail) {
   try {
-    // Generate PGP keys
-    const { publicKey, privateKey } = await openpgp.generateKey({
-      type: 'ecc',
-      curve: 'p256',
-      userIDs: [{ name: userEmail, email: userEmail }],
-      format: 'armored'
-    });
+    // Generate keys using Web Crypto API
+    const keyPair = await window.crypto.subtle.generateKey(
+      {
+        name: "RSA-OAEP",
+        modulusLength: 2048,
+        publicExponent: new Uint8Array([0x01, 0x00, 0x01]), // 65537
+        hash: "SHA-256",
+      },
+      true, // extractable
+      ["encrypt", "decrypt"]
+    );
+
+    // Export keys to store them
+    const publicKeyExported = await window.crypto.subtle.exportKey(
+      "spki",
+      keyPair.publicKey
+    );
+    const privateKeyExported = await window.crypto.subtle.exportKey(
+      "pkcs8",
+      keyPair.privateKey
+    );
+
+    // Convert to base64 for storage
+    const publicKey = btoa(String.fromCharCode(...new Uint8Array(publicKeyExported)));
+    const privateKey = btoa(String.fromCharCode(...new Uint8Array(privateKeyExported)));
 
     // Store keys securely with 5-minute expiration
     await secureKeyStorage.storeKey(privateKey, 'privateKey');
@@ -900,10 +915,7 @@ async function deleteKeys() {
     // Clear session storage
     await chrome.storage.session.clear();
     
-    // Clear from memory variable
-    pgpKeyPair = null;
-    
-    console.log('PGP keys deleted from all storage locations');
+    console.log('Keys deleted from all storage locations');
     return true;
   } catch (error) {
     console.error('Error deleting keys:', error);
@@ -918,7 +930,7 @@ async function checkAndCleanExpiredKeys() {
   
   // Check session storage first
   if (chrome.runtime.getContext) {
-    const expiresAtStr = chrome.runtime.getContext().sessionStorage.getItem('pgpKeysExpiresAt');
+    const expiresAtStr = chrome.runtime.getContext().sessionStorage.getItem('keysExpiresAt');
     if (expiresAtStr) {
       expiresAt = JSON.parse(expiresAtStr);
       if (expiresAt < now) {
@@ -931,8 +943,8 @@ async function checkAndCleanExpiredKeys() {
   
   // Check chrome.storage.session
   if (chrome.storage.session) {
-    chrome.storage.session.get('pgpKeys', async (result) => {
-      if (result.pgpKeys && result.pgpKeys.expiresAt < now) {
+    chrome.storage.session.get('keys', async (result) => {
+      if (result.keys && result.keys.expiresAt < now) {
         console.log('Keys in chrome.storage.session expired, deleting them');
         await deleteKeys();
         return;
@@ -941,36 +953,50 @@ async function checkAndCleanExpiredKeys() {
   }
   
   // Check chrome.storage.local (legacy)
-  chrome.storage.local.get('pgpKeys', async (result) => {
-    if (result.pgpKeys && result.pgpKeys.expiresAt < now) {
+  chrome.storage.local.get('keys', async (result) => {
+    if (result.keys && result.keys.expiresAt < now) {
       console.log('Keys in chrome.storage.local expired, deleting them');
       await deleteKeys();
       return;
     }
   });
-  
-  // Check memory variable
-  if (pgpKeyPair && pgpKeyPair.expiresAt && pgpKeyPair.expiresAt < now) {
-    console.log('Keys in memory expired, deleting them');
-    pgpKeyPair = null;
-  }
 }
 
 // Encrypt message with recipient's public key
 async function encryptMessage(recipientEmail, message) {
   try {
-    // In a real implementation, you would fetch the recipient's public key
-    // For this example, we'll use our own public key
+    // Get recipient's public key - for this example, we use our own
+    const publicKeyBase64 = await getStoredPublicKey();
+    if (!publicKeyBase64) {
+      throw new Error('No public key available');
+    }
     
-    const publicKey = await getStoredPublicKey();
+    // Import the public key
+    const publicKeyBuffer = Uint8Array.from(atob(publicKeyBase64), c => c.charCodeAt(0));
+    const publicKey = await window.crypto.subtle.importKey(
+      "spki",
+      publicKeyBuffer,
+      {
+        name: "RSA-OAEP",
+        hash: "SHA-256"
+      },
+      false,
+      ["encrypt"]
+    );
     
-    const encrypted = await openpgp.encrypt({
-      message: await openpgp.createMessage({ text: message }),
-      encryptionKeys: await openpgp.readKey({ armoredKey: publicKey }),
-      format: 'armored'
-    });
+    // Encrypt the message
+    const messageBuffer = new TextEncoder().encode(message);
+    const encryptedBuffer = await window.crypto.subtle.encrypt(
+      {
+        name: "RSA-OAEP"
+      },
+      publicKey,
+      messageBuffer
+    );
     
-    return encrypted;
+    // Convert to base64 for storage/transmission
+    const encryptedBase64 = btoa(String.fromCharCode(...new Uint8Array(encryptedBuffer)));
+    return encryptedBase64;
   } catch (error) {
     console.error('Error encrypting message:', error);
     throw error;
@@ -980,17 +1006,37 @@ async function encryptMessage(recipientEmail, message) {
 // Decrypt message with our private key
 async function decryptMessage(encryptedMessage) {
   try {
-    const message = await openpgp.readMessage({
-      armoredMessage: encryptedMessage
-    });
+    // Get our private key
+    const privateKeyBase64 = await getStoredPrivateKey();
+    if (!privateKeyBase64) {
+      throw new Error('No private key available');
+    }
     
-    const privateKey = await getStoredPrivateKey();
+    // Import the private key
+    const privateKeyBuffer = Uint8Array.from(atob(privateKeyBase64), c => c.charCodeAt(0));
+    const privateKey = await window.crypto.subtle.importKey(
+      "pkcs8",
+      privateKeyBuffer,
+      {
+        name: "RSA-OAEP",
+        hash: "SHA-256"
+      },
+      false,
+      ["decrypt"]
+    );
     
-    const { data: decrypted } = await openpgp.decrypt({
-      message,
-      decryptionKeys: await openpgp.readPrivateKey({ armoredKey: privateKey })
-    });
+    // Decrypt the message
+    const encryptedBuffer = Uint8Array.from(atob(encryptedMessage), c => c.charCodeAt(0));
+    const decryptedBuffer = await window.crypto.subtle.decrypt(
+      {
+        name: "RSA-OAEP"
+      },
+      privateKey,
+      encryptedBuffer
+    );
     
+    // Convert to string
+    const decrypted = new TextDecoder().decode(decryptedBuffer);
     return decrypted;
   } catch (error) {
     console.error('Error decrypting message:', error);
@@ -2072,20 +2118,6 @@ async function secureWipe(options = {}) {
     
     // Wipe cryptographic keys if specified
     if (options.wipeKeys !== false) {
-      // Wipe PGP key pair
-      if (pgpKeyPair) {
-        if (pgpKeyPair.privateKey) {
-          // Overwrite private key in memory with random data before nulling
-          const keyData = new Uint8Array(pgpKeyPair.privateKey.length);
-          crypto.getRandomValues(keyData);
-          
-          // Use constant-time secure memory wiping
-          secureZeroMemory(keyData);
-        }
-        
-        pgpKeyPair = null;
-      }
-      
       // Clear any stored keys from chrome.storage.local
       await chrome.storage.local.remove(['publicKey', 'privateKey', 'keyMetadata']);
       

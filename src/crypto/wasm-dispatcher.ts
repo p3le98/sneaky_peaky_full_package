@@ -22,7 +22,11 @@ export const IS_RESEARCH = process.env.NODE_ENV === 'study';
  */
 export interface WasmExports {
   memory: WebAssembly.Memory;
-  keyExchange: (publicKeyPtr: number, publicKeyLen: number) => number;
+  generateKeyPair: () => number;
+  computeSharedSecret: (privateKeyPtr: number, publicKeyPtr: number) => number;
+  deriveKeys: (sharedSecretPtr: number) => number;
+  sign: (privateKeyPtr: number, dataPtr: number) => number;
+  generateProof: (publicKeyPtr: number, peerKeyPtr: number, sharedSecretPtr: number) => number;
   free: (ptr: number) => void;
 }
 
@@ -32,7 +36,14 @@ export interface WasmExports {
  */
 export interface KeyExchangeResult {
   publicKey: Uint8Array;
+  sharedKey: Uint8Array;
+  signature: Uint8Array;
   proof: Uint8Array;
+  sessionKeys: {
+    encryptionKey: Uint8Array;
+    authenticationKey: Uint8Array;
+    headerKey: Uint8Array;
+  };
 }
 
 /**
@@ -78,25 +89,59 @@ export async function performKeyExchange(
 ): Promise<KeyExchangeResult> {
   const { exports } = instance;
   
-  // Allocate memory for public key
-  const publicKeyPtr = exports.keyExchange(0, 0);
-  const publicKeyBuffer = new Uint8Array(exports.memory.buffer, publicKeyPtr, publicKey.length);
-  publicKeyBuffer.set(publicKey);
+  try {
+    // Generate ephemeral key pair
+    const keyPairPtr = exports.generateKeyPair();
+    const keyPairBuffer = new Uint8Array(exports.memory.buffer, keyPairPtr, 64); // 32 bytes each for public and private
+    const ephemeralPublicKey = keyPairBuffer.slice(0, 32);
+    const ephemeralPrivateKey = keyPairBuffer.slice(32, 64);
 
-  // Perform key exchange
-  const resultPtr = exports.keyExchange(publicKeyPtr, publicKey.length);
+    // Copy peer's public key to WASM memory
+    const peerKeyPtr = exports.generateKeyPair(); // Reuse function to allocate memory
+    const peerKeyBuffer = new Uint8Array(exports.memory.buffer, peerKeyPtr, publicKey.length);
+    peerKeyBuffer.set(publicKey);
 
-  // Extract results
-  const resultBuffer = new Uint8Array(exports.memory.buffer, resultPtr, 64); // 32 bytes each for key and proof
-  const publicKeyResult = resultBuffer.slice(0, 32);
-  const proof = resultBuffer.slice(32, 64);
+    // Compute shared secret
+    const sharedSecretPtr = exports.computeSharedSecret(keyPairPtr + 32, peerKeyPtr); // +32 to point to private key
+    const sharedSecretBuffer = new Uint8Array(exports.memory.buffer, sharedSecretPtr, 32);
+    const sharedSecret = sharedSecretBuffer.slice(0);
 
-  // Free allocated memory
-  exports.free(publicKeyPtr);
-  exports.free(resultPtr);
+    // Derive session keys
+    const sessionKeysPtr = exports.deriveKeys(sharedSecretPtr);
+    const sessionKeysBuffer = new Uint8Array(exports.memory.buffer, sessionKeysPtr, 96); // 32 bytes * 3
+    const sessionKeys = {
+      encryptionKey: sessionKeysBuffer.slice(0, 32),
+      authenticationKey: sessionKeysBuffer.slice(32, 64),
+      headerKey: sessionKeysBuffer.slice(64, 96)
+    };
 
-  return {
-    publicKey: publicKeyResult,
-    proof
-  };
+    // Generate signature
+    const signaturePtr = exports.sign(keyPairPtr + 32, sharedSecretPtr);
+    const signatureBuffer = new Uint8Array(exports.memory.buffer, signaturePtr, 64);
+    const signature = signatureBuffer.slice(0);
+
+    // Generate proof
+    const proofPtr = exports.generateProof(keyPairPtr, peerKeyPtr, sharedSecretPtr);
+    const proofBuffer = new Uint8Array(exports.memory.buffer, proofPtr, 32);
+    const proof = proofBuffer.slice(0);
+
+    // Clean up
+    exports.free(keyPairPtr);
+    exports.free(peerKeyPtr);
+    exports.free(sharedSecretPtr);
+    exports.free(sessionKeysPtr);
+    exports.free(signaturePtr);
+    exports.free(proofPtr);
+
+    return {
+      publicKey: ephemeralPublicKey,
+      sharedKey: sharedSecret,
+      signature,
+      proof,
+      sessionKeys
+    };
+  } catch (error) {
+    console.error('WASM key exchange failed:', error);
+    throw error;
+  }
 } 

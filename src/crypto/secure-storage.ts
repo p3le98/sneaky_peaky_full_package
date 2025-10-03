@@ -6,71 +6,28 @@
  * - NIST 800-53 SC-28: Protection of Information at Rest
  */
 
+import { SecurityLevel } from '../core/security-levels';
+
 export type StorageHandle = string;
 
 /**
- * Security level determines the storage strategy
- */
-export enum SecurityLevel {
-  HIGH = 'high',     // Hardware-backed where available
-  MEDIUM = 'medium', // WebCrypto backed
-  LOW = 'low'        // Memory-hardened only
-}
-
-/**
- * Interface for secure storage implementations
+ * Base interface for secure storage implementations
  */
 export interface SecureStorage {
-  /**
-   * Store a key securely
-   * @param key Data to store
-   * @param lifetime Optional lifetime in milliseconds (default: session)
-   * @returns Handle to retrieve the key
-   */
-  storeKey(key: Uint8Array, lifetime?: number): Promise<StorageHandle>;
-  
-  /**
-   * Retrieve a key by its handle
-   * @param handle Storage handle returned from storeKey
-   * @returns The stored key or null if not found
-   */
-  retrieveKey(handle: StorageHandle): Promise<Uint8Array | null>;
-  
-  /**
-   * Delete a key by its handle
-   * @param handle Storage handle returned from storeKey
-   */
-  deleteKey(handle: StorageHandle): Promise<void>;
-  
-  /**
-   * Get the security level used by this storage
-   */
+  storeKey(key: Uint8Array, lifetime?: number): Promise<string>;
+  retrieveKey(key: string): Promise<Uint8Array | null>;
+  deleteKey(key: string): Promise<void>;
+  getItem<T>(key: string): Promise<T | null>;
+  setItem<T>(key: string, value: T): Promise<void>;
+  removeItem(key: string): Promise<void>;
+  clear(): Promise<void>;
   getSecurityLevel(): SecurityLevel;
-  
-  /**
-   * Check if hardware security is available
-   */
-  isHardwareSecurityAvailable(): Promise<boolean>;
-  
-  /**
-   * Securely wipe memory containing sensitive data
-   * @param data The data to wipe
-   */
-  secureWipe(data: Uint8Array): void;
-  
-  /**
-   * Perform constant-time comparison of two arrays
-   * @param a First array
-   * @param b Second array
-   * @returns True if arrays are equal
-   */
-  constantTimeCompare(a: Uint8Array, b: Uint8Array): boolean;
 }
 
 /**
  * Interface for hardware-backed key storage
  */
-interface HardwareKeyStorage {
+export interface HardwareKeyStorage {
   /**
    * Generate a hardware-backed key
    * @param keyId Unique identifier for the key
@@ -104,7 +61,7 @@ export class TPMStorage implements SecureStorage, HardwareKeyStorage {
   private expirations: Map<string, number> = new Map();
   private hardwareKeys: Map<string, string> = new Map();
   
-  async storeKey(key: Uint8Array, lifetime?: number): Promise<StorageHandle> {
+  async storeKey(key: Uint8Array, lifetime?: number): Promise<string> {
     const handle = crypto.randomUUID();
     this.keys.set(handle, key);
     
@@ -121,22 +78,22 @@ export class TPMStorage implements SecureStorage, HardwareKeyStorage {
     return handle;
   }
   
-  async retrieveKey(handle: StorageHandle): Promise<Uint8Array | null> {
-    return this.keys.get(handle) || null;
+  async retrieveKey(key: string): Promise<Uint8Array | null> {
+    return this.keys.get(key) || null;
   }
   
-  async deleteKey(handle: StorageHandle): Promise<void> {
+  async deleteKey(key: string): Promise<void> {
     // Zero out the memory before deleting
-    const key = this.keys.get(handle);
-    if (key) {
-      key.fill(0);
-      this.keys.delete(handle);
-      this.expirations.delete(handle);
+    const storedKey = this.keys.get(key);
+    if (storedKey) {
+      storedKey.fill(0);
+      this.keys.delete(key);
+      this.expirations.delete(key);
     }
   }
   
   getSecurityLevel(): SecurityLevel {
-    return SecurityLevel.HIGH;
+    return SecurityLevel.MAXIMUM;
   }
   
   async isHardwareSecurityAvailable(): Promise<boolean> {
@@ -275,7 +232,7 @@ export class WebCryptoStorage implements SecureStorage {
   private expirations: Map<string, number> = new Map();
   private encryptionKeys: Map<string, CryptoKey> = new Map();
   
-  async storeKey(key: Uint8Array, lifetime?: number): Promise<StorageHandle> {
+  async storeKey(key: Uint8Array, lifetime?: number): Promise<string> {
     try {
       if (!key || !(key instanceof Uint8Array)) {
         throw new Error('Invalid key format');
@@ -299,13 +256,16 @@ export class WebCryptoStorage implements SecureStorage {
       
       return handle;
     } catch (error) {
-      throw new Error(`Failed to store key: ${error.message}`);
+      if (error instanceof Error) {
+        throw new Error(`Failed to store key: ${error.message}`);
+      }
+      throw new Error('Failed to store key: Unknown error');
     }
   }
   
-  async retrieveKey(handle: StorageHandle): Promise<Uint8Array | null> {
-    const encryptedKey = this.keys.get(handle);
-    const encryptionKey = this.encryptionKeys.get(handle);
+  async retrieveKey(key: string): Promise<Uint8Array | null> {
+    const encryptedKey = this.keys.get(key);
+    const encryptionKey = this.encryptionKeys.get(key);
     
     if (!encryptedKey || !encryptionKey) {
       return null;
@@ -320,24 +280,24 @@ export class WebCryptoStorage implements SecureStorage {
     }
   }
   
-  async deleteKey(handle: StorageHandle): Promise<void> {
+  async deleteKey(key: string): Promise<void> {
     // Zero out the memory before deleting
-    const key = this.keys.get(handle);
-    const encryptionKey = this.encryptionKeys.get(handle);
+    const storedKey = this.keys.get(key);
+    const encryptionKey = this.encryptionKeys.get(key);
     
-    if (key) {
-      key.fill(0);
-      this.keys.delete(handle);
-      this.expirations.delete(handle);
+    if (storedKey) {
+      storedKey.fill(0);
+      this.keys.delete(key);
+      this.expirations.delete(key);
     }
     
     if (encryptionKey) {
-      this.encryptionKeys.delete(handle);
+      this.encryptionKeys.delete(key);
     }
   }
   
   getSecurityLevel(): SecurityLevel {
-    return SecurityLevel.MEDIUM;
+    return SecurityLevel.ENHANCED;
   }
   
   async isHardwareSecurityAvailable(): Promise<boolean> {
@@ -435,7 +395,7 @@ export class MemoryHardenedStorage implements SecureStorage {
   private keys: Map<string, Uint8Array> = new Map();
   private expirations: Map<string, number> = new Map();
   
-  async storeKey(key: Uint8Array, lifetime?: number): Promise<StorageHandle> {
+  async storeKey(key: Uint8Array, lifetime?: number): Promise<string> {
     const handle = crypto.randomUUID();
     
     // Apply memory hardening techniques
@@ -455,22 +415,22 @@ export class MemoryHardenedStorage implements SecureStorage {
     return handle;
   }
   
-  async retrieveKey(handle: StorageHandle): Promise<Uint8Array | null> {
-    return this.keys.get(handle) || null;
+  async retrieveKey(key: string): Promise<Uint8Array | null> {
+    return this.keys.get(key) || null;
   }
   
-  async deleteKey(handle: StorageHandle): Promise<void> {
+  async deleteKey(key: string): Promise<void> {
     // Zero out the memory before deleting
-    const key = this.keys.get(handle);
-    if (key) {
-      key.fill(0);
-      this.keys.delete(handle);
-      this.expirations.delete(handle);
+    const storedKey = this.keys.get(key);
+    if (storedKey) {
+      storedKey.fill(0);
+      this.keys.delete(key);
+      this.expirations.delete(key);
     }
   }
   
   getSecurityLevel(): SecurityLevel {
-    return SecurityLevel.LOW;
+    return SecurityLevel.ESSENTIAL;
   }
   
   async isHardwareSecurityAvailable(): Promise<boolean> {
@@ -532,72 +492,275 @@ export class MemoryHardenedStorage implements SecureStorage {
 }
 
 /**
- * Unified secure storage factory
+ * Unified secure storage implementation that combines multiple storage backends
  */
 export class UnifiedSecureStorage implements SecureStorage {
-  private strategy: SecureStorage;
-  
-  constructor(preferredLevel: SecurityLevel = SecurityLevel.HIGH) {
-    this.strategy = this.detectBestStrategy(preferredLevel);
+  private readonly tpmStorage: TPMStorage;
+  private readonly webCryptoStorage: WebCryptoStorage;
+  private readonly memoryStorage: MemoryHardenedStorage;
+
+  constructor() {
+    this.tpmStorage = new TPMStorage();
+    this.webCryptoStorage = new WebCryptoStorage();
+    this.memoryStorage = new MemoryHardenedStorage();
   }
-  
-  private detectBestStrategy(preferred: SecurityLevel): SecureStorage {
-    // In a real implementation, we would detect hardware capabilities
-    // For now, just return based on preferred level
-    switch (preferred) {
-      case SecurityLevel.HIGH:
-        if (this.isTPMAvailable()) {
-          return new TPMStorage();
-        }
-        // Fall through to medium if TPM not available
-      case SecurityLevel.MEDIUM:
-        if (this.isWebCryptoAvailable()) {
-          return new WebCryptoStorage();
-        }
-        // Fall through to low if WebCrypto not available
-      case SecurityLevel.LOW:
-      default:
-        return new MemoryHardenedStorage();
+
+  /**
+   * Store a key securely using the most appropriate storage backend
+   */
+  async storeKey(key: Uint8Array, lifetime?: number): Promise<string> {
+    try {
+      // Try TPM first
+      return await this.tpmStorage.storeKey(key, lifetime);
+    } catch (error) {
+      try {
+        // Fall back to WebCrypto
+        return await this.webCryptoStorage.storeKey(key, lifetime);
+      } catch (error) {
+        // Finally, use memory storage
+        return await this.memoryStorage.storeKey(key, lifetime);
+      }
     }
   }
-  
-  private isTPMAvailable(): boolean {
-    // In a real implementation, we would detect TPM availability
-    // For now, just return false
-    return false;
+
+  /**
+   * Retrieve a key securely from the appropriate storage backend
+   */
+  async retrieveKey(key: string): Promise<Uint8Array | null> {
+    // Try all storage backends
+    const tpmKey = await this.tpmStorage.retrieveKey(key);
+    if (tpmKey) return tpmKey;
+
+    const webCryptoKey = await this.webCryptoStorage.retrieveKey(key);
+    if (webCryptoKey) return webCryptoKey;
+
+    return this.memoryStorage.retrieveKey(key);
   }
-  
-  private isWebCryptoAvailable(): boolean {
-    return typeof window !== 'undefined' && 
-           typeof window.crypto !== 'undefined' &&
-           typeof window.crypto.subtle !== 'undefined';
+
+  /**
+   * Delete a key securely from all storage backends
+   */
+  async deleteKey(key: string): Promise<void> {
+    await Promise.all([
+      this.tpmStorage.deleteKey(key),
+      this.webCryptoStorage.deleteKey(key),
+      this.memoryStorage.deleteKey(key)
+    ]);
   }
-  
-  async storeKey(key: Uint8Array, lifetime?: number): Promise<StorageHandle> {
-    return this.strategy.storeKey(key, lifetime);
+
+  async getItem<T>(key: string): Promise<T | null> {
+    // Implementation needed
+    throw new Error('Method not implemented');
   }
-  
-  async retrieveKey(handle: StorageHandle): Promise<Uint8Array | null> {
-    return this.strategy.retrieveKey(handle);
+
+  async setItem<T>(key: string, value: T): Promise<void> {
+    // Implementation needed
+    throw new Error('Method not implemented');
   }
-  
-  async deleteKey(handle: StorageHandle): Promise<void> {
-    return this.strategy.deleteKey(handle);
+
+  async removeItem(key: string): Promise<void> {
+    // Implementation needed
+    throw new Error('Method not implemented');
   }
-  
+
+  async clear(): Promise<void> {
+    // Implementation needed
+    throw new Error('Method not implemented');
+  }
+
   getSecurityLevel(): SecurityLevel {
-    return this.strategy.getSecurityLevel();
+    // Implementation needed
+    throw new Error('Method not implemented');
   }
-  
-  async isHardwareSecurityAvailable(): Promise<boolean> {
-    return this.strategy.isHardwareSecurityAvailable();
+}
+
+/**
+ * @file secure-storage.ts
+ * @description Implements secure storage for encryption keys and sensitive data
+ */
+
+export class SecureStorage {
+  private storage: Map<string, any> = new Map();
+  private encryptionKey: CryptoKey | null = null;
+
+  constructor() {
+    this.initialize();
   }
 
-  secureWipe(data: Uint8Array): void {
-    this.strategy.secureWipe(data);
+  /**
+   * Initialize the secure storage
+   */
+  private async initialize(): Promise<void> {
+    try {
+      // Generate or retrieve encryption key
+      this.encryptionKey = await this.getEncryptionKey();
+    } catch (error) {
+      console.error('Failed to initialize secure storage:', error);
+    }
   }
 
-  constantTimeCompare(a: Uint8Array, b: Uint8Array): boolean {
-    return this.strategy.constantTimeCompare(a, b);
+  /**
+   * Get the encryption key for secure storage
+   */
+  private async getEncryptionKey(): Promise<CryptoKey> {
+    // Check if key exists in storage
+    const storedKey = localStorage.getItem('secureStorageKey');
+    
+    if (storedKey) {
+      // Import existing key
+      const keyData = JSON.parse(storedKey);
+      const keyBuffer = new Uint8Array(keyData).buffer;
+      
+      return window.crypto.subtle.importKey(
+        'raw',
+        keyBuffer,
+        { name: 'AES-GCM' },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    } else {
+      // Generate new key
+      const key = await window.crypto.subtle.generateKey(
+        { name: 'AES-GCM', length: 256 },
+        true,
+        ['encrypt', 'decrypt']
+      );
+      
+      // Export and store the key
+      const exportedKey = await window.crypto.subtle.exportKey('raw', key);
+      const keyArray = Array.from(new Uint8Array(exportedKey));
+      localStorage.setItem('secureStorageKey', JSON.stringify(keyArray));
+      
+      return key;
+    }
+  }
+
+  /**
+   * Store an item securely
+   */
+  async setItem(key: string, value: any): Promise<void> {
+    try {
+      // If sensitive data, encrypt before storing
+      if (this.requiresEncryption(key)) {
+        const encryptedValue = await this.encryptData(JSON.stringify(value));
+        this.storage.set(key, encryptedValue);
+      } else {
+        this.storage.set(key, value);
+      }
+    } catch (error) {
+      console.error(`Failed to store item ${key}:`, error);
+      throw new Error(`Failed to store item: ${error}`);
+    }
+  }
+
+  /**
+   * Retrieve an item from secure storage
+   */
+  async getItem<T>(key: string): Promise<T | null> {
+    try {
+      const value = this.storage.get(key);
+      
+      if (value === undefined) {
+        return null;
+      }
+      
+      // If encrypted, decrypt before returning
+      if (this.requiresEncryption(key)) {
+        const decryptedValue = await this.decryptData(value);
+        return JSON.parse(decryptedValue) as T;
+      }
+      
+      return value as T;
+    } catch (error) {
+      console.error(`Failed to retrieve item ${key}:`, error);
+      return null;
+    }
+  }
+
+  /**
+   * Remove an item from secure storage
+   */
+  removeItem(key: string): void {
+    this.storage.delete(key);
+  }
+
+  /**
+   * Clear all items from secure storage
+   */
+  clear(): void {
+    this.storage.clear();
+  }
+
+  /**
+   * Determine if data requires encryption
+   */
+  private requiresEncryption(key: string): boolean {
+    const sensitiveKeys = [
+      'keys',
+      'privateKey',
+      'sessionKey',
+      'masterKey',
+      'password',
+      'token',
+      'secret',
+      'credentials'
+    ];
+    
+    return sensitiveKeys.some(prefix => key.toLowerCase().includes(prefix.toLowerCase()));
+  }
+
+  /**
+   * Encrypt data for secure storage
+   */
+  private async encryptData(data: string): Promise<string> {
+    if (!this.encryptionKey) {
+      throw new Error('Encryption key not available');
+    }
+    
+    // Generate initialization vector
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+    
+    // Encrypt the data
+    const encodedData = new TextEncoder().encode(data);
+    const encryptedData = await window.crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv },
+      this.encryptionKey,
+      encodedData
+    );
+    
+    // Combine IV and encrypted data
+    const encryptedArray = new Uint8Array(encryptedData);
+    const result = new Uint8Array(iv.length + encryptedArray.length);
+    result.set(iv);
+    result.set(encryptedArray, iv.length);
+    
+    // Convert to Base64 for storage
+    return btoa(String.fromCharCode.apply(null, Array.from(result)));
+  }
+
+  /**
+   * Decrypt data from secure storage
+   */
+  private async decryptData(encryptedData: string): Promise<string> {
+    if (!this.encryptionKey) {
+      throw new Error('Encryption key not available');
+    }
+    
+    // Convert from Base64
+    const data = Uint8Array.from(atob(encryptedData), c => c.charCodeAt(0));
+    
+    // Extract IV and encrypted data
+    const iv = data.slice(0, 12);
+    const ciphertext = data.slice(12);
+    
+    // Decrypt the data
+    const decryptedData = await window.crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv },
+      this.encryptionKey,
+      ciphertext
+    );
+    
+    // Convert to string
+    return new TextDecoder().decode(decryptedData);
   }
 } 

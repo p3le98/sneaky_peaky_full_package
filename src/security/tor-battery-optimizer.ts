@@ -1,8 +1,45 @@
+/**
+ * Battery status interface
+ */
 export interface BatteryStatus {
   level: number;
-  isCharging: boolean;
-  isLow: boolean;
-  isCritical: boolean;
+  charging: boolean;
+  powerSaving: boolean;
+}
+
+/**
+ * Configuration for TorBatteryOptimizer
+ */
+export interface TorBatteryOptimizerConfig {
+  lowBatteryThreshold: number;
+  criticalBatteryThreshold: number;
+  powerSavingEnabled: boolean;
+  batteryPollingInterval: number;
+}
+
+/**
+ * TorBatteryOptimizer interface
+ * 
+ * Optimizes Tor operation based on battery status
+ */
+export interface TorBatteryOptimizer {
+  /**
+   * Gets current battery status
+   * @returns Promise with battery status information
+   */
+  getBatteryStatus(): Promise<BatteryStatus>;
+  
+  /**
+   * Enables/disables battery optimization for Tor
+   * @param enable Whether to enable optimization
+   */
+  optimizeForBattery(enable: boolean): void;
+  
+  /**
+   * Sets configuration parameters
+   * @param config Configuration options
+   */
+  setConfig(config: Partial<TorBatteryOptimizerConfig>): void;
 }
 
 export class TorBatteryOptimizer {
@@ -17,9 +54,8 @@ export class TorBatteryOptimizer {
     // In a real implementation, this would check actual battery status
     return {
       level: 100,
-      isCharging: false,
-      isLow: false,
-      isCritical: false
+      charging: false,
+      powerSaving: false
     };
   }
 

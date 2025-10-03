@@ -232,84 +232,39 @@ const optimization = getOptimization(buildTier);
 
 module.exports = {
   mode: isProduction ? 'production' : 'development',
-  entry,
+  entry: './src/index.tsx',
   output: {
     path: path.resolve(__dirname, 'dist'),
-    filename: isProduction ? 'js/[name].[contenthash:8].js' : 'js/[name].bundle.js',
-    chunkFilename: isProduction ? 'js/[name].[contenthash:8].chunk.js' : 'js/[name].chunk.js',
-    publicPath: '',
-    clean: true,
+    filename: 'bundle.js',
   },
   devtool: isProduction ? false : 'eval-source-map',
   devServer: {
-    static: path.join(__dirname, 'dist'),
+    static: {
+      directory: path.join(__dirname, 'public'),
+    },
     compress: true,
-    port: 9000,
+    port: 3000,
     hot: true,
-    historyApiFallback: true
   },
   plugins,
   optimization,
   module: {
     rules: [
       {
-        test: /\.(js|jsx|ts|tsx)$/,
+        test: /\.tsx?$/,
+        use: 'ts-loader',
         exclude: /node_modules/,
-        use: {
-          loader: 'babel-loader',
-          options: {
-            presets: [
-              ['@babel/preset-env', {
-                useBuiltIns: 'usage',
-                corejs: 3,
-                modules: false,
-                targets: {
-                  browsers: ['>0.25%', 'not ie 11', 'not op_mini all']
-                }
-              }],
-              '@babel/preset-typescript',
-              '@babel/preset-react'
-            ],
-            plugins: [
-              '@babel/plugin-transform-class-properties',
-              '@babel/plugin-syntax-dynamic-import',
-            ],
-          },
-        },
       },
       {
-        test: /\.(css|scss)$/,
-        use: [
-          isProduction ? MiniCssExtractPlugin.loader : 'style-loader',
-          'css-loader',
-          {
-            loader: 'postcss-loader',
-            options: {
-              postcssOptions: {
-                plugins: [
-                  'postcss-preset-env',
-                  'cssnano'
-                ],
-              },
-            },
-          },
-        ],
+        test: /\.css$/,
+        use: ['style-loader', 'css-loader'],
       },
-      {
-        test: /\.wasm$/,
-        type: 'asset/resource',
-        generator: {
-          filename: 'wasm/[name][ext]'
-        }
-      }
     ],
   },
   resolve: {
-    extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
+    extensions: ['.ts', '.tsx', '.js', '.jsx'],
     alias: {
-      '@crypto': path.resolve(__dirname, 'js/crypto'),
-      '@utils': path.resolve(__dirname, 'js/utils'),
-      '@components': path.resolve(__dirname, 'js/components')
-    }
+      '@': path.resolve(__dirname, 'src'),
+    },
   }
 }; 
